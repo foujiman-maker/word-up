@@ -60,7 +60,7 @@
     const cv = document.createElement("canvas");
     await draw(cv, d);
     const blob = await new Promise(r => cv.toBlob(r, "image/png"));
-    const fname = `word-up-${new Date().toISOString().slice(0, 10)}.png`;
+    const fname = `word-up-${window.Core ? Core.dkey() : new Date().toISOString().slice(0, 10)}.png`;
     if (blob && window.File && navigator.canShare) {
       const file = new File([blob], fname, { type: "image/png" });
       if (navigator.canShare({ files: [file] })) {
