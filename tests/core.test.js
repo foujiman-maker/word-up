@@ -67,3 +67,23 @@ test("RATES map speed names to speech rates", () => {
 test("mastered counts words at box 4 or above", () => {
   assert.equal(C.mastered({ box: { 0: 4, 1: 5, 2: 3 } }, W), 2);
 });
+
+test("quizTypes drops listening questions when the phone cannot speak", () => {
+  assert.deepEqual(C.quizTypes(true), ["en2th", "th2en", "listen", "blank"]);
+  assert.ok(!C.quizTypes(false).includes("listen"));
+  assert.equal(C.quizTypes(false).length, 4);
+});
+
+test("platformHint recognises installed, Android, iPhone, in-app browsers and others", () => {
+  const ios = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Version/17.0 Mobile/15E148 Safari/604.1";
+  const lineIos = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari Line/13.20.0";
+  const lineAndroid = "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36 Line/13.20.0";
+  const fb = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) [FBAN/FBIOS;FBAV/440.0]";
+  assert.equal(C.platformHint({ ua: ios, standalone: true, canPrompt: false }), "installed");
+  assert.equal(C.platformHint({ ua: lineIos, standalone: false, canPrompt: false }), "inapp");
+  assert.equal(C.platformHint({ ua: lineAndroid, standalone: false, canPrompt: true }), "inapp");
+  assert.equal(C.platformHint({ ua: fb, standalone: false, canPrompt: false }), "inapp");
+  assert.equal(C.platformHint({ ua: lineAndroid.replace(" Line/13.20.0", ""), standalone: false, canPrompt: true }), "android");
+  assert.equal(C.platformHint({ ua: ios, standalone: false, canPrompt: false }), "ios");
+  assert.equal(C.platformHint({ ua: "Mozilla/5.0 (Windows NT 10.0) Chrome/120", standalone: false, canPrompt: false }), "none");
+});

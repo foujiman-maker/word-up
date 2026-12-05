@@ -57,5 +57,17 @@
   const goalProgress = (count, goal) => Math.min(1, count / goal);
   const shouldCelebrate = (state, count, goal, today = new Date()) => count >= goal && state.lastCelebrated !== dkey(today);
 
-  return { dkey, shuffle, streak, rateBox, sim, migrate, RATES, defaultSettings, loadSettings, mastered, goalProgress, shouldCelebrate };
+  // Listening questions need a working voice; without one, ask meaning questions instead.
+  const quizTypes = ttsOk => ttsOk ? ["en2th", "th2en", "listen", "blank"] : ["en2th", "th2en", "en2th", "blank"];
+
+  // Where is the app open? Drives the install hint. In-app browsers (LINE, Facebook) cannot install.
+  function platformHint({ ua, standalone, canPrompt }) {
+    if (standalone) return "installed";
+    if (/\bLine\/|FBAN|FBAV|Instagram/i.test(ua)) return "inapp";
+    if (canPrompt) return "android";
+    if (/iPhone|iPad|iPod/i.test(ua)) return "ios";
+    return "none";
+  }
+
+  return { quizTypes, platformHint, dkey, shuffle, streak, rateBox, sim, migrate, RATES, defaultSettings, loadSettings, mastered, goalProgress, shouldCelebrate };
 });

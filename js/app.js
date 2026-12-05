@@ -47,15 +47,17 @@ function pickVoice() {
   voice = v.find(x => /en-US/i.test(x.lang)) || v.find(x => /^en/i.test(x.lang)) || null;
 }
 if (hasTTS) { pickVoice(); try { speechSynthesis.onvoiceschanged = pickVoice; } catch (e) {} }
+const ttsOk = () => hasTTS && !!voice;
+function warnNoVoice() {
+  if (!voiceWarned) { voiceWarned = true; toast("เครื่องนี้ไม่มีเสียงอ่านภาษาอังกฤษ ลองเปิดใน Chrome หรือเปิดเน็ต", 4000); }
+}
 function speak(text, rate) {
-  if (!hasTTS || (!voice && voiceList().length > 0)) {
-    if (!voiceWarned) { voiceWarned = true; toast("เครื่องนี้ไม่มีเสียงอ่านภาษาอังกฤษ ลองเปิดใน Chrome หรือเปิดเน็ต", 4000); }
-    if (!hasTTS) return;
-  }
+  if (!ttsOk()) { if (hasTTS) pickVoice(); if (!ttsOk()) { warnNoVoice(); if (!hasTTS) return; } }
   try {
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
     u.lang = "en-US"; u.rate = rate || C.RATES[settings.rate]; if (voice) u.voice = voice;
+    u.onerror = e => { if (e && e.error !== "interrupted" && e.error !== "canceled") warnNoVoice(); };
     speechSynthesis.speak(u);
   } catch (e) { /* ignore */ }
 }
@@ -190,7 +192,8 @@ document.addEventListener("keydown", e => {
 /* ---------- quiz ---------- */
 let Q = null;
 function newQuiz() {
-  const words = C.shuffle(W).slice(0, 10), types = ["en2th", "th2en", "listen", "blank"];
+  if (hasTTS && !voice) pickVoice();
+  const words = C.shuffle(W).slice(0, 10), types = C.quizTypes(ttsOk());
   Q = { i: 0, score: 0, miss: [], items: words.map((w, n) => {
     const t = types[n % 4];
     const others = C.shuffle(W.filter(x => x.id !== w.id && x.cat === w.cat)).concat(C.shuffle(W.filter(x => x.cat !== w.cat))).slice(0, 3);
@@ -246,7 +249,7 @@ function drawQ() {
 }
 
 /* ---------- speaking ---------- */
-let spCat = "all", spList = [], si = 0;
+let spCat = "all", spList = [], si = 0, srBroken = false;
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 function spBuild() {
   spList = W.filter(w => spCat === "all" || w.cat === spCat); si = 0;
@@ -259,7 +262,7 @@ function spDraw() {
   $("#spSay").textContent = "อ่านว่า " + w.say; $("#spMean").textContent = w.th;
   $("#spPos").textContent = `คำที่ ${si + 1} จาก ${spList.length}`;
   $("#spScore").textContent = `พูดผ่านแล้ว ${Object.keys(state.spoken).length} คำ`;
-  $("#spHeard").textContent = ""; $("#spFb").textContent = ""; $("#spSelf").hidden = !!SR;
+  $("#spHeard").textContent = ""; $("#spFb").textContent = ""; $("#spSelf").hidden = !!SR && !srBroken;
 }
 function passed() {
   const w = spList[si];
@@ -286,7 +289,7 @@ $("#spMic").onclick = () => {
     if (best >= .8) passed();
     else { sfx("wrong"); $("#spFb").innerHTML = `<span class="bad">ใกล้แล้ว (${Math.round(best * 100)}%)</span> กดฟังช้าๆ แล้วลองใหม่`; }
   };
-  r.onerror = () => { $("#spFb").textContent = "ใช้ไมโครโฟนไม่ได้ ลองพูดตามแล้วประเมินตัวเองแทน"; $("#spSelf").hidden = false; };
+  r.onerror = e => { if (!e || e.error !== "no-speech") srBroken = true; $("#spFb").textContent = "ใช้ไมโครโฟนไม่ได้ ลองพูดตามแล้วประเมินตัวเองแทน"; $("#spSelf").hidden = false; };
   r.onend = () => { btn.classList.remove("live"); lab.textContent = "กดแล้วพูดคำนี้"; };
   try { r.start(); } catch (e) { r.onerror(); }
 };
@@ -349,14 +352,16 @@ $("#setReset").onclick = () => {
 let deferredPrompt = null;
 window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredPrompt = e; });
 window.addEventListener("appinstalled", () => { deferredPrompt = null; toast("ติดตั้ง Word Up แล้ว 🎉"); });
-const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 function installHint() {
-  if (matchMedia("(display-mode: standalone)").matches || navigator.standalone) return "installed";
-  if (deferredPrompt) return "android";
-  if (isIOS()) return "ios";
-  return "none";
+  const iPadOS = navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
+  return C.platformHint({
+    ua: navigator.userAgent + (iPadOS ? " iPad" : ""),
+    standalone: matchMedia("(display-mode: standalone)").matches || navigator.standalone === true,
+    canPrompt: !!deferredPrompt
+  });
 }
 const IOS_STEPS = `<div class="steps"><ol><li>กดปุ่ม <b>แชร์</b> <svg width="16" height="16" style="vertical-align:-2px"><use href="#i-share"/></svg> ด้านล่างของ Safari</li><li>เลื่อนลงแล้วเลือก <b>เพิ่มไปยังหน้าจอโฮม</b></li><li>กด <b>เพิ่ม</b> ไอคอน Word Up จะอยู่บนหน้าจอ</li></ol></div>`;
+const INAPP_STEPS = `<div class="steps"><ol><li>ตอนนี้เปิดอยู่ในแอป LINE หรือ Facebook ซึ่งติดตั้งไม่ได้</li><li>กดปุ่ม <b>⋯</b> หรือ <b>⋮</b> มุมขวา</li><li>เลือก <b>เปิดในเบราว์เซอร์</b> (Safari หรือ Chrome) แล้วติดตั้งจากที่นั่น</li></ol></div>`;
 const OTHER_STEPS = `<div class="steps"><ol><li>เปิดลิงก์นี้ใน <b>Chrome</b> บนมือถือ</li><li>กดเมนู <b>⋮</b> มุมขวาบน</li><li>เลือก <b>ติดตั้งแอป</b> หรือ <b>เพิ่มลงในหน้าจอหลัก</b></li></ol></div>`;
 async function promptInstall() {
   if (!deferredPrompt) return false;
@@ -368,7 +373,7 @@ function showInstallSheet() {
   const h = installHint();
   if (h === "android") { promptInstall(); return; }
   openSheet(`<h3>ติดตั้ง Word Up ลงหน้าจอ</h3><p>เปิดได้เหมือนแอป เต็มจอ และใช้ได้แม้ไม่มีเน็ต</p>
-    ${h === "ios" ? IOS_STEPS.replace('class="steps"', 'class="steps" style="background:var(--bg);color:var(--ink)"') : OTHER_STEPS.replace('class="steps"', 'class="steps" style="background:var(--bg);color:var(--ink)"')}
+    ${(h === "ios" ? IOS_STEPS : h === "inapp" ? INAPP_STEPS : OTHER_STEPS).replace('class="steps"', 'class="steps" style="background:var(--bg);color:var(--ink)"')}
     <div class="actions"><button class="btn btn-main" id="instOk">เข้าใจแล้ว</button></div>`);
   $("#instOk").onclick = closeSheet;
 }
@@ -380,7 +385,7 @@ function welcomePanels() {
   const third = h === "installed"
     ? { art: "🚀", t: "พร้อมแล้ว!", p: "ฝึกวันละนิด ทำครบเป้าทุกวัน แล้วดูความคืบหน้าในหน้าสถิติ" }
     : { art: "📲", t: "ติดตั้งไว้บนมือถือ", p: "เปิดได้เหมือนแอป เต็มจอ และใช้ได้แม้ไม่มีเน็ต",
-        extra: h === "android" ? `<button class="inst" id="welInstall">ติดตั้งแอป</button>` : h === "ios" ? IOS_STEPS : OTHER_STEPS };
+        extra: h === "android" ? `<button class="inst" id="welInstall">ติดตั้งแอป</button>` : h === "ios" ? IOS_STEPS : h === "inapp" ? INAPP_STEPS : OTHER_STEPS };
   return [
     { art: `<svg><use href="#i-logo"/></svg>`, t: "ยินดีต้อนรับสู่ Word Up", p: "ฝึกคำศัพท์ภาษาอังกฤษวันละนิด สนุก ง่าย ทำได้ทุกที่" },
     { art: "🃏", t: "พลิกบัตร ทำแบบทดสอบ ฝึกพูด", p: "ระบบทบทวนจะเอาคำที่ยังจำไม่ได้กลับมาให้ฝึกบ่อยขึ้น จนจำได้แม่น" },
@@ -431,20 +436,18 @@ $("#shareGo").onclick = async () => {
 
 /* ---------- service worker + update banner ---------- */
 function registerSW() {
-  if (!("serviceWorker" in navigator) || !/^https?:$/.test(location.protocol) || window.top !== window) return;
-  navigator.serviceWorker.register("./sw.js").then(reg => {
-    const offer = w => {
-      const bar = $("#updateBar"); bar.hidden = false;
-      bar.onclick = () => { bar.textContent = "กำลังอัปเดต…"; w.postMessage("skip"); };
-    };
-    if (reg.waiting && navigator.serviceWorker.controller) offer(reg.waiting);
-    reg.addEventListener("updatefound", () => {
-      const w = reg.installing;
-      w && w.addEventListener("statechange", () => { if (w.state === "installed" && navigator.serviceWorker.controller) offer(w); });
-    });
-  }).catch(() => { /* offline support unavailable here */ });
-  let reloaded = false;
-  navigator.serviceWorker.addEventListener("controllerchange", () => { if (!reloaded) { reloaded = true; location.reload(); } });
+  if (!window.Pwa || !("serviceWorker" in navigator) || !/^https?:$/.test(location.protocol) || window.top !== window) return;
+  Pwa.registerSW({
+    serviceWorker: navigator.serviceWorker,
+    reload: () => location.reload(),
+    onUpdate: accept => {
+      const bar = $("#updateBar"); bar.hidden = false; bar.textContent = "มีเวอร์ชันใหม่ · แตะเพื่ออัปเดต";
+      bar.onclick = () => { bar.textContent = "กำลังอัปเดต…"; accept(); };
+    }
+  }).then(reg => {
+    // installed apps can stay open for days: look for updates whenever the app comes back to the front
+    if (reg) document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") reg.update().catch(() => {}); });
+  });
 }
 
 /* ---------- start ---------- */

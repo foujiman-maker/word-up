@@ -10,6 +10,7 @@ const ASSETS = [
   "./js/core.js",
   "./js/sfx.js",
   "./js/share.js",
+  "./js/pwa.js",
   "./js/app.js",
   "./icons/icon.svg",
   "./icons/icon-192.png",
@@ -20,7 +21,8 @@ const ASSETS = [
 const FONT_HOSTS = ["fonts.googleapis.com", "fonts.gstatic.com"];
 
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)));
+  // cache: "reload" skips the browser HTTP cache, so a new version never stores old files
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS.map(u => new Request(u, { cache: "reload" })))));
   // no skipWaiting(): a new version waits until the student taps the update banner
 });
 

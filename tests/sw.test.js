@@ -12,12 +12,13 @@ function makeEnv({ online = true } = {}) {
   const stores = new Map(); // cache name -> Map(url -> body)
   const listeners = {};
   const calls = { skipWaiting: 0, claim: 0, fetched: [] };
+  const addAllArgs = [];
   const abs = u => new URL(typeof u === "string" ? u : u.url, ORIGIN).href;
   const cacheObj = name => {
     if (!stores.has(name)) stores.set(name, new Map());
     const m = stores.get(name);
     return {
-      addAll: async urls => { for (const u of urls) m.set(abs(u), "body:" + abs(u)); },
+      addAll: async urls => { addAllArgs.push(...urls); for (const u of urls) m.set(abs(u), "body:" + abs(u)); },
       put: async (req, res) => { m.set(abs(req), res.body); },
       match: async req => m.has(abs(req)) ? { body: m.get(abs(req)), fromCache: true } : undefined,
       keys: async () => [...m.keys()].map(url => ({ url }))
@@ -44,7 +45,8 @@ function makeEnv({ online = true } = {}) {
     skipWaiting: () => { calls.skipWaiting++; },
     clients: { claim: async () => { calls.claim++; } }
   };
-  const ctx = { self, caches, fetch, URL, Promise, Response: { error: () => ({ error: true }) }, location: new URL(ORIGIN) };
+  class Request { constructor(u, o = {}) { this.url = abs(u); this.cache = o.cache; this.method = "GET"; } }
+  const ctx = { self, caches, fetch, URL, Request, Promise, Response: { error: () => ({ error: true }) }, location: new URL(ORIGIN) };
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(path.join(ROOT, "sw.js"), "utf8"), ctx);
   const fire = async (type, extra = {}) => {
@@ -55,7 +57,7 @@ function makeEnv({ online = true } = {}) {
     return responded ? await responded : undefined;
   };
   const req = (u, mode = "no-cors") => ({ url: new URL(u, ORIGIN).href, method: "GET", mode });
-  return { stores, calls, fire, req, ctx, setOnline: v => { online = v; } };
+  return { stores, calls, fire, req, ctx, addAllArgs, setOnline: v => { online = v; } };
 }
 
 test("every file in ASSETS exists on disk", () => {
@@ -129,4 +131,11 @@ test("Google Fonts are cached after the first online visit and used offline", as
   env.setOnline(false);
   const r = await env.fire("fetch", { request: font });
   assert.ok(r && r.fromCache);
+});
+
+test("install bypasses the browser's HTTP cache so a new version never stores old files", async () => {
+  const env = makeEnv();
+  await env.fire("install");
+  assert.ok(env.addAllArgs.length > 0);
+  for (const r of env.addAllArgs) assert.equal(r && r.cache, "reload", "asset requested without cache:'reload': " + (r.url || r));
 });
