@@ -1,0 +1,61 @@
+/* Word Up service worker — caches the app so it opens offline.
+   To ship an update: change CACHE (e.g. "wordup-v2") and upload the files again.
+   Installed apps then show "มีเวอร์ชันใหม่ · แตะเพื่ออัปเดต" and switch only when tapped. */
+const CACHE = "wordup-v1";
+const ASSETS = [
+  "./",
+  "./index.html",
+  "./manifest.webmanifest",
+  "./js/words.js",
+  "./js/core.js",
+  "./js/sfx.js",
+  "./js/share.js",
+  "./js/app.js",
+  "./icons/icon.svg",
+  "./icons/icon-192.png",
+  "./icons/icon-512.png",
+  "./icons/maskable-512.png",
+  "./icons/apple-touch-icon.png"
+];
+const FONT_HOSTS = ["fonts.googleapis.com", "fonts.gstatic.com"];
+
+self.addEventListener("install", e => {
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)));
+  // no skipWaiting(): a new version waits until the student taps the update banner
+});
+
+self.addEventListener("activate", e => {
+  e.waitUntil(
+    caches.keys()
+      .then(keys => Promise.all(keys.filter(k => k.startsWith("wordup-") && k !== CACHE).map(k => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener("message", e => { if (e.data === "skip") self.skipWaiting(); });
+
+self.addEventListener("fetch", e => {
+  const req = e.request;
+  if (req.method !== "GET") return;
+  const url = new URL(req.url);
+
+  // Google Fonts: serve from cache, refresh in the background
+  if (FONT_HOSTS.includes(url.hostname)) {
+    e.respondWith(caches.open(CACHE).then(async c => {
+      const hit = await c.match(req);
+      const net = fetch(req).then(r => { if (r.ok || r.type === "opaque") c.put(req, r.clone()); return r; }).catch(() => hit);
+      return hit || net;
+    }));
+    return;
+  }
+
+  if (url.origin !== location.origin) return;
+
+  // App files: cache first; page navigations fall back to the cached index when offline
+  e.respondWith(
+    caches.match(req, { ignoreSearch: req.mode === "navigate" }).then(hit => hit || fetch(req).then(r => {
+      if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
+      return r;
+    }).catch(() => req.mode === "navigate" ? caches.match("./index.html") : Response.error()))
+  );
+});
