@@ -26,7 +26,7 @@
 24,2,black,แบล็ค,สีดำ,My cat is black.,แมวของฉันสีดำ,⚫
 25,2,white,ไวท์,สีขาว,I wear a white shirt.,ฉันใส่เสื้อเชิ้ตสีขาว,⚪
 26,1,one,วัน,หนึ่ง,I have one pen.,ฉันมีปากกาหนึ่งด้าม,1️⃣
-27,1,three,ทรี,สาม,There are three dogs.,มีสุนัขสามตัว,3️⃣
+27,1,three,ธรี,สาม,There are three dogs.,มีสุนัขสามตัว,3️⃣
 28,1,five,ไฟว์,ห้า,Wait five minutes.,รอห้านาที,5️⃣
 29,2,ten,เท็น,สิบ,I sleep at ten.,ฉันนอนตอนสี่ทุ่ม,🔟
 30,2,twenty,ทเวน-ตี้,ยี่สิบ,This costs twenty baht.,อันนี้ราคายี่สิบบาท,🔢
@@ -39,7 +39,7 @@
 37,4,read,รีด,อ่าน,I read a book before bed.,ฉันอ่านหนังสือก่อนนอน,📖
 38,4,walk,วอล์ค,เดิน,I walk to school.,ฉันเดินไปโรงเรียน,🚶
 39,4,shower,ชาว-เวอร์,อาบน้ำ,I take a shower in the morning.,ฉันอาบน้ำตอนเช้า,🚿
-40,5,head,เฮด,หัว / ศีรษะ,My head hurts.,ฉันปวดหัว,🗣️
+40,5,head,เฮด,หัว / ศีรษะ,My head hurts.,ฉันปวดหัว,🧑
 41,5,eye,อาย,ตา,She has big eyes.,เธอมีตาโต,👁️
 42,5,ear,เอียร์,หู,The rabbit has long ears.,กระต่ายมีหูยาว,👂
 43,5,nose,โนส,จมูก,Touch your nose.,จับจมูกของคุณ,👃
@@ -55,12 +55,12 @@
 53,6,fish,ฟิช,ปลา,We eat fish on Friday.,เรากินปลาวันศุกร์,🐟
 54,6,cow,คาว,วัว,The cow gives milk.,วัวให้นม,🐄
 55,6,pig,พิก,หมู,The pig is pink.,หมูสีชมพู,🐷
-56,6,elephant,เอล-เล-เฟินท์,ช้าง,The elephant is the symbol of Thailand.,ช้างเป็นสัญลักษณ์ของประเทศไทย,🐘
+56,6,elephant,เอล-เล-เฟินท์,ช้าง,The elephant is a symbol of Thailand.,ช้างเป็นสัญลักษณ์ของประเทศไทย,🐘
 57,6,horse,ฮอร์ส,ม้า,He rides a horse.,เขาขี่ม้า,🐴
 58,6,duck,ดัค,เป็ด,The duck swims in the pond.,เป็ดว่ายน้ำในบ่อ,🦆
 59,6,monkey,มัง-กี้,ลิง,The monkey eats a banana.,ลิงกินกล้วย,🐒
 60,7,house,เฮาส์,บ้าน,My house is near the school.,บ้านของฉันอยู่ใกล้โรงเรียน,🏠
-61,7,room,รูม,ห้อง,This is my room.,นี่คือห้องของฉัน,🚪
+61,7,room,รูม,ห้อง,This is my room.,นี่คือห้องของฉัน,🛋️
 62,7,door,ดอร์,ประตู,Please close the door.,กรุณาปิดประตู,🚪
 63,7,window,วิน-โดว์,หน้าต่าง,"Open the window, please.",เปิดหน้าต่างหน่อย,🪟
 64,7,table,เท-เบิ้ล,โต๊ะ,The food is on the table.,อาหารอยู่บนโต๊ะ,🍽️
@@ -69,7 +69,7 @@
 67,7,kitchen,คิท-เช่น,ห้องครัว,Mom is in the kitchen.,แม่อยู่ในห้องครัว,🧑‍🍳
 68,7,bathroom,บาธ-รูม,ห้องน้ำ,Where is the bathroom?,ห้องน้ำอยู่ที่ไหน,🚽
 69,7,television,เท-ละ-วิ-ชั่น,โทรทัศน์,We watch television after dinner.,เราดูโทรทัศน์หลังมื้อเย็น,📺
-70,8,shirt,เชิ้ร์ต,เสื้อเชิ้ต / เสื้อ,This shirt is too big.,เสื้อตัวนี้ใหญ่เกินไป,👕
+70,8,shirt,เชิ้ต,เสื้อเชิ้ต / เสื้อ,This shirt is too big.,เสื้อตัวนี้ใหญ่เกินไป,👕
 71,8,pants,แพนท์ส,กางเกง,I need new pants.,ฉันต้องการกางเกงตัวใหม่,👖
 72,8,dress,เดรส,ชุดกระโปรง,She wears a red dress.,เธอใส่ชุดสีแดง,👗
 73,8,shoes,ชูส์,รองเท้า,"Take off your shoes, please.",กรุณาถอดรองเท้า,👟
@@ -77,13 +77,13 @@
 75,8,socks,ซ็อคส์,ถุงเท้า,My socks are white.,ถุงเท้าของฉันสีขาว,🧦
 76,8,bag,แบ็ก,กระเป๋า,My bag is heavy.,กระเป๋าของฉันหนัก,👜
 77,8,glasses,แกลส-ซิส,แว่นตา,Grandpa wears glasses.,คุณตาใส่แว่นตา,👓
-78,8,skirt,สเกิร์ต,กระโปรง,Her school skirt is blue.,กระโปรงนักเรียนของเธอสีน้ำเงิน,🩳
+78,8,skirt,สเกิร์ต,กระโปรง,Her school skirt is blue.,กระโปรงนักเรียนของเธอสีน้ำเงิน,👗
 79,8,jacket,แจ็ค-เก็ต,เสื้อแจ็กเก็ต,Bring a jacket. It is cold.,เอาเสื้อแจ็กเก็ตไปด้วย อากาศหนาว,🧥
 80,9,banana,บะ-แน-น่า,กล้วย,Monkeys love bananas.,ลิงชอบกล้วย,🍌
 81,9,mango,แมง-โก้,มะม่วง,Mango with sticky rice is delicious.,ข้าวเหนียวมะม่วงอร่อยมาก,🥭
 82,9,apple,แอป-เปิ้ล,แอปเปิล,I eat an apple every day.,ฉันกินแอปเปิลทุกวัน,🍏
 83,9,orange,ออ-เรนจ์,ส้ม,This orange is sweet.,ส้มลูกนี้หวาน,🍊
-84,9,watermelon,วอ-เทอร์-เมล-ลอน,แตงโม,Watermelon is good on a hot day.,แตงโมดีมากในวันที่อากาศร้อน,🍉
+84,9,watermelon,วอ-เทอร์-เมล-เลิ่น,แตงโม,Watermelon is good on a hot day.,แตงโมดีมากในวันที่อากาศร้อน,🍉
 85,9,coconut,โค-โค-นัท,มะพร้าว,I drink coconut water at the beach.,ฉันดื่มน้ำมะพร้าวที่ชายหาด,🥥
 86,9,vegetable,เว็จ-เท-เบิ้ล,ผัก,Eat your vegetables.,กินผักด้วยนะ,🥬
 87,9,tomato,โท-เม-โท่,มะเขือเทศ,Put a tomato in the salad.,ใส่มะเขือเทศในสลัด,🍅
@@ -91,7 +91,7 @@
 89,9,potato,โพ-เท-โท่,มันฝรั่ง,I like fried potatoes.,ฉันชอบมันฝรั่งทอด,🥔
 90,10,yes,เยส,ใช่,"Yes, I am a student.",ใช่ ฉันเป็นนักเรียน,✅
 91,10,no,โน,ไม่ / ไม่ใช่,"No, thank you.",ไม่ ขอบคุณ,❌
-92,10,big,บิ๊ก,ใหญ่,That is a big house.,นั่นเป็นบ้านหลังใหญ่,🐘
+92,10,big,บิ๊ก,ใหญ่,That is a big house.,นั่นเป็นบ้านหลังใหญ่,🏔️
 93,10,small,สมอล,เล็ก,I have a small dog.,ฉันมีสุนัขตัวเล็ก,🐭
 94,10,good,กู๊ด,ดี,This is a good book.,นี่เป็นหนังสือที่ดี,👍
 95,10,bad,แบ้ด,ไม่ดี / เลว,The weather is bad today.,วันนี้อากาศไม่ดี,👎
@@ -108,7 +108,7 @@
 106,11,paper,เพ-เปอร์,กระดาษ,I need a piece of paper.,ฉันต้องการกระดาษหนึ่งแผ่น,📄
 107,11,class,คลาส,ชั้นเรียน / คาบเรียน,English class starts at nine.,คาบภาษาอังกฤษเริ่มเก้าโมง,🧑‍🏫
 108,11,homework,โฮม-เวิร์ค,การบ้าน,I do my homework after school.,ฉันทำการบ้านหลังเลิกเรียน,📝
-109,11,desk,เดสก์,โต๊ะเรียน / โต๊ะทำงาน,Put your bag under the desk.,วางกระเป๋าไว้ใต้โต๊ะ,🗄️
+109,11,desk,เดสก์,โต๊ะเรียน / โต๊ะทำงาน,Put your bag under the desk.,วางกระเป๋าไว้ใต้โต๊ะ,📐
 110,12,car,คาร์,รถยนต์,My father has a white car.,พ่อของฉันมีรถสีขาว,🚗
 111,12,bus,บัส,รถบัส / รถเมล์,The bus is late again.,รถเมล์มาสายอีกแล้ว,🚌
 112,12,train,เทรน,รถไฟ,We take the train to Chiang Mai.,เรานั่งรถไฟไปเชียงใหม่,🚆
@@ -127,14 +127,14 @@
 125,13,temple,เทม-เพิ่ล,วัด,We go to the temple on Sunday.,เราไปวัดวันอาทิตย์,🛕
 126,13,park,พาร์ค,สวนสาธารณะ,Children play in the park.,เด็กๆ เล่นในสวนสาธารณะ,🏞️
 127,13,hotel,โฮ-เทล,โรงแรม,Our hotel is near the beach.,โรงแรมของเราอยู่ใกล้ชายหาด,🏨
-128,13,street,สตรีท,ถนน / ซอย,There are many shops on this street.,ถนนนี้มีร้านค้าเยอะ,🛤️
+128,13,street,สตรีท,ถนน (ในเมือง),There are many shops on this street.,ถนนนี้มีร้านค้าเยอะ,🛤️
 129,13,city,ซิ-ตี้,เมือง,Bangkok is a big city.,กรุงเทพฯ เป็นเมืองใหญ่,🏙️
 130,14,buy,บาย,ซื้อ,I want to buy a new bag.,ฉันอยากซื้อกระเป๋าใบใหม่,🛍️
 131,14,sell,เซล,ขาย,They sell fruit at the market.,พวกเขาขายผลไม้ที่ตลาด,🏷️
 132,14,money,มัน-นี่,เงิน,I don't have much money.,ฉันมีเงินไม่มาก,💰
 133,14,price,ไพรซ์,ราคา,What is the price of this shirt?,เสื้อตัวนี้ราคาเท่าไร,💲
 134,14,cheap,ชีพ,ถูก (ราคา),Street food is cheap.,อาหารริมทางราคาถูก,🪙
-135,14,expensive,เอ็กซ์-เพน-ซีฟ,แพง,This phone is expensive.,โทรศัพท์เครื่องนี้แพง,💎
+135,14,expensive,เอ็กซ์-เพน-ซิฟ,แพง,This phone is expensive.,โทรศัพท์เครื่องนี้แพง,💎
 136,14,baht,บาท,บาท,It costs fifty baht.,ราคาห้าสิบบาท,💵
 137,14,pay,เพ,จ่าย,Can I pay by card?,จ่ายด้วยบัตรได้ไหม,💳
 138,14,open,โอ-เพ่น,เปิด,The shop is open now.,ร้านเปิดแล้ว,🔓
@@ -144,9 +144,9 @@
 142,15,yesterday,เยส-เตอร์-เดย์,เมื่อวาน,I was sick yesterday.,เมื่อวานฉันป่วย,⏮️
 143,15,week,วีค,สัปดาห์,I go swimming once a week.,ฉันไปว่ายน้ำสัปดาห์ละครั้ง,🗓️
 144,15,month,มันธ์,เดือน,My birthday is next month.,วันเกิดของฉันคือเดือนหน้า,📆
-145,15,year,เยียร์,ปี,I am ten years old. Happy New Year!,ฉันอายุสิบปี สวัสดีปีใหม่,🎉
+145,15,year,เยียร์,ปี,I am ten years old.,ฉันอายุสิบปี,🎉
 146,15,hour,เอา-เออร์,ชั่วโมง,The trip takes one hour.,การเดินทางใช้เวลาหนึ่งชั่วโมง,⌛
-147,15,minute,มิน-นิท,นาที,"Wait a minute, please.",รอสักครู่นะ,⏱️
+147,15,minute,มิน-นิท,นาที,The bus comes in five minutes.,รถเมล์จะมาในอีกห้านาที,⏱️
 148,15,night,ไนท์,กลางคืน,"Good night, sleep well.",ราตรีสวัสดิ์ หลับฝันดี,🌙
 149,15,afternoon,อาฟ-เตอร์-นูน,ตอนบ่าย,"Good afternoon, everyone.",สวัสดีตอนบ่ายทุกคน,🌇
 150,16,Monday,มัน-เดย์,วันจันทร์,School starts on Monday.,โรงเรียนเปิดวันจันทร์,🟡
@@ -154,7 +154,7 @@
 152,16,Wednesday,เวนส์-เดย์,วันพุธ,Wednesday is in the middle of the week.,วันพุธอยู่กลางสัปดาห์,🟢
 153,16,Thursday,เธิร์ส-เดย์,วันพฤหัสบดี,We play football on Thursday.,เราเล่นฟุตบอลวันพฤหัสบดี,🟠
 154,16,Friday,ฟราย-เดย์,วันศุกร์,Friday is my favorite day.,วันศุกร์เป็นวันที่ฉันชอบที่สุด,🔵
-155,16,Saturday,แซท-เทอร์-เดย์,วันเสาร์,I sleep late on Saturday.,ฉันตื่นสายวันเสาร์,🟣
+155,16,Saturday,แซท-เทอร์-เดย์,วันเสาร์,I get up late on Saturday.,ฉันตื่นสายวันเสาร์,🟣
 156,16,Sunday,ซัน-เดย์,วันอาทิตย์,On Sunday we visit Grandma.,วันอาทิตย์เราไปเยี่ยมยาย,🔴
 157,16,weekend,วีค-เอนด์,วันหยุดสุดสัปดาห์,What do you do on the weekend?,คุณทำอะไรวันเสาร์อาทิตย์,🏖️
 158,16,day,เดย์,วัน,Have a nice day!,ขอให้เป็นวันที่ดี,🌞
@@ -170,23 +170,23 @@
 168,17,sugar,ชู-การ์,น้ำตาล,"Coffee with no sugar, please.",กาแฟไม่ใส่น้ำตาลครับ,🍬
 169,17,salt,ซอลท์,เกลือ,Add a little salt.,ใส่เกลือนิดหน่อย,🧂
 170,18,cook,คุ๊ก,ทำอาหาร,My mother cooks dinner every day.,แม่ทำอาหารเย็นทุกวัน,🍲
-171,18,cup,คัพ,ถ้วย / แก้ว,"A cup of coffee, please.",ขอกาแฟหนึ่งแก้ว,☕
+171,18,cup,คัพ,ถ้วย,"A cup of coffee, please.",ขอกาแฟหนึ่งแก้ว,☕
 172,18,plate,เพลท,จาน,Put the rice on a plate.,ตักข้าวใส่จาน,🍽️
 173,18,bowl,โบวล์,ชาม,A bowl of noodles costs forty baht.,ก๋วยเตี๋ยวชามละสี่สิบบาท,🥣
 174,18,spoon,สปูน,ช้อน,Thai people eat with a spoon and fork.,คนไทยกินข้าวด้วยช้อนส้อม,🥄
 175,18,fork,ฟอร์ค,ส้อม,Can I have a fork?,ขอส้อมหน่อยได้ไหม,🍴
 176,18,knife,ไนฟ์,มีด,Be careful with the knife.,ระวังมีดด้วย,🔪
 177,18,glass,กลาส,แก้ว,"A glass of water, please.",ขอน้ำหนึ่งแก้ว,🥃
-178,18,bottle,บ็อท-เทิ่ล,ขวด,I buy a bottle of water.,ฉันซื้อน้ำหนึ่งขวด,🍼
-179,18,refrigerator,รี-ฟริจ-จะ-เร-เตอร์,ตู้เย็น,The milk is in the refrigerator.,นมอยู่ในตู้เย็น,🧊
+178,18,bottle,บ็อท-เทิ่ล,ขวด,I buy a bottle of water.,ฉันซื้อน้ำหนึ่งขวด,🍾
+179,18,refrigerator,รี-ฟริจ-จะ-เร-เตอร์,ตู้เย็น,The milk is in the refrigerator.,นมอยู่ในตู้เย็น,❄️
 180,19,go,โก,ไป,I go to the market every morning.,ฉันไปตลาดทุกเช้า,➡️
-181,19,come,คัม,มา,"Come here, please.",มาตรงนี้หน่อย,⬅️
-182,19,see,ซี,เห็น,I can see the sea from my room.,ฉันมองเห็นทะเลจากห้อง,👀
+181,19,come,คัม,มา,Come to my house on Sunday.,มาบ้านฉันวันอาทิตย์นะ,⬅️
+182,19,see,ซี,เห็น,I can see a bird in the tree.,ฉันเห็นนกบนต้นไม้,👀
 183,19,look,ลุค,มอง / ดู,Look at the board.,มองที่กระดาน,🔍
 184,19,listen,ลิส-เซิ่น,ฟัง,Listen to the teacher.,ฟังครูนะ,🎧
 185,19,speak,สปีค,พูด,Can you speak English?,คุณพูดภาษาอังกฤษได้ไหม,🗣️
 186,19,write,ไรท์,เขียน,Write your name here.,เขียนชื่อของคุณตรงนี้,✍️
-187,19,sit,ซิท,นั่ง,Please sit down.,เชิญนั่ง,🧘
+187,19,sit,ซิท,นั่ง,Please sit here.,เชิญนั่งตรงนี้,🧘
 188,19,stand,สแตนด์,ยืน,"Stand up, please.",ลุกขึ้นยืนด้วย,🧍
 189,19,run,รัน,วิ่ง,I run in the park every evening.,ฉันวิ่งในสวนทุกเย็น,🏃
 190,20,man,แมน,ผู้ชาย,That man is my teacher.,ผู้ชายคนนั้นเป็นครูของฉัน,👨
@@ -194,7 +194,7 @@
 192,20,boy,บอย,เด็กผู้ชาย,The boy is playing football.,เด็กผู้ชายกำลังเล่นฟุตบอล,👦
 193,20,girl,เกิร์ล,เด็กผู้หญิง,The girl is reading a book.,เด็กผู้หญิงกำลังอ่านหนังสือ,👧
 194,20,child,ไชลด์,เด็ก,Every child needs love.,เด็กทุกคนต้องการความรัก,🧒
-195,20,son,ซัน,ลูกชาย,Their son is five years old.,ลูกชายของพวกเขาอายุห้าขวบ,👶
+195,20,son,ซัน,ลูกชาย,Their son is five years old.,ลูกชายของพวกเขาอายุห้าขวบ,👨‍👦
 196,20,daughter,ดอ-เทอร์,ลูกสาว,My daughter likes to draw.,ลูกสาวของฉันชอบวาดรูป,👧
 197,20,husband,ฮัส-แบนด์,สามี,Her husband is a doctor.,สามีของเธอเป็นหมอ,🤵
 198,20,wife,ไวฟ์,ภรรยา,His wife is a teacher.,ภรรยาของเขาเป็นครู,👰
@@ -213,7 +213,7 @@
 211,22,nurse,เนิร์ส,พยาบาล,The nurse helps the patients.,พยาบาลช่วยดูแลผู้ป่วย,👩‍⚕️
 212,22,police,พะ-ลีส,ตำรวจ,Call the police!,โทรเรียกตำรวจ,👮
 213,22,farmer,ฟาร์-เมอร์,ชาวนา / เกษตรกร,The farmer grows rice.,ชาวนาปลูกข้าว,👨‍🌾
-214,22,driver,ไดร-เวอร์,คนขับรถ,The bus driver is friendly.,คนขับรถเมล์เป็นมิตร,🧑‍✈️
+214,22,driver,ไดร-เวอร์,คนขับรถ,The bus driver is friendly.,คนขับรถเมล์เป็นมิตร,🚖
 215,22,chef,เชฟ,พ่อครัว / เชฟ,The chef makes great curry.,เชฟทำแกงอร่อยมาก,👨‍🍳
 216,22,engineer,เอน-จิ-เนียร์,วิศวกร,My brother is an engineer.,พี่ชายของฉันเป็นวิศวกร,👷
 217,22,soldier,โซล-เจอร์,ทหาร,The soldier is brave.,ทหารคนนั้นกล้าหาญ,🪖
@@ -235,7 +235,7 @@
 233,24,wind,วินด์,ลม,The wind is strong at the beach.,ลมที่ชายหาดแรง,🌬️
 234,24,cloud,คลาวด์,เมฆ,There are dark clouds in the sky.,มีเมฆดำบนท้องฟ้า,☁️
 235,24,sky,สกาย,ท้องฟ้า,The sky is clear tonight.,คืนนี้ท้องฟ้าแจ่มใส,🌌
-236,24,warm,วอร์ม,อบอุ่น,The water is warm.,น้ำอุ่น,🌡️
+236,24,warm,วอร์ม,อบอุ่น,The water is warm.,น้ำอุ่น,♨️
 237,24,cool,คูล,เย็นสบาย,It is cool in December.,เดือนธันวาคมอากาศเย็นสบาย,🍃
 238,24,storm,สตอร์ม,พายุ,A storm is coming.,พายุกำลังมา,⛈️
 239,24,season,ซี-เซิ่น,ฤดู,Thailand has a rainy season.,ประเทศไทยมีฤดูฝน,🍂
@@ -249,7 +249,7 @@
 247,25,moon,มูน,ดวงจันทร์,The moon is bright tonight.,คืนนี้ดวงจันทร์สว่าง,🌕
 248,25,star,สตาร์,ดาว,I can see many stars.,ฉันเห็นดาวเยอะมาก,⭐
 249,25,forest,ฟอ-เรสท์,ป่า,Many animals live in the forest.,สัตว์หลายชนิดอาศัยอยู่ในป่า,🌲
-250,26,play,เพลย์,เล่น,The children play outside.,เด็กๆ เล่นข้างนอก,🧸
+250,26,play,เพลย์,เล่น,Let's play football after school.,เล่นฟุตบอลกันหลังเลิกเรียนเถอะ,🧸
 251,26,sing,ซิง,ร้องเพลง,We sing a song together.,เราร้องเพลงด้วยกัน,🎶
 252,26,dance,แดนซ์,เต้นรำ,She likes to dance.,เธอชอบเต้นรำ,💃
 253,26,swim,สวิม,ว่ายน้ำ,I can swim very well.,ฉันว่ายน้ำเก่งมาก,🏊
@@ -264,7 +264,7 @@
 262,27,make,เมค,ทำ / สร้าง,I make breakfast for my family.,ฉันทำอาหารเช้าให้ครอบครัว,🛠️
 263,27,help,เฮลพ์,ช่วย,Can you help me?,คุณช่วยฉันได้ไหม,🆘
 264,27,want,ว็อนท์,ต้องการ / อยาก,I want some water.,ฉันอยากได้น้ำ,🙋
-265,27,need,นีด,จำเป็นต้อง / ต้องการ,I need a new phone.,ฉันต้องการโทรศัพท์เครื่องใหม่,❗
+265,27,need,นีด,จำเป็น / ต้องมี,I need a new phone.,ฉันต้องการโทรศัพท์เครื่องใหม่,❗
 266,27,like,ไลค์,ชอบ,I like Thai food.,ฉันชอบอาหารไทย,👍
 267,27,know,โน,รู้ / รู้จัก,I know the answer.,ฉันรู้คำตอบ,💡
 268,27,think,ธิงค์,คิด,I think it will rain.,ฉันคิดว่าฝนจะตก,🤔
@@ -274,7 +274,7 @@
 272,28,when,เว็น,เมื่อไร,When is your birthday?,วันเกิดคุณคือเมื่อไร,📅
 273,28,who,ฮู,ใคร,Who is that man?,ผู้ชายคนนั้นคือใคร,🧑
 274,28,why,วาย,ทำไม,Why are you late?,ทำไมคุณมาสาย,🤷
-275,28,how,ฮาว,อย่างไร,How are you?,คุณสบายดีไหม,🙂
+275,28,how,ฮาว,อย่างไร,How do you go to school?,คุณไปโรงเรียนอย่างไร,🙂
 276,28,which,วิช,อันไหน,Which color do you like?,คุณชอบสีไหน,👉
 277,28,how much,ฮาว-มัช,เท่าไร (ราคา / ปริมาณ),How much is this?,อันนี้ราคาเท่าไร,💲
 278,28,how many,ฮาว-เม-นี่,กี่ (จำนวน),How many brothers do you have?,คุณมีพี่น้องผู้ชายกี่คน,🔢
@@ -298,4 +298,4 @@
 296,30,short,ชอร์ท,สั้น / เตี้ย,My hair is short.,ผมของฉันสั้น,✂️
 297,30,clean,คลีน,สะอาด,Keep your room clean.,รักษาห้องให้สะอาด,🧼
 298,30,dirty,เดอร์-ตี้,สกปรก,My shoes are dirty.,รองเท้าของฉันสกปรก,🪣
-299,30,important,อิม-พอร์-แทนท์,สำคัญ,Family is important.,ครอบครัวเป็นสิ่งสำคัญ,⭐
+299,30,important,อิม-พอร์-แทนท์,สำคัญ,Family is important.,ครอบครัวเป็นสิ่งสำคัญ,🔑

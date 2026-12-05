@@ -47,3 +47,10 @@ test("each word carries its lesson's level", () => {
   assert.equal(d.W[0].level, 2);
   assert.equal(d.lessons[0].title, "บท");
 });
+
+test("rows garbled by a non-UTF-8 save (U+FFFD) are reported and skipped", () => {
+  const words = [H, row(0, 1, "a"), row(1, 1, "b"), row(2, 1, "c"), row(3, 1, "d"), "4,1,e,��,���,ex,exth,?"].join("\n");
+  const d = loadData(words, LESSONS);
+  assert.equal(d.W.length, 4);
+  assert.ok(d.problems.some(p => /UTF-8/.test(p)), d.problems.join("; "));
+});

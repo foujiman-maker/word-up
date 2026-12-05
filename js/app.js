@@ -117,22 +117,24 @@ const TAB_OF = { path: "path", lesson: "path", cards: "path", test: "path", quiz
 let current = "path";
 let lessonCtx = null;   // the lesson being studied (guided flow), or null
 function go(view) {
+  if (!D && view !== "settings") return;   // words not loaded yet (or failed): screens need data
   current = view;
   $$(".view").forEach(v => v.classList.toggle("on", v.id === "v-" + view));
   $$(".tabs button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.v === TAB_OF[view])));
-  if (view === "path") renderPath();
+  if (view === "path" && D) renderPath();
   if (view === "quiz" && !quizStarted) newQuiz();
-  if (view === "stats") stats();
+  if (view === "stats" && D) stats();
   if (view === "settings") renderSettings();
   window.scrollTo({ top: 0 });
 }
 $$(".tabs button").forEach(b => b.onclick = () => {
+  if (!D) return;
   if (b.dataset.v === "speak") { lessonCtx = null; spBuild(); }
   if (b.dataset.v === "path") lessonCtx = null;
   go(b.dataset.v);
 });
 $("#openSettings").onclick = () => go("settings");
-$("#closeSettings").onclick = () => go("path");
+$("#closeSettings").onclick = () => { if (D) go("path"); else { $$(".view").forEach(v => v.classList.remove("on")); current = ""; } };
 
 /* ---------- lesson path ---------- */
 function renderPath() {
@@ -270,9 +272,8 @@ function runTest(opts) {
   if (hasTTS && !voice) pickVoice();
   const types = C.quizTypes(ttsOk());
   const T = { i: 0, score: 0, miss: [], items: opts.words.map((w, n) => {
-    let others = C.pickDistractors(w, opts.pools[0], 3);
-    if (others.length < 3 && opts.pools[1]) others = others.concat(C.pickDistractors(w, opts.pools[1].filter(x => !others.includes(x)), 3 - others.length));
-    return { w, t: types[n % 4], opts: C.shuffle([w, ...others]) };
+    const t = types[n % 4];
+    return { w, t, opts: C.shuffle([w, ...C.optionsFor(w, t, opts.pools.concat([W]))]) };
   }) };
   const el = opts.el;
   function result() {
@@ -373,12 +374,12 @@ function startSkipTest(lv) {
 }
 let quizStarted = false;
 function newQuiz() {
-  quizStarted = true;
   const pool = C.unlockedWords(state, D);
   runTest({
     el: $("#quiz"), words: C.shuffle(pool).slice(0, 10), pools: [pool], pass: null,
     title: "จบแบบทดสอบ", onRetry: () => newQuiz()
   });
+  quizStarted = true;   // only once a quiz was actually built
 }
 
 /* ---------- speaking ---------- */

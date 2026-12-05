@@ -37,3 +37,16 @@ test("at least 95% of examples contain their word (for fill-the-blank)", () => {
   const ok = d.W.filter(w => w.ex.toLowerCase().includes(w.en.toLowerCase())).length;
   assert.ok(ok / d.W.length >= 0.95, `${ok}/${d.W.length}`);
 });
+
+test("no two words in a lesson share a Thai meaning", () => {
+  for (const L of d.lessons) {
+    const seen = new Map();
+    for (const id of L.words) {
+      const w = d.W.find(x => x.id === id);
+      for (const part of w.th.split("/").map(s => s.trim())) {
+        assert.ok(!seen.has(part), `lesson ${L.lesson}: "${part}" in ${seen.get(part)} and ${w.en}`);
+        seen.set(part, w.en);
+      }
+    }
+  }
+});

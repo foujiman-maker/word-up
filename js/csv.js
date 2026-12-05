@@ -51,6 +51,7 @@
       const id = int(r.id), lesson = int(r.lesson);
       if (!Number.isFinite(id)) { problems.push(`row ${r._row}: id must be a whole number`); continue; }
       if (!r.en || !r.th) { problems.push(`row ${r._row}: missing en or th`); continue; }
+      if (Object.values(r).some(v => typeof v === "string" && v.includes("�"))) { problems.push(`row ${r._row}: unreadable characters — save the file as "CSV UTF-8"`); continue; }
       if (!lessonMap.has(lesson)) { problems.push(`row ${r._row}: unknown lesson ${r.lesson}`); continue; }
       if (seen.has(id)) { problems.push(`row ${r._row}: duplicate id ${id}`); continue; }
       seen.add(id);

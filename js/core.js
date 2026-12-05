@@ -95,16 +95,34 @@
     data.levels.forEach(l => { if (l.level <= level) state.skipped[l.level] = true; });
     return state;
   }
-  function pickDistractors(word, pool, k = 3) {
-    const out = [], usedTh = new Set([word.th]), usedEn = new Set([word.en.toLowerCase()]);
+  // Meanings are written "a / b"; two words clash when they share any part.
+  const meanings = th => String(th).split("/").map(s => s.trim()).filter(Boolean);
+  function pickDistractors(word, pool, k = 3, extraReject = () => false) {
+    const out = [], usedTh = new Set(meanings(word.th)), usedEn = new Set([word.en.toLowerCase()]);
     for (const w of shuffle(pool)) {
       if (out.length >= k) break;
-      if (w.id === word.id || usedTh.has(w.th) || usedEn.has(w.en.toLowerCase())) continue;
-      out.push(w); usedTh.add(w.th); usedEn.add(w.en.toLowerCase());
+      const ms = meanings(w.th);
+      if (w.id === word.id || ms.some(m => usedTh.has(m)) || usedEn.has(w.en.toLowerCase()) || extraReject(w)) continue;
+      out.push(w); ms.forEach(m => usedTh.add(m)); usedEn.add(w.en.toLowerCase());
+    }
+    return out;
+  }
+  // Wrong answer choices for one question. pools: [primary, fallback?].
+  // Fill-the-blank: words from other lessons, so a same-kind word can't also fit the sentence.
+  // Listening: never a word that sounds the same (same คำอ่าน).
+  function optionsFor(word, type, pools, k = 3) {
+    const all = [...new Map(pools.flat().map(w => [w.id, w])).values()];
+    let reject = () => false, order = pools;
+    if (type === "blank") { reject = w => w.lesson === word.lesson; order = [all]; }
+    if (type === "listen") reject = w => !!word.say && w.say === word.say;
+    let out = [];
+    for (const p of order) {
+      if (out.length >= k) break;
+      out = out.concat(pickDistractors(word, p.filter(w => !out.includes(w)), k - out.length, w => reject(w) || out.some(o => meanings(o.th).some(m => meanings(w.th).includes(m)))));
     }
     return out;
   }
   const seenCount = (state, L) => L.words.filter(id => id in state.box).length;
 
-  return { passMark, isDone, lessonStatus, unlockedWords, currentLesson, skipLevel, pickDistractors, seenCount, quizTypes, platformHint, dkey, shuffle, streak, rateBox, sim, migrate, RATES, defaultSettings, loadSettings, mastered, goalProgress, shouldCelebrate };
+  return { optionsFor, passMark, isDone, lessonStatus, unlockedWords, currentLesson, skipLevel, pickDistractors, seenCount, quizTypes, platformHint, dkey, shuffle, streak, rateBox, sim, migrate, RATES, defaultSettings, loadSettings, mastered, goalProgress, shouldCelebrate };
 });
