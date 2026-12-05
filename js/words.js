@@ -1,0 +1,47 @@
+/* Word Up — vocabulary data (window.WORDS in the browser). */
+(function (root, f) { typeof module === "object" && module.exports ? module.exports = f() : root.WORDS = f(); })(this, function () {
+  const CATS = {greet:["ทักทาย","#2346d8"],food:["อาหาร","#e8812a"],family:["ครอบครัว","#d63f6e"],color:["สี","#8a4be0"],num:["ตัวเลข","#139a8a"],daily:["กิจวัตร","#c9372c"]};
+  const W = [
+    ["hello","เฮล-โล","สวัสดี","Hello, my name is Ploy.","สวัสดี ฉันชื่อพลอย","greet","👋"],
+    ["goodbye","กู๊ด-บาย","ลาก่อน","Goodbye, see you tomorrow.","ลาก่อน เจอกันพรุ่งนี้","greet","🙋"],
+    ["thank you","แธงค์-ยู","ขอบคุณ","Thank you for your help.","ขอบคุณที่ช่วยนะ","greet","🙏"],
+    ["sorry","ซอ-รี่","ขอโทษ","Sorry, I am late.","ขอโทษ ฉันมาสาย","greet","😔"],
+    ["please","พลีส","กรุณา / โปรด","Please sit down.","เชิญนั่งค่ะ","greet","🥺"],
+    ["friend","เฟรนด์","เพื่อน","She is my best friend.","เธอเป็นเพื่อนสนิทของฉัน","greet","🤝"],
+    ["morning","มอร์-นิ่ง","ตอนเช้า","Good morning, teacher.","สวัสดีตอนเช้าครับคุณครู","greet","🌅"],
+    ["rice","ไรซ์","ข้าว","I eat rice every day.","ฉันกินข้าวทุกวัน","food","🍚"],
+    ["water","วอ-เทอร์","น้ำ","Can I have some water?","ขอน้ำหน่อยได้ไหม","food","💧"],
+    ["egg","เอ้ก","ไข่","I like fried eggs.","ฉันชอบไข่ดาว","food","🥚"],
+    ["chicken","ชิค-เคิ่น","ไก่","This chicken is spicy.","ไก่นี้เผ็ด","food","🍗"],
+    ["fruit","ฟรุต","ผลไม้","Mango is my favorite fruit.","มะม่วงเป็นผลไม้ที่ฉันชอบที่สุด","food","🍎"],
+    ["hungry","ฮัง-กรี้","หิว","I am very hungry.","ฉันหิวมาก","food","🤤"],
+    ["delicious","ดิ-ลิช-เชิส","อร่อย","The noodles are delicious.","ก๋วยเตี๋ยวอร่อยมาก","food","😋"],
+    ["mother","มัด-เธอร์","แม่","My mother is a nurse.","แม่ของฉันเป็นพยาบาล","family","👩"],
+    ["father","ฟา-เธอร์","พ่อ","My father drives a taxi.","พ่อของฉันขับแท็กซี่","family","👨"],
+    ["brother","บรา-เธอร์","พี่ชาย / น้องชาย","My brother plays football.","พี่ชายของฉันเล่นฟุตบอล","family","👦"],
+    ["sister","ซิส-เตอร์","พี่สาว / น้องสาว","I have one sister.","ฉันมีพี่สาวหนึ่งคน","family","👧"],
+    ["baby","เบ-บี้","ทารก","The baby is sleeping.","ทารกกำลังนอนหลับ","family","👶"],
+    ["grandmother","แกรนด์-มัด-เธอร์","ยาย / ย่า","My grandmother cooks well.","ยายของฉันทำอาหารเก่ง","family","👵"],
+    ["red","เรด","สีแดง","The apple is red.","แอปเปิลสีแดง","color","🔴"],
+    ["blue","บลู","สีน้ำเงิน / สีฟ้า","The sky is blue.","ท้องฟ้าสีฟ้า","color","🔵"],
+    ["green","กรีน","สีเขียว","Leaves are green.","ใบไม้สีเขียว","color","🟢"],
+    ["yellow","เยล-โล่","สีเหลือง","A banana is yellow.","กล้วยสีเหลือง","color","🟡"],
+    ["black","แบล็ค","สีดำ","My cat is black.","แมวของฉันสีดำ","color","⚫"],
+    ["white","ไวท์","สีขาว","I wear a white shirt.","ฉันใส่เสื้อเชิ้ตสีขาว","color","⚪"],
+    ["one","วัน","หนึ่ง","I have one pen.","ฉันมีปากกาหนึ่งด้าม","num","1️⃣"],
+    ["three","ทรี","สาม","There are three dogs.","มีสุนัขสามตัว","num","3️⃣"],
+    ["five","ไฟว์","ห้า","Wait five minutes.","รอห้านาที","num","5️⃣"],
+    ["ten","เท็น","สิบ","I sleep at ten.","ฉันนอนตอนสี่ทุ่ม","num","🔟"],
+    ["twenty","ทเวน-ตี้","ยี่สิบ","This costs twenty baht.","อันนี้ราคายี่สิบบาท","num","🔢"],
+    ["hundred","ฮัน-เดรด","ร้อย","One hundred people came.","มีคนมาหนึ่งร้อยคน","num","💯"],
+    ["wake up","เวค-อัพ","ตื่นนอน","I wake up at six.","ฉันตื่นนอนตอนหกโมง","daily","⏰"],
+    ["eat","อีท","กิน","We eat lunch at noon.","เรากินข้าวกลางวันตอนเที่ยง","daily","🍽️"],
+    ["sleep","สลีพ","นอนหลับ","I sleep eight hours.","ฉันนอนแปดชั่วโมง","daily","😴"],
+    ["study","สตั๊ด-ดี้","เรียน","I study English at night.","ฉันเรียนภาษาอังกฤษตอนกลางคืน","daily","📚"],
+    ["work","เวิร์ค","ทำงาน","She works in Bangkok.","เธอทำงานที่กรุงเทพฯ","daily","💼"],
+    ["read","รีด","อ่าน","I read a book before bed.","ฉันอ่านหนังสือก่อนนอน","daily","📖"],
+    ["walk","วอล์ค","เดิน","I walk to school.","ฉันเดินไปโรงเรียน","daily","🚶"],
+    ["shower","ชาว-เวอร์","อาบน้ำ","I take a shower in the morning.","ฉันอาบน้ำตอนเช้า","daily","🚿"]
+  ].map((a, i) => ({ id: i, en: a[0], say: a[1], th: a[2], ex: a[3], exth: a[4], cat: a[5], emo: a[6] }));
+  return { CATS, W };
+});
