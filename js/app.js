@@ -37,6 +37,7 @@ function toast(msg, ms = 2600) {
   const t = $("#toast"); t.textContent = msg; t.hidden = false;
   clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, ms);
 }
+function toastXp(n) { toast(`+${n} XP`, 900); }
 function buzz(p) { if (settings.sound && navigator.vibrate) { try { navigator.vibrate(p); } catch (e) {} } }
 function sfx(name) { if (window.Sfx) { Sfx.enabled = settings.sound; Sfx.play(name); } }
 function applyTheme() {
@@ -77,17 +78,18 @@ function head() {
   const n = todayCount(), g = settings.goal, p = C.goalProgress(n, g);
   $("#sStreak").textContent = C.streak(state.days);
   $("#sXp").textContent = state.xp;
-  $("#greet").textContent = n >= g ? `ครบเป้าวันนี้แล้ว เก่งมาก! 🎉 (${n} ครั้ง)` : `${greeting()}! วันนี้ทำไป ${n} / ${g}`;
+  $("#greet").textContent = n >= g ? `ครบเป้าวันนี้แล้ว เก่งมาก! 🎉 (${n} คำ)` : `${greeting()}! วันนี้ฝึกไป ${n} / ${g} คำ`;
   $("#goalBar").style.width = (p * 100) + "%";
   $(".goal").setAttribute("aria-valuenow", Math.round(p * 100));
 }
-function addXp(n) {
-  state.xp += n;
-  const k = C.dkey(); state.days[k] = (state.days[k] || 0) + 1;
-  const celebrateNow = C.shouldCelebrate(state, state.days[k], settings.goal);
+// One practice of a word: XP once per word per day (rules in Core.practise); goal = distinct words today.
+function practised(kind, id, ok) {
+  const xp = C.practise(state, kind, id, ok);
+  const k = C.dkey(), celebrateNow = C.shouldCelebrate(state, state.days[k] || 0, settings.goal);
   if (celebrateNow) state.lastCelebrated = k;
   save(); head();
   if (celebrateNow) setTimeout(() => celebrate("ครบเป้าหมายวันนี้แล้ว เก่งมาก! 🎉"), 350);
+  return xp;
 }
 
 /* ---------- celebration ---------- */
@@ -113,14 +115,16 @@ function celebrate(msg) {
 }
 
 /* ---------- navigation ---------- */
-const TAB_OF = { path: "path", lesson: "path", cards: "path", test: "path", quiz: "quiz", speak: "speak", stats: "stats", settings: "" };
-let current = "path";
+const TAB_OF = { home: "home", path: "path", lesson: "path", cards: "path", test: "path", quiz: "quiz", speak: "speak", stats: "stats", settings: "" };
+let current = "home";
 let lessonCtx = null;   // the lesson being studied (guided flow), or null
 function go(view) {
   if (!D && view !== "settings") return;   // words not loaded yet (or failed): screens need data
   current = view;
   $$(".view").forEach(v => v.classList.toggle("on", v.id === "v-" + view));
   $$(".tabs button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.v === TAB_OF[view])));
+  document.body.classList.toggle("on-home", view === "home");
+  if (view === "home" && D) renderHome();
   if (view === "path" && D) renderPath();
   if (view === "quiz" && !quizStarted) newQuiz();
   if (view === "stats" && D) stats();
@@ -130,11 +134,45 @@ function go(view) {
 $$(".tabs button").forEach(b => b.onclick = () => {
   if (!D) return;
   if (b.dataset.v === "speak") { lessonCtx = null; spBuild(); }
-  if (b.dataset.v === "path") lessonCtx = null;
+  if (b.dataset.v === "path" || b.dataset.v === "home") lessonCtx = null;
   go(b.dataset.v);
 });
 $("#openSettings").onclick = () => go("settings");
-$("#closeSettings").onclick = () => { if (D) go("path"); else { $$(".view").forEach(v => v.classList.remove("on")); current = ""; } };
+$("#closeSettings").onclick = () => { if (D) go("home"); else { $$(".view").forEach(v => v.classList.remove("on")); current = ""; } };
+
+/* ---------- home ---------- */
+function renderHome() {
+  const n = todayCount(), g = settings.goal, p = C.goalProgress(n, g), cur = C.currentLesson(state, D);
+  const name = settings.nickname ? " " + esc(settings.nickname) : "";
+  const done = doneCount(), total = D.lessons.length, m = C.mastered(state, W), unlocked = C.unlockedWords(state, D);
+  $("#homeBody").innerHTML = `
+    <div class="home-hi"><h2>${greeting()}${name} 👋</h2><p>${n >= g ? "ครบเป้าวันนี้แล้ว เก่งมาก! 🎉" : n ? "วันนี้ไปได้สวย ฝึกต่ออีกนิดนะ" : "พร้อมเรียนคำใหม่วันนี้หรือยัง?"}</p></div>
+    <div class="home-top">
+      <div class="ring" style="--p:${Math.round(p * 100)}" role="img" aria-label="เป้าวันนี้ ${n} จาก ${g} คำ"><div><b>${n}</b><span>/${g} คำ</span></div></div>
+      <div class="home-stats">
+        <div><span aria-hidden="true">🔥</span><b>${C.streak(state.days)}</b><small>วันติดกัน</small></div>
+        <div><span aria-hidden="true">⭐</span><b>${state.xp}</b><small>XP สะสม</small></div>
+      </div>
+    </div>
+    ${cur ? `<button class="hero" id="homeGo"><span class="hemo" aria-hidden="true">${cur.emo}</span>
+      <span><small>${C.seenCount(state, cur) ? "เรียนต่อ" : "บทต่อไป"} · ระดับ ${cur.level}</small><b>บทที่ ${cur.lesson} ${esc(cur.title)}</b><small>เห็นแล้ว ${C.seenCount(state, cur)}/${cur.words.length} คำ</small></span>
+      <span class="go">เรียน →</span></button>`
+      : `<button class="hero" id="homeGo"><span class="hemo">🏆</span><span><b>ผ่านครบทุกบทแล้ว!</b><small>ทบทวนต่อเพื่อให้จำได้แม่นขึ้น</small></span><span class="go">ดูบท →</span></button>`}
+    <div class="quick">
+      <button id="qkReview"><span aria-hidden="true">🔁</span>ทบทวน<small>${unlocked.length} คำ</small></button>
+      <button id="qkQuiz"><span aria-hidden="true">✏️</span>แบบทดสอบ<small>10 ข้อ</small></button>
+      <button id="qkSpeak"><span aria-hidden="true">🎤</span>ฝึกพูด<small>${Object.keys(state.spoken).length} คำแล้ว</small></button>
+    </div>
+    <button class="panel home-prog" id="homeProg"><h3>ความคืบหน้า</h3>
+      <div class="hrow"><span>บทเรียน</span><div class="track"><i style="width:${done / total * 100}%;background:var(--blue)"></i></div><span class="v">${done}/${total}</span></div>
+      <div class="hrow"><span>จำแม่น</span><div class="track"><i style="width:${m / W.length * 100}%;background:var(--sun)"></i></div><span class="v">${m}</span></div>
+      <small class="more">ดูสถิติทั้งหมด →</small></button>`;
+  $("#homeGo").onclick = () => cur ? openLesson(cur) : go("path");
+  $("#qkReview").onclick = () => { lessonCtx = null; buildDeck(unlocked, "ทบทวนคำที่เรียนแล้ว", "home"); go("cards"); };
+  $("#qkQuiz").onclick = () => go("quiz");
+  $("#qkSpeak").onclick = () => { lessonCtx = null; spBuild("all"); go("speak"); };
+  $("#homeProg").onclick = () => go("stats");
+}
 
 /* ---------- lesson path ---------- */
 function renderPath() {
@@ -211,7 +249,7 @@ function buildDeck(words, title, backTo) {
   $("#deckFlow").hidden = !lessonCtx;
   drawCard();
 }
-$("#deckBack").onclick = () => { if (deckBackTo === "lesson" && lessonCtx) openLesson(lessonCtx); else go("path"); };
+$("#deckBack").onclick = () => { if (deckBackTo === "lesson" && lessonCtx) openLesson(lessonCtx); else go(deckBackTo === "home" ? "home" : "path"); };
 $("#deckNext").onclick = () => { if (lessonCtx) { spBuild(lessonCtx.lesson); go("speak"); } };
 function drawCard() {
   const w = deck[ci], L = lessonByNo(w.lesson);
@@ -239,7 +277,8 @@ function rate(ok) {
   const w = deck[ci];
   state.box[w.id] = C.rateBox(state.box[w.id] || 0, ok);
   if (ok) { sfx("correct"); buzz(15); } else { sfx("wrong"); buzz([30, 40, 30]); }
-  addXp(ok ? 5 : 1);
+  const xp = practised("cards", w.id, ok);
+  if (xp) toastXp(xp);
   if (!ok) deck.splice(Math.min(deck.length, ci + 4), 0, w);
   const card = $("#card");
   const next = () => {
@@ -271,7 +310,7 @@ document.addEventListener("keydown", e => {
 function runTest(opts) {
   if (hasTTS && !voice) pickVoice();
   const types = C.quizTypes(ttsOk());
-  const T = { i: 0, score: 0, miss: [], items: opts.words.map((w, n) => {
+  const T = { i: 0, score: 0, xp: 0, miss: [], items: opts.words.map((w, n) => {
     const t = types[n % 4];
     return { w, t, opts: C.shuffle([w, ...C.optionsFor(w, t, opts.pools.concat([W]))]) };
   }) };
@@ -279,14 +318,16 @@ function runTest(opts) {
   function result() {
     const n = T.items.length, pct = Math.round(T.score / n * 100);
     const passed = opts.pass != null && T.score >= opts.pass;
-    if (passed) opts.onPass();
+    if (passed) T.xp += opts.onPass() || 0;
+    save(); head();
     const msg = opts.pass == null
       ? (pct >= 80 ? "เก่งมาก!" : pct >= 50 ? "ดีแล้ว ฝึกอีกนิดนะ" : "ไม่เป็นไร ลองทบทวนบัตรคำก่อน")
       : passed ? opts.passMsg : `อีกนิด! ต้องได้ ${opts.pass} ข้อ`;
-    el.innerHTML = `<div class="qcard result"><div class="qtop"><span>${esc(opts.title)}</span><span>+${T.score * 10} XP</span></div>
+    el.innerHTML = `<div class="qcard result"><div class="qtop"><span>${esc(opts.title)}</span><span>+${T.xp} XP</span></div>
       <div class="qemo" style="margin-top:10px">${passed ? "🎉" : pct >= 80 ? "🏆" : pct >= 50 ? "👍" : "💪"}</div>
       <div class="big">${T.score}/${n}</div>
       <p class="qsub" style="font-size:17px;margin:4px 0 0">${msg}</p>
+      ${T.xp === 0 && T.score > 0 ? `<p class="qsub" style="font-size:13px;margin-top:4px">ได้ XP ของคำเหล่านี้ไปแล้ววันนี้ พรุ่งนี้มาฝึกใหม่ได้ XP อีก</p>` : ""}
       ${T.miss.length ? `<h3 style="font-size:17px;margin-top:18px;text-align:left">คำที่ควรทบทวน</h3><ul class="miss">${T.miss.map(w => `<li><span>${w.emo} <b lang="en">${esc(w.en)}</b> · ${esc(w.say)}</span><span>${esc(w.th)}</span></li>`).join("")}</ul>` : ""}
       <div class="actions">${passed ? "" : `<button class="btn btn-soft" id="tAgain">${opts.pass == null ? "ทำชุดใหม่" : "สอบอีกครั้ง"}</button>`}
         ${opts.doneLabel ? `<button class="btn btn-main" id="tDone">${opts.doneLabel(passed)}</button>` : ""}</div></div>`;
@@ -325,7 +366,7 @@ function runTest(opts) {
       state.box[w.id] = C.rateBox(state.box[w.id] || 0, ok);
       if (ok) { T.score++; sfx("correct"); buzz(15); }
       else { b.classList.add("w"); T.miss.push(w); sfx("wrong"); buzz([30, 40, 30]); }
-      addXp(ok ? 10 : 0);
+      T.xp += practised("quiz", w.id, ok);
       el.querySelector(".fb").innerHTML = ok ? `<span class="good">ถูกต้อง!</span> ${esc(w.en)} = ${esc(w.th)}` : `<span class="bad">ยังไม่ถูก</span> คำตอบคือ ${esc(w.en)} = ${esc(w.th)}`;
       const nx = el.querySelector(".qnext"); nx.hidden = false;
       const nb = nx.querySelector("button"); nb.focus({ preventScroll: true });
@@ -349,7 +390,7 @@ function startLessonTest(L) {
     el: $("#testBody"), words: C.shuffle(ws), pools: [ws, levelWords(L.level)], pass,
     title: `บทที่ ${L.lesson} ${L.title}`,
     passMsg: "ผ่านแล้ว! เปิดบทต่อไปแล้ว 🎉",
-    onPass: () => { state.done[L.lesson] = true; quizStarted = false; save(); },
+    onPass: () => { state.done[L.lesson] = true; quizStarted = false; return C.lessonBonus(state, L.lesson); },
     onRetry: () => startLessonTest(L),
     doneLabel: passed => passed && next() ? "ไปบทถัดไป →" : "กลับหน้าบทเรียน",
     onDone: passed => { const n = passed && next(); if (n) openLesson(n); else { lessonCtx = null; go("path"); } }
@@ -365,7 +406,7 @@ function startSkipTest(lv) {
     el: $("#testBody"), words: C.shuffle(pool).slice(0, n), pools: [pool], pass: C.passMark(n),
     title: `ระดับ ${lv} · ${levelName(lv)}`,
     passMsg: `ผ่านแล้ว! เปิดทุกบทของระดับ ${lv} แล้ว 🎉`,
-    onPass: () => { C.skipLevel(state, D, lv); quizStarted = false; save(); },
+    onPass: () => { C.skipLevel(state, D, lv); quizStarted = false; return C.levelBonus(state, lv); },
     onRetry: () => startSkipTest(lv),
     doneLabel: () => "กลับหน้าบทเรียน",
     onDone: () => go("path")
@@ -410,7 +451,8 @@ function spDraw() {
 }
 function passed() {
   const w = spList[si];
-  if (!state.spoken[w.id]) { state.spoken[w.id] = 1; addXp(8); }
+  const xp = practised("speak", w.id, true);
+  if (xp) toastXp(xp);
   sfx("correct"); buzz(15);
   spDraw(); $("#spFb").innerHTML = `<span class="good">เยี่ยม! บันทึกแล้ว</span>`;
 }
@@ -549,7 +591,7 @@ function showWelcome() {
   if (!last) $("#welSkip").onclick = finishWelcome;
   const ib = $("#welInstall"); if (ib) ib.onclick = async () => { await promptInstall(); showWelcome(); };
 }
-function finishWelcome() { state.welcomed = true; save(); $("#welcome").hidden = true; }
+function finishWelcome() { state.welcomed = true; save(); $("#welcome").hidden = true; if (D) go("home"); }
 
 /* ---------- share card ---------- */
 function shareData() {
@@ -615,7 +657,7 @@ async function start() {
   }
   W = D.W;
   $("#boot").hidden = true; $("#main").classList.remove("loading");
-  spBuild("all"); go("path");
+  spBuild("all"); go("home");
   if (!state.welcomed) setTimeout(showWelcome, 50);
 }
 
