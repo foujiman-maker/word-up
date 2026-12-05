@@ -34,7 +34,9 @@
     return {
       box: obj(s.box), days: obj(s.days), spoken: obj(s.spoken), done: obj(s.done), skipped: obj(s.skipped),
       today: (t => ({ date: typeof t.date === "string" ? t.date : null, cards: obj(t.cards), quiz: obj(t.quiz), practiced: obj(t.practiced) }))(obj(s.today)),
-      bonus: (b => ({ lessons: obj(b.lessons), levels: obj(b.levels) }))(obj(s.bonus)),
+      // saves from before bonuses existed: lessons already passed / levels already skipped count as paid
+      bonus: s.bonus ? (b => ({ lessons: obj(b.lessons), levels: obj(b.levels) }))(obj(s.bonus))
+                     : { lessons: Object.assign({}, obj(s.done)), levels: Object.assign({}, obj(s.skipped)) },
       xp: Number.isFinite(s.xp) ? s.xp : 0,
       welcomed: s.welcomed === true,
       lastCelebrated: typeof s.lastCelebrated === "string" ? s.lastCelebrated : null

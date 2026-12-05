@@ -57,3 +57,12 @@ test("old saved state without today/bonus loads with defaults", () => {
   assert.equal(C.practise(s, "cards", 1, true, D1), 5);
   assert.equal(s.xp, 45);
 });
+
+test("lessons passed and levels skipped before the update don't pay their bonus again", () => {
+  const s = C.migrate(JSON.stringify({ box: {}, xp: 100, done: { 1: true, 2: true }, skipped: { 1: true } }));
+  assert.equal(C.lessonBonus(s, 1), 0);
+  assert.equal(C.lessonBonus(s, 2), 0);
+  assert.equal(C.levelBonus(s, 1), 0);
+  assert.equal(C.lessonBonus(s, 3), 50);
+  assert.equal(s.xp, 150);
+});
