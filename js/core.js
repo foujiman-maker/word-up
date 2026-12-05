@@ -24,14 +24,14 @@
     return 1 - m[a.length][b.length] / Math.max(a.length, b.length, 1);
   }
 
-  const fresh = () => ({ box: {}, days: {}, xp: 0, spoken: {}, welcomed: false, lastCelebrated: null });
+  const fresh = () => ({ box: {}, days: {}, xp: 0, spoken: {}, welcomed: false, lastCelebrated: null, done: {}, skipped: {} });
   const obj = v => v && typeof v === "object" && !Array.isArray(v) ? v : {};
 
   function migrate(raw) {
     let s; try { s = JSON.parse(raw); } catch (e) { s = null; }
     if (!s || typeof s !== "object" || s.sample) return fresh();
     return {
-      box: obj(s.box), days: obj(s.days), spoken: obj(s.spoken),
+      box: obj(s.box), days: obj(s.days), spoken: obj(s.spoken), done: obj(s.done), skipped: obj(s.skipped),
       xp: Number.isFinite(s.xp) ? s.xp : 0,
       welcomed: s.welcomed === true,
       lastCelebrated: typeof s.lastCelebrated === "string" ? s.lastCelebrated : null
@@ -69,5 +69,42 @@
     return "none";
   }
 
-  return { quizTypes, platformHint, dkey, shuffle, streak, rateBox, sim, migrate, RATES, defaultSettings, loadSettings, mastered, goalProgress, shouldCelebrate };
+  /* ---- lessons ---- */
+  const passMark = n => Math.ceil(0.8 * n);
+  const isDone = (state, L) => !!(state.done[L.lesson] || state.skipped[L.level]);
+
+  // Lock chain over visible lessons: open if first, if the previous visible lesson is done, or its level was skipped.
+  function lessonStatus(state, data) {
+    let prevDone = true;
+    return data.lessons.map(L => {
+      const done = isDone(state, L);
+      const status = done ? "done" : prevDone ? "open" : "locked";
+      prevDone = done;
+      return { lesson: L.lesson, level: L.level, status, skipped: done && !state.done[L.lesson] && !!state.skipped[L.level] };
+    });
+  }
+  function unlockedWords(state, data) {
+    const open = new Set(lessonStatus(state, data).filter(x => x.status !== "locked").map(x => x.lesson));
+    return data.W.filter(w => open.has(w.lesson));
+  }
+  function currentLesson(state, data) {
+    const s = lessonStatus(state, data).find(x => x.status === "open");
+    return s ? data.lessons.find(L => L.lesson === s.lesson) : null;
+  }
+  function skipLevel(state, data, level) {
+    data.levels.forEach(l => { if (l.level <= level) state.skipped[l.level] = true; });
+    return state;
+  }
+  function pickDistractors(word, pool, k = 3) {
+    const out = [], usedTh = new Set([word.th]), usedEn = new Set([word.en.toLowerCase()]);
+    for (const w of shuffle(pool)) {
+      if (out.length >= k) break;
+      if (w.id === word.id || usedTh.has(w.th) || usedEn.has(w.en.toLowerCase())) continue;
+      out.push(w); usedTh.add(w.th); usedEn.add(w.en.toLowerCase());
+    }
+    return out;
+  }
+  const seenCount = (state, L) => L.words.filter(id => id in state.box).length;
+
+  return { passMark, isDone, lessonStatus, unlockedWords, currentLesson, skipLevel, pickDistractors, seenCount, quizTypes, platformHint, dkey, shuffle, streak, rateBox, sim, migrate, RATES, defaultSettings, loadSettings, mastered, goalProgress, shouldCelebrate };
 });

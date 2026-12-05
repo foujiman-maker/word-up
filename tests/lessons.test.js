@@ -1,0 +1,71 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const C = require("../js/core.js");
+
+// 3 lessons in level 1, 2 lessons in level 2, 4 words each
+function fixture(lessonNos = [1, 2, 3, 4, 5]) {
+  const lessons = lessonNos.map(n => ({ lesson: n, level: n <= 3 ? 1 : 2, title: "L" + n, emo: "📘", words: [0, 1, 2, 3].map(k => n * 10 + k) }));
+  const W = lessons.flatMap(L => L.words.map(id => ({ id, lesson: L.lesson, level: L.level, en: "w" + id, th: "ท" + id })));
+  const lv = {}; lessons.forEach(L => (lv[L.level] = lv[L.level] || []).push(L.lesson));
+  const levels = Object.keys(lv).map(Number).sort().map(level => ({ level, lessons: lv[level] }));
+  return { lessons, W, levels, problems: [] };
+}
+const st = (o = {}) => Object.assign(C.migrate(null), o);
+const statuses = (s, d) => C.lessonStatus(s, d).map(x => x.status);
+
+test("fresh state: only the first lesson is open", () => {
+  const d = fixture(), s = st();
+  assert.deepEqual(statuses(s, d), ["open", "locked", "locked", "locked", "locked"]);
+  assert.equal(C.currentLesson(s, d).lesson, 1);
+  assert.deepEqual(C.unlockedWords(s, d).map(w => w.id), [10, 11, 12, 13]);
+});
+
+test("passing a lesson opens the next one", () => {
+  const d = fixture();
+  assert.deepEqual(statuses(st({ done: { 1: true } }), d), ["done", "open", "locked", "locked", "locked"]);
+});
+
+test("skipping level 2 marks levels 1 and 2 done", () => {
+  const d = fixture(), s = C.skipLevel(st(), d, 2);
+  const ls = C.lessonStatus(s, d);
+  assert.ok(ls.every(x => x.status === "done" && x.skipped));
+  assert.equal(C.currentLesson(s, d), null);
+});
+
+test("skipping level 1 opens the first lesson of level 2", () => {
+  const d = fixture(), s = C.skipLevel(st(), d, 1);
+  assert.deepEqual(statuses(s, d), ["done", "done", "done", "open", "locked"]);
+});
+
+test("a hidden lesson never blocks the next one", () => {
+  const d = fixture([1, 3, 4]);
+  assert.deepEqual(statuses(st({ done: { 1: true } }), d), ["done", "open", "locked"]);
+});
+
+test("passMark is 80% rounded up", () => {
+  assert.equal(C.passMark(10), 8);
+  assert.equal(C.passMark(5), 4);
+  assert.equal(C.passMark(20), 16);
+});
+
+test("migrate keeps old progress and adds lesson fields", () => {
+  const s = C.migrate(JSON.stringify({ box: { 3: 2 }, xp: 40 }));
+  assert.equal(s.box[3], 2); assert.equal(s.xp, 40);
+  assert.deepEqual(s.done, {}); assert.deepEqual(s.skipped, {});
+  const t = C.migrate(JSON.stringify({ box: {}, done: { 1: true }, skipped: { 2: true } }));
+  assert.deepEqual(t.done, { 1: true }); assert.deepEqual(t.skipped, { 2: true });
+});
+
+test("pickDistractors gives distinct words without the answer or its meaning", () => {
+  const word = { id: 1, en: "red", th: "สีแดง" };
+  const pool = [word, { id: 2, en: "blue", th: "สีฟ้า" }, { id: 3, en: "crimson", th: "สีแดง" }, { id: 4, en: "green", th: "สีเขียว" }, { id: 5, en: "black", th: "สีดำ" }];
+  const p = C.pickDistractors(word, pool, 3);
+  assert.equal(p.length, 3);
+  assert.ok(!p.some(x => x.id === 1 || x.th === "สีแดง"));
+  assert.equal(new Set(p.map(x => x.id)).size, 3);
+  assert.equal(C.pickDistractors(word, pool.slice(0, 3), 3).length, 1);
+});
+
+test("seenCount counts lesson words with any box entry, even box 0", () => {
+  assert.equal(C.seenCount({ box: { 1: 0, 2: 3 } }, { words: [1, 2, 3] }), 2);
+});

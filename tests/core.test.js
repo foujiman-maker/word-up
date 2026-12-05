@@ -1,7 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const C = require("../js/core.js");
-const { W } = require("../js/words.js");
+const W = [0, 1, 2, 3].map(id => ({ id }));
 
 test("migrate(null) gives a fresh state", () => {
   const s = C.migrate(null);
