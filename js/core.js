@@ -24,7 +24,8 @@
     return 1 - m[a.length][b.length] / Math.max(a.length, b.length, 1);
   }
 
-  const fresh = () => ({ box: {}, days: {}, xp: 0, spoken: {}, welcomed: false, lastCelebrated: null, done: {}, skipped: {} });
+  const freshToday = () => ({ date: null, cards: {}, quiz: {}, practiced: {} });
+  const fresh = () => ({ box: {}, days: {}, xp: 0, spoken: {}, welcomed: false, lastCelebrated: null, done: {}, skipped: {}, today: freshToday(), bonus: { lessons: {}, levels: {} } });
   const obj = v => v && typeof v === "object" && !Array.isArray(v) ? v : {};
 
   function migrate(raw) {
@@ -32,6 +33,8 @@
     if (!s || typeof s !== "object" || s.sample) return fresh();
     return {
       box: obj(s.box), days: obj(s.days), spoken: obj(s.spoken), done: obj(s.done), skipped: obj(s.skipped),
+      today: (t => ({ date: typeof t.date === "string" ? t.date : null, cards: obj(t.cards), quiz: obj(t.quiz), practiced: obj(t.practiced) }))(obj(s.today)),
+      bonus: (b => ({ lessons: obj(b.lessons), levels: obj(b.levels) }))(obj(s.bonus)),
       xp: Number.isFinite(s.xp) ? s.xp : 0,
       welcomed: s.welcomed === true,
       lastCelebrated: typeof s.lastCelebrated === "string" ? s.lastCelebrated : null
@@ -124,5 +127,29 @@
   }
   const seenCount = (state, L) => L.words.filter(id => id in state.box).length;
 
-  return { optionsFor, passMark, isDone, lessonStatus, unlockedWords, currentLesson, skipLevel, pickDistractors, seenCount, quizTypes, platformHint, dkey, shuffle, streak, rateBox, sim, migrate, RATES, defaultSettings, loadSettings, mastered, goalProgress, shouldCelebrate };
+  /* ---- XP: once per word per day ---- */
+  const XP = { cards: 5, quiz: 10, speak: 8, lesson: 50, level: 100 };
+  // Records one practice of word id and returns the XP it earned.
+  function practise(state, kind, id, ok, today = new Date()) {
+    const k = dkey(today);
+    if (state.today.date !== k) state.today = Object.assign(freshToday(), { date: k });
+    const t = state.today;
+    t.practiced[id] = 1;
+    state.days[k] = Object.keys(t.practiced).length;
+    let xp = 0;
+    if (ok && kind === "speak") { if (!state.spoken[id]) { state.spoken[id] = 1; xp = XP.speak; } }
+    else if (ok && (kind === "cards" || kind === "quiz") && !t[kind][id]) { t[kind][id] = 1; xp = XP[kind]; }
+    state.xp += xp;
+    return xp;
+  }
+  function lessonBonus(state, lesson) {
+    if (state.bonus.lessons[lesson]) return 0;
+    state.bonus.lessons[lesson] = 1; state.xp += XP.lesson; return XP.lesson;
+  }
+  function levelBonus(state, level) {
+    if (state.bonus.levels[level]) return 0;
+    state.bonus.levels[level] = 1; state.xp += XP.level; return XP.level;
+  }
+
+  return { XP, practise, lessonBonus, levelBonus, optionsFor, passMark, isDone, lessonStatus, unlockedWords, currentLesson, skipLevel, pickDistractors, seenCount, quizTypes, platformHint, dkey, shuffle, streak, rateBox, sim, migrate, RATES, defaultSettings, loadSettings, mastered, goalProgress, shouldCelebrate };
 });
