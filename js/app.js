@@ -40,14 +40,15 @@ function applyTheme() {
 
 /* ---------- speech ---------- */
 let voice = null, voiceWarned = false;
-const hasTTS = "speechSynthesis" in window;
+const hasTTS = !!window.speechSynthesis && typeof window.SpeechSynthesisUtterance === "function";
+const voiceList = () => { try { return speechSynthesis.getVoices() || []; } catch (e) { return []; } };
 function pickVoice() {
-  const v = speechSynthesis.getVoices();
+  const v = voiceList();
   voice = v.find(x => /en-US/i.test(x.lang)) || v.find(x => /^en/i.test(x.lang)) || null;
 }
-if (hasTTS) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+if (hasTTS) { pickVoice(); try { speechSynthesis.onvoiceschanged = pickVoice; } catch (e) {} }
 function speak(text, rate) {
-  if (!hasTTS || (!voice && speechSynthesis.getVoices().length > 0)) {
+  if (!hasTTS || (!voice && voiceList().length > 0)) {
     if (!voiceWarned) { voiceWarned = true; toast("เครื่องนี้ไม่มีเสียงอ่านภาษาอังกฤษ ลองเปิดใน Chrome หรือเปิดเน็ต", 4000); }
     if (!hasTTS) return;
   }
