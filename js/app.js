@@ -1,9 +1,10 @@
-/* Word Up — UI. Depends on WORDS (words.js), Core (core.js), Sfx (sfx.js), Share (share.js). */
+/* Word Up — UI. Depends on Csv (csv.js), Core (core.js), Sfx (sfx.js), Share (share.js), Pwa (pwa.js).
+   Words come from data/words.csv + data/lessons.csv (owner-editable). */
 (function () {
 "use strict";
-const { CATS, W } = window.WORDS;
 const C = window.Core;
 const KEY = "eng-vocab-v1", SKEY = "eng-vocab-settings-v1";
+const LEVEL_NAMES = { 1: "คำรอบตัว", 2: "ชีวิตประจำวัน", 3: "สื่อสารได้" };
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -22,7 +23,13 @@ const saveSettings = () => write(SKEY, JSON.stringify(settings));
 save();
 window.claude?.hot?.snapshot?.(() => state);
 
+let D = null, W = [];            // loaded word data
+const lessonByNo = n => D.lessons.find(L => L.lesson === n);
+const wordsOf = L => L.words.map(id => W.find(w => w.id === id)).filter(Boolean);
+const levelWords = lv => W.filter(w => w.level === lv);
+const levelName = lv => LEVEL_NAMES[lv] || `ระดับ ${lv}`;
 const todayCount = () => state.days[C.dkey()] || 0;
+const doneCount = () => C.lessonStatus(state, D).filter(x => x.status === "done").length;
 
 /* ---------- small helpers ---------- */
 let toastTimer;
@@ -32,7 +39,6 @@ function toast(msg, ms = 2600) {
 }
 function buzz(p) { if (settings.sound && navigator.vibrate) { try { navigator.vibrate(p); } catch (e) {} } }
 function sfx(name) { if (window.Sfx) { Sfx.enabled = settings.sound; Sfx.play(name); } }
-
 function applyTheme() {
   const r = document.documentElement;
   if (settings.theme === "system") r.removeAttribute("data-theme"); else r.setAttribute("data-theme", settings.theme);
@@ -81,16 +87,16 @@ function addXp(n) {
   const celebrateNow = C.shouldCelebrate(state, state.days[k], settings.goal);
   if (celebrateNow) state.lastCelebrated = k;
   save(); head();
-  if (celebrateNow) setTimeout(celebrate, 350);
+  if (celebrateNow) setTimeout(() => celebrate("ครบเป้าหมายวันนี้แล้ว เก่งมาก! 🎉"), 350);
 }
 
 /* ---------- celebration ---------- */
-function celebrate() {
+function celebrate(msg) {
   sfx("goal"); buzz([20, 60, 20, 60, 40]);
-  toast("ครบเป้าหมายวันนี้แล้ว เก่งมาก! 🎉", 3200);
+  if (msg) toast(msg, 3200);
   if (reduced()) return;
   const cv = $("#fx"), ctx = cv.getContext("2d"), dpr = devicePixelRatio || 1;
-  cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; ctx.scale(dpr, dpr);
+  cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const cols = ["#2747d6", "#ffd23f", "#ff7a59", "#5ad18b", "#9b7bff"];
   const ps = [...Array(110)].map(() => ({
     x: innerWidth / 2 + (Math.random() - .5) * 80, y: innerHeight * .35,
@@ -107,38 +113,107 @@ function celebrate() {
 }
 
 /* ---------- navigation ---------- */
-let current = "cards";
+const TAB_OF = { path: "path", lesson: "path", cards: "path", test: "path", quiz: "quiz", speak: "speak", stats: "stats", settings: "" };
+let current = "path";
+let lessonCtx = null;   // the lesson being studied (guided flow), or null
 function go(view) {
   current = view;
   $$(".view").forEach(v => v.classList.toggle("on", v.id === "v-" + view));
-  $$(".tabs button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.v === view)));
-  if (view === "quiz" && !Q) newQuiz();
+  $$(".tabs button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.v === TAB_OF[view])));
+  if (view === "path") renderPath();
+  if (view === "quiz" && !quizStarted) newQuiz();
   if (view === "stats") stats();
   if (view === "settings") renderSettings();
   window.scrollTo({ top: 0 });
 }
-$$(".tabs button").forEach(b => b.onclick = () => go(b.dataset.v));
+$$(".tabs button").forEach(b => b.onclick = () => {
+  if (b.dataset.v === "speak") { lessonCtx = null; spBuild(); }
+  if (b.dataset.v === "path") lessonCtx = null;
+  go(b.dataset.v);
+});
 $("#openSettings").onclick = () => go("settings");
-$("#closeSettings").onclick = () => go("cards");
+$("#closeSettings").onclick = () => go("path");
 
-function catBar(el, cur, fn) {
-  el.innerHTML = [["all", "ทั้งหมด"]].concat(Object.entries(CATS).map(([k, v]) => [k, v[0]]))
-    .map(([k, n]) => `<button class="chip" data-c="${k}" aria-pressed="${k === cur}">${n}</button>`).join("");
-  el.querySelectorAll("button").forEach(b => b.onclick = () => fn(b.dataset.c));
+/* ---------- lesson path ---------- */
+function renderPath() {
+  const st = C.lessonStatus(state, D), byNo = new Map(st.map(s => [s.lesson, s]));
+  const cur = C.currentLesson(state, D), unlocked = C.unlockedWords(state, D);
+  let html = "";
+  if (cur) {
+    const seen = C.seenCount(state, cur);
+    html += `<button class="hero" data-open="${cur.lesson}"><span class="hemo" aria-hidden="true">${cur.emo}</span>
+      <span><small>${seen ? "เรียนต่อ" : "บทต่อไป"} · ระดับ ${cur.level}</small><b>บทที่ ${cur.lesson} ${esc(cur.title)}</b><small>เห็นแล้ว ${seen}/${cur.words.length} คำ</small></span>
+      <span class="go">เริ่ม →</span></button>`;
+  } else {
+    html += `<div class="hero"><span class="hemo">🏆</span><span><b>ผ่านครบทุกบทแล้ว!</b><small>ทบทวนต่อเพื่อให้จำได้แม่นขึ้น</small></span></div>`;
+  }
+  html += `<button class="review" id="openReview">🔁 ทบทวนคำที่เรียนแล้ว (${unlocked.length} คำ)</button>`;
+  for (const lv of D.levels) {
+    const ls = lv.lessons.map(lessonByNo), done = ls.filter(L => byNo.get(L.lesson).status === "done").length;
+    const anyLocked = ls.some(L => byNo.get(L.lesson).status === "locked");
+    html += `<div class="level"><div class="lv-head"><h3>ระดับ ${lv.level} · ${esc(levelName(lv.level))}<small>${done}/${ls.length} บท</small></h3>
+      ${anyLocked ? `<button class="skip-btn" data-skip="${lv.level}">สอบข้ามระดับ</button>` : ""}</div><div class="lessons">`;
+    for (const L of ls) {
+      const s = byNo.get(L.lesson);
+      const icon = s.status === "done" ? "✅" : s.status === "open" ? "▶️" : "🔒";
+      const sub = s.status === "done" ? (s.skipped ? "ผ่านแบบข้ามระดับ" : "ผ่านแล้ว") : s.status === "open" ? `เห็นแล้ว ${C.seenCount(state, L)}/${L.words.length} คำ` : "ผ่านบทก่อนหน้าเพื่อปลดล็อก";
+      html += `<button class="lrow ${s.status}" data-open="${L.lesson}" ${s.status === "locked" ? 'aria-disabled="true"' : ""}>
+        <span class="le" aria-hidden="true">${L.emo}</span><span class="lt">บทที่ ${L.lesson} ${esc(L.title)}<small>${sub}</small></span><span class="ls" aria-hidden="true">${icon}</span></button>`;
+    }
+    html += `</div></div>`;
+  }
+  $("#pathBody").innerHTML = html;
+  $$("#pathBody [data-open]").forEach(b => b.onclick = () => {
+    const L = lessonByNo(Number(b.dataset.open));
+    if (byNo.get(L.lesson).status === "locked") { toast("ผ่านบทก่อนหน้า หรือสอบข้ามระดับ เพื่อปลดล็อกบทนี้"); return; }
+    openLesson(L);
+  });
+  $$("#pathBody [data-skip]").forEach(b => b.onclick = () => confirmSkip(Number(b.dataset.skip)));
+  $("#openReview").onclick = () => { lessonCtx = null; buildDeck(unlocked, "ทบทวนคำที่เรียนแล้ว", "path"); go("cards"); };
+}
+function confirmSkip(lv) {
+  const n = Math.min(20, levelWords(lv).length), pass = C.passMark(n);
+  openSheet(`<h3>สอบข้ามระดับ ${lv} · ${esc(levelName(lv))}</h3>
+    <p>${n} ข้อ จากคำในระดับนี้ ถ้าได้ ${pass} ข้อขึ้นไป จะเปิดทุกบทของระดับ ${lv}${lv > 1 ? " และระดับก่อนหน้า" : ""} ทันที</p>
+    <div class="actions"><button class="btn btn-soft" id="skNo">ยกเลิก</button><button class="btn btn-main" id="skGo">เริ่มสอบ</button></div>`);
+  $("#skNo").onclick = closeSheet;
+  $("#skGo").onclick = () => { closeSheet(); startSkipTest(lv); };
+}
+
+/* ---------- lesson screen ---------- */
+function openLesson(L) {
+  lessonCtx = L;
+  const ws = wordsOf(L), seen = C.seenCount(state, L), spoken = ws.filter(w => state.spoken[w.id]).length, done = C.isDone(state, L);
+  $("#lessonBody").innerHTML = `<div class="deck-head"><button class="back" id="lessonBack" aria-label="กลับ"><svg><use href="#i-back"/></svg></button><h2>ระดับ ${L.level} · ${esc(levelName(L.level))}</h2></div>
+    <div class="lhead"><div class="emo" aria-hidden="true">${L.emo}</div><h2>บทที่ ${L.lesson} ${esc(L.title)}</h2><p>${done ? "✅ ผ่านแล้ว" : `เห็นแล้ว ${seen}/${ws.length} คำ`}</p></div>
+    <div class="steps3">
+      <button class="step ${seen >= ws.length ? "done" : ""}" id="stCards"><span class="n">${seen >= ws.length ? "✓" : 1}</span><span><b>บัตรคำ</b><small>${ws.length} คำ · พลิกดูคำแปลและฟังเสียง</small></span></button>
+      <button class="step ${spoken >= ws.length ? "done" : ""}" id="stSpeak"><span class="n">${spoken >= ws.length ? "✓" : 2}</span><span><b>ฝึกพูด</b><small>พูดผ่านแล้ว ${spoken}/${ws.length} คำ</small></span></button>
+      <button class="step ${done ? "done" : ""}" id="stTest"><span class="n">${done ? "✓" : 3}</span><span><b>สอบท้ายบท</b><small>${ws.length} ข้อ · ต้องได้ ${C.passMark(ws.length)} ข้อ</small></span></button>
+    </div>
+    <div class="wlist">${ws.map(w => `<span>${w.emo} <span lang="en">${esc(w.en)}</span></span>`).join("")}</div>`;
+  $("#lessonBack").onclick = () => { lessonCtx = null; go("path"); };
+  $("#stCards").onclick = () => { buildDeck(ws, `บทที่ ${L.lesson} ${L.title}`, "lesson"); go("cards"); };
+  $("#stSpeak").onclick = () => { spBuild(L.lesson); go("speak"); };
+  $("#stTest").onclick = () => startLessonTest(L);
+  go("lesson");
 }
 
 /* ---------- flashcards ---------- */
-let cat = "all", deck = [], ci = 0, flipped = false, busy = false;
-function buildDeck() {
-  const pool = W.filter(w => cat === "all" || w.cat === cat);
-  deck = C.shuffle(pool).sort((a, b) => (state.box[a.id] || 0) - (state.box[b.id] || 0));
+let deck = [], ci = 0, flipped = false, busy = false, deckBackTo = "path";
+function buildDeck(words, title, backTo) {
+  deckBackTo = backTo;
+  deck = C.shuffle(words).sort((a, b) => (state.box[a.id] || 0) - (state.box[b.id] || 0));
   ci = 0; flipped = false;
-  catBar($("#catBar"), cat, c => { cat = c; buildDeck(); });
+  $("#deckTitle").textContent = title;
+  $("#deckFlow").hidden = !lessonCtx;
   drawCard();
 }
+$("#deckBack").onclick = () => { if (deckBackTo === "lesson" && lessonCtx) openLesson(lessonCtx); else go("path"); };
+$("#deckNext").onclick = () => { if (lessonCtx) { spBuild(lessonCtx.lesson); go("speak"); } };
 function drawCard() {
-  const w = deck[ci], [cn] = CATS[w.cat];
-  const tag = `<span class="tag">${cn}</span>`;
+  const w = deck[ci], L = lessonByNo(w.lesson);
+  const tag = `<span class="tag">บทที่ ${w.lesson} · ${esc(L ? L.title : "")}</span>`;
   $("#cardFront").innerHTML = `${tag}<div class="mid"><div class="emo" aria-hidden="true">${w.emo}</div>
     <div class="word" lang="en">${esc(w.en)}</div><div class="say">อ่านว่า ${esc(w.say)}</div>
     <div class="hint"><svg width="16" height="16"><use href="#i-flip"/></svg>แตะเพื่อดูคำแปล</div></div>`;
@@ -151,14 +226,14 @@ function drawCard() {
   $("#cardBox").innerHTML = [1, 2, 3, 4, 5].map(i => `<i class="${i <= b ? "f" : ""}"></i>`).join("");
 }
 function flip() {
-  if (busy) return;
+  if (busy || !deck.length) return;
   flipped = !flipped; $("#card").classList.toggle("flipped", flipped);
   sfx("flip");
   const w = deck[ci]; $("#card").setAttribute("aria-label", flipped ? `${w.en} แปลว่า ${w.th}` : `${w.en} แตะเพื่อดูคำแปล`);
   if (flipped) speak(w.en);
 }
 function rate(ok) {
-  if (busy) return;
+  if (busy || !deck.length) return;
   const w = deck[ci];
   state.box[w.id] = C.rateBox(state.box[w.id] || 0, ok);
   if (ok) { sfx("correct"); buzz(15); } else { sfx("wrong"); buzz([30, 40, 30]); }
@@ -177,7 +252,7 @@ function rate(ok) {
 }
 $("#card").onclick = flip;
 $("#card").onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } };
-$("#cSpeak").onclick = () => speak(deck[ci].en);
+$("#cSpeak").onclick = () => deck.length && speak(deck[ci].en);
 $("#cYes").onclick = () => rate(true);
 $("#cNo").onclick = () => rate(false);
 document.addEventListener("keydown", e => {
@@ -189,71 +264,139 @@ document.addEventListener("keydown", e => {
   else if (e.key === "ArrowLeft") rate(false);
 });
 
-/* ---------- quiz ---------- */
-let Q = null;
-function newQuiz() {
+/* ---------- test runner (lesson test, level skip test, quiz tab) ---------- */
+// opts: {el, words, pools: [primary, fallback], pass|null, title, onPass(), onRetry(), doneLabel, onDone()}
+function runTest(opts) {
   if (hasTTS && !voice) pickVoice();
-  const words = C.shuffle(W).slice(0, 10), types = C.quizTypes(ttsOk());
-  Q = { i: 0, score: 0, miss: [], items: words.map((w, n) => {
-    const t = types[n % 4];
-    const others = C.shuffle(W.filter(x => x.id !== w.id && x.cat === w.cat)).concat(C.shuffle(W.filter(x => x.cat !== w.cat))).slice(0, 3);
-    return { w, t, opts: C.shuffle([w, ...others]) };
+  const types = C.quizTypes(ttsOk());
+  const T = { i: 0, score: 0, miss: [], items: opts.words.map((w, n) => {
+    let others = C.pickDistractors(w, opts.pools[0], 3);
+    if (others.length < 3 && opts.pools[1]) others = others.concat(C.pickDistractors(w, opts.pools[1].filter(x => !others.includes(x)), 3 - others.length));
+    return { w, t: types[n % 4], opts: C.shuffle([w, ...others]) };
   }) };
-  drawQ();
-}
-function drawQ() {
-  const el = $("#quiz");
-  if (Q.i >= Q.items.length) {
-    const pct = Math.round(Q.score / Q.items.length * 100);
-    el.innerHTML = `<div class="qcard result"><div class="qtop"><span>จบแบบทดสอบ</span><span>+${Q.score * 10} XP</span></div>
-      <div class="qemo" style="margin-top:10px">${pct >= 80 ? "🏆" : pct >= 50 ? "👍" : "💪"}</div>
-      <div class="big">${Q.score}/${Q.items.length}</div>
-      <p class="qsub" style="font-size:17px;margin:4px 0 0">${pct >= 80 ? "เก่งมาก!" : pct >= 50 ? "ดีแล้ว ฝึกอีกนิดนะ" : "ไม่เป็นไร ลองทบทวนบัตรคำก่อน"}</p>
-      ${Q.miss.length ? `<h3 style="font-size:17px;margin-top:18px;text-align:left">คำที่ควรทบทวน</h3><ul class="miss">${Q.miss.map(w => `<li><span>${w.emo} <b lang="en">${esc(w.en)}</b> · ${esc(w.say)}</span><span>${esc(w.th)}</span></li>`).join("")}</ul>` : ""}
-      <div class="actions"><button class="btn btn-main" id="qAgain">ทำชุดใหม่</button></div></div>`;
-    $("#qAgain").onclick = newQuiz; return;
+  const el = opts.el;
+  function result() {
+    const n = T.items.length, pct = Math.round(T.score / n * 100);
+    const passed = opts.pass != null && T.score >= opts.pass;
+    if (passed) opts.onPass();
+    const msg = opts.pass == null
+      ? (pct >= 80 ? "เก่งมาก!" : pct >= 50 ? "ดีแล้ว ฝึกอีกนิดนะ" : "ไม่เป็นไร ลองทบทวนบัตรคำก่อน")
+      : passed ? opts.passMsg : `อีกนิด! ต้องได้ ${opts.pass} ข้อ`;
+    el.innerHTML = `<div class="qcard result"><div class="qtop"><span>${esc(opts.title)}</span><span>+${T.score * 10} XP</span></div>
+      <div class="qemo" style="margin-top:10px">${passed ? "🎉" : pct >= 80 ? "🏆" : pct >= 50 ? "👍" : "💪"}</div>
+      <div class="big">${T.score}/${n}</div>
+      <p class="qsub" style="font-size:17px;margin:4px 0 0">${msg}</p>
+      ${T.miss.length ? `<h3 style="font-size:17px;margin-top:18px;text-align:left">คำที่ควรทบทวน</h3><ul class="miss">${T.miss.map(w => `<li><span>${w.emo} <b lang="en">${esc(w.en)}</b> · ${esc(w.say)}</span><span>${esc(w.th)}</span></li>`).join("")}</ul>` : ""}
+      <div class="actions">${passed ? "" : `<button class="btn btn-soft" id="tAgain">${opts.pass == null ? "ทำชุดใหม่" : "สอบอีกครั้ง"}</button>`}
+        ${opts.doneLabel ? `<button class="btn btn-main" id="tDone">${opts.doneLabel(passed)}</button>` : ""}</div></div>`;
+    const again = $("#tAgain"); if (again) again.onclick = opts.onRetry;
+    const done = $("#tDone"); if (done) done.onclick = () => opts.onDone(passed);
+    if (passed) setTimeout(() => celebrate(), 200);
   }
-  const it = Q.items[Q.i], w = it.w;
-  const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const blankOk = it.t !== "blank" || new RegExp(escRe(w.en), "i").test(w.ex);
-  const prompt = {
-    en2th: `<b lang="en">${esc(w.en)}</b> แปลว่าอะไร?`,
-    th2en: `“${esc(w.th)}” ภาษาอังกฤษคือ?`,
-    listen: `ฟังแล้วเลือกคำที่ได้ยิน`,
-    blank: esc(w.ex).replace(new RegExp(escRe(esc(w.en)), "i"), "<u></u>")
-  }[it.t];
-  const showEmo = it.t === "listen" || it.t === "blank";
-  const label = o => it.t === "en2th" ? o.th : o.en;
-  el.innerHTML = `<div class="qtop"><span>ข้อ ${Q.i + 1} จาก ${Q.items.length}</span><span>ถูก ${Q.score} ข้อ</span></div>
-    <div class="prog"><i style="width:${Q.i / Q.items.length * 100}%"></i></div>
-    <div class="qcard">
-      ${showEmo ? `<div class="qemo" aria-hidden="true">${it.t === "listen" ? "🎧" : w.emo}</div>` : ""}
-      <div class="qtext" ${it.t === "blank" && blankOk ? 'lang="en"' : ""}>${blankOk ? prompt : `<b>${esc(w.th)}</b> คือคำใด?`}</div>
-      ${it.t === "blank" && blankOk ? `<p class="qsub">${esc(w.exth)}</p>` : ""}
-      ${it.t === "listen" ? `<div class="row2" style="margin-top:6px"><button class="btn btn-soft" id="qPlay"><svg><use href="#i-speaker"/></svg>ฟังอีกครั้ง</button></div>` : ""}
-      <div class="opts">${it.opts.map((o, k) => `<button data-k="${k}" ${it.t !== "en2th" ? 'lang="en"' : ""}><span class="k">${"ABCD"[k]}</span>${esc(label(o))}</button>`).join("")}</div>
-      <div class="fb" id="qFb" role="status"></div>
-      <div class="actions" id="qNextWrap" hidden><button class="btn btn-main" id="qNext">ข้อต่อไป →</button></div>
-    </div>`;
-  if (it.t === "listen") { $("#qPlay").onclick = () => speak(w.en); setTimeout(() => speak(w.en), 300); }
-  el.querySelectorAll(".opts button").forEach(b => b.onclick = () => {
-    const ok = it.opts[b.dataset.k].id === w.id;
-    el.querySelectorAll(".opts button").forEach(x => { x.disabled = true; if (it.opts[x.dataset.k].id === w.id) x.classList.add("r"); });
-    if (ok) { Q.score++; state.box[w.id] = C.rateBox(state.box[w.id] || 0, true); sfx("correct"); buzz(15); }
-    else { b.classList.add("w"); Q.miss.push(w); state.box[w.id] = C.rateBox(state.box[w.id] || 0, false); sfx("wrong"); buzz([30, 40, 30]); }
-    addXp(ok ? 10 : 0);
-    $("#qFb").innerHTML = ok ? `<span class="good">ถูกต้อง!</span> ${esc(w.en)} = ${esc(w.th)}` : `<span class="bad">ยังไม่ถูก</span> คำตอบคือ ${esc(w.en)} = ${esc(w.th)}`;
-    $("#qNextWrap").hidden = false; $("#qNext").focus({ preventScroll: true });
-    $("#qNext").onclick = () => { Q.i++; drawQ(); };
+  function draw() {
+    if (T.i >= T.items.length) return result();
+    const it = T.items[T.i], w = it.w;
+    const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const blankOk = it.t !== "blank" || new RegExp(escRe(w.en), "i").test(w.ex);
+    const prompt = {
+      en2th: `<b lang="en">${esc(w.en)}</b> แปลว่าอะไร?`,
+      th2en: `“${esc(w.th)}” ภาษาอังกฤษคือ?`,
+      listen: `ฟังแล้วเลือกคำที่ได้ยิน`,
+      blank: esc(w.ex).replace(new RegExp(escRe(esc(w.en)), "i"), "<u></u>")
+    }[it.t];
+    const showEmo = it.t === "listen" || it.t === "blank";
+    const label = o => it.t === "en2th" ? o.th : o.en;
+    el.innerHTML = `<div class="qtop"><span>ข้อ ${T.i + 1} จาก ${T.items.length}</span><span>ถูก ${T.score} ข้อ${opts.pass != null ? ` · ต้องได้ ${opts.pass}` : ""}</span></div>
+      <div class="prog"><i style="width:${T.i / T.items.length * 100}%"></i></div>
+      <div class="qcard">
+        ${showEmo ? `<div class="qemo" aria-hidden="true">${it.t === "listen" ? "🎧" : w.emo}</div>` : ""}
+        <div class="qtext" ${it.t === "blank" && blankOk ? 'lang="en"' : ""}>${blankOk ? prompt : `<b>${esc(w.th)}</b> คือคำใด?`}</div>
+        ${it.t === "blank" && blankOk ? `<p class="qsub">${esc(w.exth)}</p>` : ""}
+        ${it.t === "listen" ? `<div class="row2" style="margin-top:6px"><button class="btn btn-soft" id="qPlay"><svg><use href="#i-speaker"/></svg>ฟังอีกครั้ง</button></div>` : ""}
+        <div class="opts">${it.opts.map((o, k) => `<button data-k="${k}" ${it.t !== "en2th" ? 'lang="en"' : ""}><span class="k">${"ABCD"[k]}</span>${esc(label(o))}</button>`).join("")}</div>
+        <div class="fb" role="status"></div>
+        <div class="actions qnext" hidden><button class="btn btn-main">ข้อต่อไป →</button></div>
+      </div>`;
+    if (it.t === "listen") { el.querySelector("#qPlay").onclick = () => speak(w.en); setTimeout(() => speak(w.en), 300); }
+    el.querySelectorAll(".opts button").forEach(b => b.onclick = () => {
+      const ok = it.opts[b.dataset.k].id === w.id;
+      el.querySelectorAll(".opts button").forEach(x => { x.disabled = true; if (it.opts[x.dataset.k].id === w.id) x.classList.add("r"); });
+      state.box[w.id] = C.rateBox(state.box[w.id] || 0, ok);
+      if (ok) { T.score++; sfx("correct"); buzz(15); }
+      else { b.classList.add("w"); T.miss.push(w); sfx("wrong"); buzz([30, 40, 30]); }
+      addXp(ok ? 10 : 0);
+      el.querySelector(".fb").innerHTML = ok ? `<span class="good">ถูกต้อง!</span> ${esc(w.en)} = ${esc(w.th)}` : `<span class="bad">ยังไม่ถูก</span> คำตอบคือ ${esc(w.en)} = ${esc(w.th)}`;
+      const nx = el.querySelector(".qnext"); nx.hidden = false;
+      const nb = nx.querySelector("button"); nb.focus({ preventScroll: true });
+      nb.onclick = () => { T.i++; draw(); };
+    });
+  }
+  draw();
+}
+let testBack = null;
+$("#testBack").onclick = () => testBack && testBack();
+function startLessonTest(L) {
+  const ws = wordsOf(L), pass = C.passMark(ws.length);
+  $("#testTitle").textContent = `สอบท้ายบทที่ ${L.lesson}`;
+  testBack = () => openLesson(L);
+  const next = () => {
+    const st = C.lessonStatus(state, D), idx = st.findIndex(s => s.lesson === L.lesson);
+    const nxt = st.slice(idx + 1).find(s => s.status !== "done");
+    return nxt ? lessonByNo(nxt.lesson) : null;
+  };
+  runTest({
+    el: $("#testBody"), words: C.shuffle(ws), pools: [ws, levelWords(L.level)], pass,
+    title: `บทที่ ${L.lesson} ${L.title}`,
+    passMsg: "ผ่านแล้ว! เปิดบทต่อไปแล้ว 🎉",
+    onPass: () => { state.done[L.lesson] = true; quizStarted = false; save(); },
+    onRetry: () => startLessonTest(L),
+    doneLabel: passed => passed && next() ? "ไปบทถัดไป →" : "กลับหน้าบทเรียน",
+    onDone: passed => { const n = passed && next(); if (n) openLesson(n); else { lessonCtx = null; go("path"); } }
+  });
+  go("test");
+}
+function startSkipTest(lv) {
+  const pool = levelWords(lv), n = Math.min(20, pool.length);
+  $("#testTitle").textContent = `สอบข้ามระดับ ${lv}`;
+  testBack = () => go("path");
+  lessonCtx = null;
+  runTest({
+    el: $("#testBody"), words: C.shuffle(pool).slice(0, n), pools: [pool], pass: C.passMark(n),
+    title: `ระดับ ${lv} · ${levelName(lv)}`,
+    passMsg: `ผ่านแล้ว! เปิดทุกบทของระดับ ${lv} แล้ว 🎉`,
+    onPass: () => { C.skipLevel(state, D, lv); quizStarted = false; save(); },
+    onRetry: () => startSkipTest(lv),
+    doneLabel: () => "กลับหน้าบทเรียน",
+    onDone: () => go("path")
+  });
+  go("test");
+}
+let quizStarted = false;
+function newQuiz() {
+  quizStarted = true;
+  const pool = C.unlockedWords(state, D);
+  runTest({
+    el: $("#quiz"), words: C.shuffle(pool).slice(0, 10), pools: [pool], pass: null,
+    title: "จบแบบทดสอบ", onRetry: () => newQuiz()
   });
 }
 
 /* ---------- speaking ---------- */
-let spCat = "all", spList = [], si = 0, srBroken = false;
+let spLesson = "all", spList = [], si = 0, srBroken = false;
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-function spBuild() {
-  spList = W.filter(w => spCat === "all" || w.cat === spCat); si = 0;
-  catBar($("#spBar"), spCat, c => { spCat = c; spBuild(); }); spDraw();
+function spBuild(lesson) {
+  if (lesson !== undefined) spLesson = lesson;
+  const open = C.lessonStatus(state, D).filter(s => s.status !== "locked").map(s => s.lesson);
+  if (spLesson !== "all" && !open.includes(spLesson)) spLesson = "all";
+  const pool = C.unlockedWords(state, D);
+  spList = spLesson === "all" ? pool : pool.filter(w => w.lesson === spLesson);
+  si = 0;
+  const bar = $("#spBar");
+  bar.innerHTML = `<button class="chip" data-l="all" aria-pressed="${spLesson === "all"}">ทั้งหมด</button>` +
+    open.map(n => { const L = lessonByNo(n); return `<button class="chip" data-l="${n}" aria-pressed="${spLesson === n}">${L.emo} บท ${n}</button>`; }).join("");
+  bar.querySelectorAll("button").forEach(b => b.onclick = () => spBuild(b.dataset.l === "all" ? "all" : Number(b.dataset.l)));
+  $("#spFlow").hidden = !(lessonCtx && spLesson === lessonCtx.lesson);
+  spDraw();
 }
 function spDraw() {
   const w = spList[si];
@@ -276,6 +419,7 @@ $("#spNext").onclick = () => { si = (si + 1) % spList.length; spDraw(); };
 $("#spPrev").onclick = () => { si = (si - 1 + spList.length) % spList.length; spDraw(); };
 $("#spOk").onclick = passed;
 $("#spAgain").onclick = () => { speak(spList[si].en, .7); $("#spFb").textContent = "ฟังแล้วพูดตามอีกครั้ง"; };
+$("#spNextStep").onclick = () => { if (lessonCtx) startLessonTest(lessonCtx); };
 $("#spMic").onclick = () => {
   if (!SR) { $("#spFb").textContent = "ฟังเสียงตัวอย่าง พูดตามดังๆ แล้วประเมินตัวเอง"; $("#spSelf").hidden = false; return; }
   let r; try { r = new SR(); } catch (e) { $("#spSelf").hidden = false; return; }
@@ -299,8 +443,8 @@ $("#spNote").textContent = SR
 
 /* ---------- stats ---------- */
 function stats() {
-  const m = C.mastered(state, W), started = W.filter(w => (state.box[w.id] || 0) > 0).length;
-  $("#kpis").innerHTML = [["🏆", m, `คำที่จำแม่น (จาก ${W.length})`], ["📘", started, "คำที่เริ่มเรียนแล้ว"], ["🔥", C.streak(state.days), "วันติดกัน"], ["⭐", state.xp, "XP สะสม"]]
+  const m = C.mastered(state, W);
+  $("#kpis").innerHTML = [["🏆", `${m}/${W.length}`, "คำที่จำแม่น"], ["📘", `${doneCount()}/${D.lessons.length}`, "บทที่ผ่านแล้ว"], ["🔥", C.streak(state.days), "วันติดกัน"], ["⭐", state.xp, "XP สะสม"]]
     .map(([i, v, l]) => `<div class="kpi"><span class="ki" aria-hidden="true">${i}</span><b>${v}</b><span>${l}</span></div>`).join("");
   const dn = ["อา", "จ", "อ", "พ", "พฤ", "ศ", "ส"], t = new Date(), g = settings.goal;
   const vals = [...Array(7)].map((_, i) => { const d = new Date(t); d.setDate(t.getDate() - 6 + i); return [d, state.days[C.dkey(d)] || 0]; });
@@ -309,9 +453,10 @@ function stats() {
   const lab = ["ยังไม่เรียน", "เริ่มรู้จัก", "คุ้นเคย", "พอจำได้", "จำได้ดี", "แม่นยำ"], col = ["var(--line)", "#ff8a7a", "#ffb547", "#ffd23f", "#6bcf9e", "var(--ok)"];
   const cnt = lab.map((_, b) => W.filter(w => (state.box[w.id] || 0) === b).length), cm = Math.max(...cnt, 1);
   $("#boxDist").innerHTML = lab.map((l, b) => `<div class="hrow"><span>${l}</span><div class="track"><i style="width:${cnt[b] / cm * 100}%;background:${col[b]}"></i></div><span class="v">${cnt[b]}</span></div>`).join("");
-  $("#catProg").innerHTML = Object.entries(CATS).map(([k, [n, c]]) => {
-    const ws = W.filter(w => w.cat === k), p = Math.round(ws.reduce((s, w) => s + (state.box[w.id] || 0), 0) / (ws.length * 5) * 100);
-    return `<div class="hrow"><span>${n}</span><div class="track"><i style="width:${p}%;background:${c}"></i></div><span class="v">${p}%</span></div>`;
+  const st = C.lessonStatus(state, D), colors = ["#2747d6", "#e8812a", "#13965f", "#8a4be0", "#d63f6e"];
+  $("#levelProg").innerHTML = D.levels.map((lv, i) => {
+    const done = st.filter(s => s.level === lv.level && s.status === "done").length, p = Math.round(done / lv.lessons.length * 100);
+    return `<div class="hrow"><span>ระดับ ${lv.level}</span><div class="track"><i style="width:${p}%;background:${colors[i % colors.length]}"></i></div><span class="v">${done}/${lv.lessons.length}</span></div>`;
   }).join("");
 }
 
@@ -338,12 +483,12 @@ function renderSettings() {
 $("#setInstall").onclick = () => showInstallSheet();
 $("#setReset").onclick = () => {
   openSheet(`<h3>ล้างความคืบหน้าทั้งหมด?</h3>
-    <p>XP วันติดกัน และระดับความจำทุกคำจะหายไป และกู้คืนไม่ได้</p>
+    <p>XP วันติดกัน บทที่ผ่าน และระดับความจำทุกคำจะหายไป และกู้คืนไม่ได้</p>
     <div class="actions"><button class="btn btn-soft" id="rsNo">ยกเลิก</button><button class="btn btn-main" id="rsYes" style="background:var(--bad);box-shadow:none">ล้างข้อมูล</button></div>`);
   $("#rsNo").onclick = closeSheet;
   $("#rsYes").onclick = () => {
     state = Object.assign(C.migrate(null), { welcomed: true });
-    save(); closeSheet(); head(); buildDeck(); spBuild(); Q = null;
+    save(); closeSheet(); head(); lessonCtx = null; quizStarted = false; spBuild("all");
     toast("ล้างความคืบหน้าแล้ว เริ่มใหม่ได้เลย");
   };
 };
@@ -383,12 +528,12 @@ let wi = 0;
 function welcomePanels() {
   const h = installHint();
   const third = h === "installed"
-    ? { art: "🚀", t: "พร้อมแล้ว!", p: "ฝึกวันละนิด ทำครบเป้าทุกวัน แล้วดูความคืบหน้าในหน้าสถิติ" }
+    ? { art: "🚀", t: "พร้อมแล้ว!", p: "เรียนวันละบท ทำครบเป้าทุกวัน แล้วดูความคืบหน้าในหน้าสถิติ" }
     : { art: "📲", t: "ติดตั้งไว้บนมือถือ", p: "เปิดได้เหมือนแอป เต็มจอ และใช้ได้แม้ไม่มีเน็ต",
         extra: h === "android" ? `<button class="inst" id="welInstall">ติดตั้งแอป</button>` : h === "ios" ? IOS_STEPS : h === "inapp" ? INAPP_STEPS : OTHER_STEPS };
   return [
-    { art: `<svg><use href="#i-logo"/></svg>`, t: "ยินดีต้อนรับสู่ Word Up", p: "ฝึกคำศัพท์ภาษาอังกฤษวันละนิด สนุก ง่าย ทำได้ทุกที่" },
-    { art: "🃏", t: "พลิกบัตร ทำแบบทดสอบ ฝึกพูด", p: "ระบบทบทวนจะเอาคำที่ยังจำไม่ได้กลับมาให้ฝึกบ่อยขึ้น จนจำได้แม่น" },
+    { art: `<svg><use href="#i-logo"/></svg>`, t: "ยินดีต้อนรับสู่ Word Up", p: `ฝึกคำศัพท์ภาษาอังกฤษ ${W.length} คำ ทีละบท สนุก ง่าย ทำได้ทุกที่` },
+    { art: "🃏", t: "เรียนทีละบท บทละ 10 คำ", p: "พลิกบัตรคำ ฝึกพูด แล้วสอบท้ายบทให้ผ่านเพื่อเปิดบทต่อไป รู้แล้วก็สอบข้ามระดับได้เลย" },
     third
   ];
 }
@@ -409,7 +554,7 @@ function finishWelcome() { state.welcomed = true; save(); $("#welcome").hidden =
 function shareData() {
   return {
     nickname: settings.nickname, streak: C.streak(state.days), xp: state.xp,
-    mastered: C.mastered(state, W), total: W.length,
+    mastered: C.mastered(state, W), total: W.length, lessonsDone: doneCount(), totalLessons: D.lessons.length,
     date: new Date().toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "numeric" })
   };
 }
@@ -451,7 +596,27 @@ function registerSW() {
 }
 
 /* ---------- start ---------- */
-applyTheme(); head(); buildDeck(); spBuild();
-if (!state.welcomed) setTimeout(showWelcome, 50);
-registerSW();
+async function loadWords() {
+  const get = async f => { const r = await fetch(f); if (!r.ok) throw new Error(f + " " + r.status); return r.text(); };
+  const [wt, lt] = await Promise.all([get("./data/words.csv"), get("./data/lessons.csv")]);
+  const d = Csv.loadData(wt, lt);
+  if (d.problems.length) console.warn("Word Up: some rows were skipped", d.problems);
+  if (!d.lessons.length) throw new Error("no lessons");
+  return d;
+}
+async function start() {
+  $("#boot").innerHTML = `<div class="emo">📚</div>กำลังโหลดคำศัพท์…`;
+  try { D = await loadWords(); }
+  catch (e) {
+    $("#boot").innerHTML = `<div class="emo">📡</div><b>โหลดคำศัพท์ไม่ได้</b><br>ตรวจการเชื่อมต่ออินเทอร์เน็ตแล้วลองใหม่<div class="actions" style="max-width:260px;margin:16px auto 0"><button class="btn btn-main" id="bootRetry">ลองใหม่</button></div>`;
+    $("#bootRetry").onclick = start;
+    return;
+  }
+  W = D.W;
+  $("#boot").hidden = true; $("#main").classList.remove("loading");
+  spBuild("all"); go("path");
+  if (!state.welcomed) setTimeout(showWelcome, 50);
+}
+
+applyTheme(); head(); registerSW(); start();
 })();

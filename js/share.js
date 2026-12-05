@@ -44,8 +44,10 @@
     });
 
     // mastery bar
-    const p = d.total ? d.mastered / d.total : 0, by = 900;
-    c.textAlign = "left"; c.fillStyle = INK; c.font = disp(500, 42); c.fillText("ความก้าวหน้า", 80, by);
+    const lessons = d.totalLessons ? d.lessonsDone / d.totalLessons : null;
+    const p = lessons != null ? lessons : (d.total ? d.mastered / d.total : 0), by = 900;
+    c.textAlign = "left"; c.fillStyle = INK; c.font = disp(500, 42);
+    c.fillText(lessons != null ? `ผ่านแล้ว ${d.lessonsDone} จาก ${d.totalLessons} บท` : "ความก้าวหน้า", 80, by);
     c.textAlign = "right"; c.fillStyle = BLUE; c.fillText(`${Math.round(p * 100)}%`, 1000, by);
     c.fillStyle = "#e3e7f3"; rr(c, 80, by + 40, 920, 34, 17); c.fill();
     if (p > 0) { c.fillStyle = SUN; rr(c, 80, by + 40, Math.max(34, 920 * p), 34, 17); c.fill(); }
