@@ -87,3 +87,10 @@ test("platformHint recognises installed, Android, iPhone, in-app browsers and ot
   assert.equal(C.platformHint({ ua: ios, standalone: false, canPrompt: false }), "ios");
   assert.equal(C.platformHint({ ua: "Mozilla/5.0 (Windows NT 10.0) Chrome/120", standalone: false, canPrompt: false }), "none");
 });
+
+test("platformHint treats the TikTok in-app browser as in-app", () => {
+  const ttAndroid = "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36 trill_330004 BytedanceWebview/d8a21c6";
+  const ttIos = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 musical_ly_33.0.0 JsSdk/2.0 NetType/WIFI Channel/App Store";
+  assert.equal(C.platformHint({ ua: ttAndroid, standalone: false, canPrompt: true }), "inapp");
+  assert.equal(C.platformHint({ ua: ttIos, standalone: false, canPrompt: false }), "inapp");
+});

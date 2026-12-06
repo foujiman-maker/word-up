@@ -102,3 +102,18 @@ test("optionsFor: other question types use the first pool, then the fallback", (
   assert.equal(opts.length, 3);
   assert.ok(opts.some(o => o.id === 2));
 });
+
+test("lessonFromLink opens an open or passed lesson", () => {
+  const d = fixture(), s = st({ done: { 1: true } });
+  assert.deepEqual(C.lessonFromLink(s, d, "?lesson=2"), { lesson: d.lessons[1], locked: false });
+  assert.deepEqual(C.lessonFromLink(s, d, "?x=1&lesson=1"), { lesson: d.lessons[0], locked: false });
+});
+test("lessonFromLink sends a locked lesson to the current lesson", () => {
+  const d = fixture(), s = st();
+  assert.deepEqual(C.lessonFromLink(s, d, "?lesson=4"), { lesson: d.lessons[0], locked: true });
+});
+test("lessonFromLink ignores missing, unknown and junk values", () => {
+  const d = fixture(), s = st();
+  for (const q of ["", "?", "?lesson=", "?lesson=99", "?lesson=abc", "?lesson=2.5", "?lesson=-1", "?other=2"])
+    assert.equal(C.lessonFromLink(s, d, q), null, q);
+});

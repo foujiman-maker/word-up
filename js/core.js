@@ -69,7 +69,7 @@
   // Where is the app open? Drives the install hint. In-app browsers (LINE, Facebook) cannot install.
   function platformHint({ ua, standalone, canPrompt }) {
     if (standalone) return "installed";
-    if (/\bLine\/|FBAN|FBAV|Instagram/i.test(ua)) return "inapp";
+    if (/\bLine\/|FBAN|FBAV|Instagram|musical_ly|BytedanceWebview|TikTok/i.test(ua)) return "inapp";
     if (canPrompt) return "android";
     if (/iPhone|iPad|iPod/i.test(ua)) return "ios";
     return "none";
@@ -127,6 +127,16 @@
       out = out.concat(pickDistractors(word, p.filter(w => !out.includes(w)), k - out.length, w => reject(w) || out.some(o => meanings(o.th).some(m => meanings(w.th).includes(m)))));
     }
     return out;
+  }
+  // Direct link "?lesson=N" (put under a video). Locked → the current lesson instead; junk → null.
+  function lessonFromLink(state, data, search) {
+    const m = /[?&]lesson=(\d+)(?:&|$)/.exec(search || "");
+    const L = m && data.lessons.find(x => x.lesson === Number(m[1]));
+    if (!L) return null;
+    const s = lessonStatus(state, data).find(x => x.lesson === L.lesson);
+    if (s.status !== "locked") return { lesson: L, locked: false };
+    const cur = currentLesson(state, data);
+    return cur ? { lesson: cur, locked: true } : null;
   }
   const seenCount = (state, L) => L.words.filter(id => id in state.box).length;
 
@@ -188,5 +198,5 @@
     return { bonus, newRecord };
   }
 
-  return { CLIMB_STEPS, climbType, climbStart, climbAnswer, climbPick, climbFinish, XP, practise, lessonBonus, levelBonus, optionsFor, passMark, isDone, lessonStatus, unlockedWords, currentLesson, skipLevel, pickDistractors, seenCount, quizTypes, platformHint, dkey, shuffle, streak, rateBox, sim, migrate, RATES, defaultSettings, loadSettings, mastered, goalProgress, shouldCelebrate };
+  return { lessonFromLink, CLIMB_STEPS, climbType, climbStart, climbAnswer, climbPick, climbFinish, XP, practise, lessonBonus, levelBonus, optionsFor, passMark, isDone, lessonStatus, unlockedWords, currentLesson, skipLevel, pickDistractors, seenCount, quizTypes, platformHint, dkey, shuffle, streak, rateBox, sim, migrate, RATES, defaultSettings, loadSettings, mastered, goalProgress, shouldCelebrate };
 });
