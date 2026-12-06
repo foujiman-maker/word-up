@@ -25,7 +25,7 @@
   }
 
   const freshToday = () => ({ date: null, cards: {}, quiz: {}, practiced: {} });
-  const fresh = () => ({ box: {}, days: {}, xp: 0, spoken: {}, welcomed: false, lastCelebrated: null, done: {}, skipped: {}, today: freshToday(), bonus: { lessons: {}, levels: {} }, climb: { best: 0, wins: 0, winDay: null } });
+  const fresh = () => ({ box: {}, days: {}, xp: 0, spoken: {}, welcomed: false, lastCelebrated: null, done: {}, skipped: {}, today: freshToday(), bonus: { lessons: {}, levels: {} }, climb: { best: 0, ranked: 0, v: 2 } });
   const obj = v => v && typeof v === "object" && !Array.isArray(v) ? v : {};
 
   function migrate(raw) {
@@ -34,7 +34,10 @@
     return {
       box: obj(s.box), days: obj(s.days), spoken: obj(s.spoken), done: obj(s.done), skipped: obj(s.skipped),
       today: (t => ({ date: typeof t.date === "string" ? t.date : null, cards: obj(t.cards), quiz: obj(t.quiz), practiced: obj(t.practiced) }))(obj(s.today)),
-      climb: (k => ({ best: Number.isFinite(k.best) ? k.best : 0, wins: Number.isFinite(k.wins) ? k.wins : 0, winDay: typeof k.winDay === "string" ? k.winDay : null }))(obj(s.climb)),
+      // v2 = endless climb; records from the old 10-step climb don't carry over
+      climb: (k => k.v === 2
+        ? { best: Number.isFinite(k.best) ? k.best : 0, ranked: Number.isFinite(k.ranked) ? k.ranked : 0, v: 2 }
+        : { best: 0, ranked: 0, v: 2 })(obj(s.climb)),
       // saves from before bonuses existed: lessons already passed / levels already skipped count as paid
       bonus: s.bonus ? (b => ({ lessons: obj(b.lessons), levels: obj(b.levels) }))(obj(s.bonus))
                      : { lessons: Object.assign({}, obj(s.done)), levels: Object.assign({}, obj(s.skipped)) },
@@ -164,18 +167,42 @@
     state.bonus.levels[level] = 1; state.xp += XP.level; return XP.level;
   }
 
-  /* ---- climb quiz (ปีนบันได) ---- */
-  const CLIMB_STEPS = 10, CLIMB_HEARTS = 3, CLIMB_WIN_XP = 20;
-  function climbType(step, ttsOk) {
-    if (step <= 3) return "en2th";
-    if (step <= 6) return "th2en";
-    if (step <= 8) return ttsOk ? "listen" : "th2en";
-    return "blank";
+  /* ---- climb quiz (ปีนบันได): endless, shared by the offline climb and the ranked server ---- */
+  const CLIMB_HEARTS = 3, CLIMB_TYPES = ["en2th", "th2en", "listen", "blank"];
+  // Question type by the step being attempted (1-based): fixed order to 10, then a random mix.
+  function climbTypeEndless(step, ttsOk, rand = Math.random) {
+    let t;
+    if (step <= 3) t = "en2th";
+    else if (step <= 6) t = "th2en";
+    else if (step <= 8) t = "listen";
+    else if (step <= 10) t = "blank";
+    else t = CLIMB_TYPES[Math.min(3, Math.floor(rand() * 4))];
+    return t === "listen" && !ttsOk ? "th2en" : t;
   }
-  const climbStart = () => ({ step: 0, hearts: CLIMB_HEARTS, combo: 0, used: [], miss: [], over: false, won: false });
+  // Highest word level allowed at a step.
+  const climbBand = step => step <= 10 ? 1 : step <= 25 ? 2 : Infinity;
+  // Candidate words: inside the band, not used yet; band used up → whole band again; empty band → everything.
+  function climbPool(words, step, used) {
+    const max = climbBand(step);
+    let band = words.filter(w => (w.level || 1) <= max);
+    if (!band.length) band = words;
+    const fresh = band.filter(w => !used.includes(w.id));
+    return fresh.length ? fresh : band;
+  }
+  // What a question screen shows — no ids, no hint which label is right.
+  function questionView(w, t, opts) {
+    if (t === "blank") {
+      const i = String(w.ex || "").toLowerCase().indexOf(String(w.en).toLowerCase());
+      if (i < 0) t = "th2en";
+      else return { t, prompt: { before: w.ex.slice(0, i), after: w.ex.slice(i + w.en.length), exth: w.exth || "", emo: w.emo || "" }, labels: opts.map(o => o.en) };
+    }
+    const prompt = t === "en2th" ? { en: w.en } : t === "listen" ? { say: w.en } : { th: w.th };
+    return { t, prompt, labels: opts.map(o => t === "en2th" ? o.th : o.en) };
+  }
+  const climbStart = () => ({ step: 0, hearts: CLIMB_HEARTS, combo: 0, used: [], miss: [], over: false });
   function climbAnswer(run, word, ok) {
     run.used.push(word.id);
-    if (ok) { run.step++; run.combo++; if (run.step >= CLIMB_STEPS) { run.won = true; run.over = true; } }
+    if (ok) { run.step++; run.combo++; }
     else { run.hearts--; run.combo = 0; run.miss.push(word); if (run.hearts <= 0) run.over = true; }
     return run;
   }
@@ -187,16 +214,12 @@
     scored.sort((a, b) => a.s - b.s);
     return scored[0].w;
   }
-  function climbFinish(state, run, today = new Date()) {
-    const k = dkey(today), newRecord = run.step > state.climb.best;
+  // Offline (practice) record.
+  function climbFinish(state, run) {
+    const newRecord = run.step > state.climb.best;
     if (newRecord) state.climb.best = run.step;
-    let bonus = 0;
-    if (run.won) {
-      state.climb.wins++;
-      if (state.climb.winDay !== k) { state.climb.winDay = k; bonus = CLIMB_WIN_XP; state.xp += bonus; }
-    }
-    return { bonus, newRecord };
+    return { newRecord };
   }
 
-  return { lessonFromLink, CLIMB_STEPS, climbType, climbStart, climbAnswer, climbPick, climbFinish, XP, practise, lessonBonus, levelBonus, optionsFor, passMark, isDone, lessonStatus, unlockedWords, currentLesson, skipLevel, pickDistractors, seenCount, quizTypes, platformHint, dkey, shuffle, streak, rateBox, sim, migrate, RATES, defaultSettings, loadSettings, mastered, goalProgress, shouldCelebrate };
+  return { lessonFromLink, CLIMB_HEARTS, climbTypeEndless, climbBand, climbPool, questionView, climbStart, climbAnswer, climbPick, climbFinish, XP, practise, lessonBonus, levelBonus, optionsFor, passMark, isDone, lessonStatus, unlockedWords, currentLesson, skipLevel, pickDistractors, seenCount, quizTypes, platformHint, dkey, shuffle, streak, rateBox, sim, migrate, RATES, defaultSettings, loadSettings, mastered, goalProgress, shouldCelebrate };
 });
