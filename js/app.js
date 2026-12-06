@@ -1,4 +1,4 @@
-/* Word Up — UI. Depends on Csv (csv.js), Core (core.js), Sfx (sfx.js), Share (share.js), Pwa (pwa.js), Support (support.js).
+/* Word Up — UI. Depends on Csv (csv.js), Core (core.js), Sfx (sfx.js), Share (share.js), Pwa (pwa.js), Support (support.js), Online (online.js).
    Words come from data/words.csv + data/lessons.csv (owner-editable). */
 (function () {
 "use strict";
@@ -174,7 +174,7 @@ function renderHome() {
       : `<button class="hero" id="homeGo"><span class="hemo">🏆</span><span><b>ผ่านครบทุกบทแล้ว!</b><small>ทบทวนต่อเพื่อให้จำได้แม่นขึ้น</small></span><span class="go">ดูบท →</span></button>`}
     <div class="quick">
       <button id="qkReview"><span aria-hidden="true">🔁</span>ทบทวน<small>${unlocked.length} คำ</small></button>
-      <button id="qkQuiz"><span aria-hidden="true">${climber()}</span>ปีนบันได<small>${state.climb.best ? `สถิติ ขั้น ${state.climb.best}` : "เล่นเลย"}</small></button>
+      <button id="qkQuiz"><span aria-hidden="true">${climber()}</span>ปีนบันได<small>${state.climb.ranked || state.climb.best ? `สถิติ ขั้น ${Math.max(state.climb.ranked, state.climb.best)}` : "เล่นเลย"}</small></button>
       <button id="qkSpeak"><span aria-hidden="true">🎤</span>ฝึกพูด<small>${Object.keys(state.spoken).length} คำแล้ว</small></button>
     </div>
     <button class="panel home-prog" id="homeProg"><h3>ความคืบหน้า</h3>
@@ -442,71 +442,278 @@ function startSkipTest(lv) {
   });
   go("test");
 }
-/* ---------- ปีนบันได (climb quiz, the quiz tab) ---------- */
-let climb = null;   // current run, or null on the start screen
+/* ---------- ปีนบันได (the quiz tab): endless climb, ranked online or practice offline ---------- */
+const O = window.Online || null;
+// Local testing only: on localhost a dev server address can be set with localStorage "wordup-api-dev".
+const apiBase = () => {
+  const dev = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && read("wordup-api-dev");
+  return dev || (O && O.CONFIG.API_URL) || "";
+};
+const online = () => !!(O && apiBase());
+let api = null;
+const API = () => api || (api = O.client({ base: apiBase() }));
+const DEVICE = () => O.deviceId(store);
+const BOARD_NAME = "wordup-board-name";
+const boardName = () => read(BOARD_NAME) || "";
+const errText = code => O ? O.errorText(code) : "เชื่อมต่อไม่ได้";
+const daysLeft = ms => Math.max(1, Math.ceil((ms - Date.now()) / 864e5));
+
+let climb = null;    // practice run (offline), or null
+let ranked = null;   // ranked run {run, q, step, hearts, combo, missIds, xp, over, result, seen, pending}
+let boardCache = null;
+
 function showClimb() {
-  if (climb && !climb.over) drawClimb();
-  else if (climb && climb.over && !climb.seen) climbResult(climb);   // left before tapping "ดูผล"
-  else climbStartScreen();
+  if (ranked && !ranked.over) return resumeRanked();
+  if (ranked && ranked.over && !ranked.seen) return rankedResult();
+  if (climb && !climb.over) return drawClimb();
+  if (climb && climb.over && !climb.seen) return climbResult(climb);
+  climbStartScreen();
 }
+// Ten bars around the current height, climber on the step being attempted.
 function stairsHTML(step) {
-  const n = C.CLIMB_STEPS;
-  return `<div class="stairs" aria-hidden="true">${[...Array(n)].map((_, i) => {
-    const s = i + 1;
-    return `<span class="st ${s <= step ? "done" : ""} ${s === step + 1 ? "next" : ""}" style="height:${16 + s * 7}px">${s === step + 1 ? climber() : s === n ? "🏁" : ""}</span>`;
+  const base = Math.floor(step / 10) * 10;
+  return `<div class="stairs" aria-hidden="true">${[...Array(10)].map((_, i) => {
+    const s = base + i + 1;
+    return `<span class="st ${s <= step ? "done" : ""} ${s === step + 1 ? "next" : ""}" style="height:${16 + (i + 1) * 7}px">${s === step + 1 ? climber() : i === 9 ? `<small>${s}</small>` : ""}</span>`;
   }).join("")}</div>`;
 }
+const heartsHTML = h => "❤️".repeat(Math.max(0, h)) + "🤍".repeat(Math.max(0, 3 - h));
+
 function climbStartScreen() {
-  const best = state.climb.best;
+  const on = online(), best = state.climb.ranked, practice = state.climb.best;
   $("#quiz").innerHTML = `<div class="qcard climb-start">
     <div class="qemo">${climber()}</div>
     <h2>ปีนบันได</h2>
-    <p class="qsub">ตอบถูกขึ้น 1 ขั้น · ตอบผิดเสียหัวใจ · ถึงขั้น ${C.CLIMB_STEPS} ชนะ!</p>
+    <p class="qsub">ตอบถูกขึ้นทีละขั้น · ผิดหรือหมดเวลาเสียหัวใจ · ปีนได้ไม่มีที่สิ้นสุด!</p>
     ${stairsHTML(0)}
-    <div class="climb-meta"><span>🏆 สถิติสูงสุด <b>${best ? `ขั้น ${best}` : "ยังไม่มี"}</b></span><span>❤️❤️❤️</span></div>
-    <div class="actions"><button class="btn btn-main" id="climbGo">เริ่มปีน</button></div>
-  </div>`;
+    <div class="climb-meta"><span>🏆 สถิติแข่ง <b>${best ? `ขั้น ${best}` : "ยังไม่มี"}</b></span><span>ฝึก <b>${practice ? `ขั้น ${practice}` : "–"}</b></span></div>
+    <div class="actions" style="flex-direction:column">
+      ${on ? `<button class="btn btn-main" id="rankGo">🏆 ปีนแข่ง (ขึ้นตารางอันดับ)</button>` : ""}
+      <button class="btn ${on ? "btn-soft" : "btn-main"}" id="climbGo">ฝึกปีน${on ? " (ไม่นับอันดับ)" : ""}</button>
+    </div>
+    ${on ? `<p class="qsub" style="margin-top:8px">ข้อละ 10 วินาที · ต้องต่อเน็ต</p>` : `<p class="qsub" style="margin-top:8px">ต่อเน็ตเพื่อปีนแข่งในตารางอันดับ</p>`}
+  </div>
+  ${on ? `<div class="panel board" id="board"><h3>ตารางอันดับสัปดาห์นี้</h3><p class="qsub">กำลังโหลด…</p></div>` : ""}`;
   $("#climbGo").onclick = () => { climb = C.climbStart(); drawClimb(); };
+  if (on) { $("#rankGo").onclick = askNameThenStart; loadBoard(); }
 }
+
+/* ---- leaderboard ---- */
+async function loadBoard() {
+  const box = $("#board"); if (!box) return;
+  if (boardCache) drawBoard(boardCache);
+  const r = await API().board(DEVICE());
+  if (!$("#board")) return;
+  if (!r.ok) { if (!boardCache) box.innerHTML = `<h3>ตารางอันดับสัปดาห์นี้</h3><p class="qsub">${r.offline ? "ต่อเน็ตเพื่อดูตารางอันดับ" : errText(r.body.error)}</p>`; return; }
+  boardCache = r.body;
+  if (r.body.me && r.body.me.allTime > state.climb.ranked) { state.climb.ranked = r.body.me.allTime; save(); }
+  drawBoard(r.body);
+}
+function drawBoard(b) {
+  const box = $("#board"); if (!box) return;
+  const me = b.me && b.me.name, rows = b.top.map(x => `<li class="${me && x.name === me ? "me" : ""}"><span class="rk">${x.rank <= 3 ? ["🥇", "🥈", "🥉"][x.rank - 1] : x.rank}</span><span class="nm">${esc(x.climber)} ${esc(x.name)}</span><b>${x.best}</b></li>`).join("");
+  const mine = b.me && b.me.rank && b.me.rank > 50 ? `<li class="me"><span class="rk">${b.me.rank}</span><span class="nm">${climber()} ${esc(b.me.name || "คุณ")}</span><b>${b.me.best}</b></li>` : "";
+  box.innerHTML = `<h3>ตารางอันดับสัปดาห์นี้</h3><p class="qsub">รีเซ็ตทุกวันจันทร์ · อีก ${daysLeft(b.resetsAt)} วัน</p>
+    ${rows ? `<ol class="lb">${rows}${mine}</ol>` : `<p class="qsub">ยังไม่มีใครปีนสัปดาห์นี้ เป็นคนแรกเลย!</p>`}
+    ${b.me && b.me.rank ? `<p class="qsub">อันดับของคุณ: <b>${b.me.rank}</b> · ขั้น ${b.me.best}</p>` : ""}`;
+}
+
+/* ---- name + Turnstile ---- */
+function askNameThenStart() {
+  if (boardName()) return startRanked(boardName());
+  nameSheet("ตั้งชื่อในตารางอันดับ", settings.nickname || "", startRanked);
+}
+function nameSheet(title, value, onOk, msg = "") {
+  openSheet(`<h3>${title}</h3><p>ชื่อนี้ทุกคนจะเห็นในตารางอันดับ (2–16 ตัวอักษร)</p>
+    <input class="field" id="bnName" maxlength="16" autocomplete="nickname" value="${esc(value)}" placeholder="ชื่อเล่น">
+    <p class="name-err" id="bnErr" role="alert">${esc(msg)}</p>
+    <div class="actions"><button class="btn btn-soft" id="bnNo">ยกเลิก</button><button class="btn btn-main" id="bnOk">ตกลง</button></div>`);
+  const inp = $("#bnName"); inp.focus();
+  $("#bnNo").onclick = closeSheet;
+  $("#bnOk").onclick = () => { const v = inp.value.trim(); if (v.length < 2) { $("#bnErr").textContent = errText("name_length"); return; } onOk(v); };
+  inp.onkeydown = e => { if (e.key === "Enter") $("#bnOk").click(); };
+}
+let tsLoading = null;
+function turnstileToken() {
+  const key = O && O.CONFIG.TURNSTILE_SITEKEY;
+  if (!key) return Promise.resolve("");
+  if (!tsLoading) tsLoading = new Promise((res, rej) => {
+    const s = document.createElement("script");
+    s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"; s.async = true;
+    s.onload = res; s.onerror = rej; document.head.appendChild(s);
+  });
+  return tsLoading.then(() => new Promise(res => {
+    let box = $("#tsBox");
+    if (!box) { box = document.createElement("div"); box.id = "tsBox"; box.className = "ts-box"; document.body.appendChild(box); }
+    box.innerHTML = "";
+    const timer = setTimeout(() => res(""), 20000);
+    window.turnstile.render(box, { sitekey: key, appearance: "interaction-only", callback: t => { clearTimeout(timer); res(t); box.innerHTML = ""; }, "error-callback": () => { clearTimeout(timer); res(""); } });
+  })).catch(() => { tsLoading = null; return ""; });
+}
+
+/* ---- ranked run ---- */
+async function startRanked(nick) {
+  const btn = $("#bnOk") || $("#rankGo");
+  if (btn) { btn.disabled = true; btn.textContent = "กำลังเริ่ม…"; }
+  const token = await turnstileToken();
+  const r = await API().start({ device: DEVICE(), nick, voice: ttsOk(), climber: climber(), turnstile: token });
+  if (btn) btn.disabled = false;
+  if (!r.ok) {
+    const code = r.offline ? "offline" : r.body.error;
+    if (/^name_|rename_wait/.test(code)) { write(BOARD_NAME, ""); nameSheet("ตั้งชื่อในตารางอันดับ", nick, startRanked, errText(code)); }
+    else { closeSheet(); toast(errText(code), 3500); climbStartScreen(); }
+    return;
+  }
+  write(BOARD_NAME, r.body.name); closeSheet();
+  ranked = { run: r.body.run, q: r.body.question, step: 0, hearts: r.body.hearts, combo: 0, missIds: [], xp: 0, over: false };
+  drawRanked();
+}
+async function resumeRanked() {
+  if (ranked.pending) return drawRanked();     // answered, waiting for "ต่อไป"
+  const r = await API().next({ device: DEVICE(), run: ranked.run });
+  if (!r.ok) return rankedTrouble(r, resumeRanked);
+  Object.assign(ranked, { q: r.body.question, step: r.body.step, hearts: r.body.hearts });
+  drawRanked();
+}
+function rankedTrouble(r, retry) {
+  const code = r.offline ? "offline" : r.body.error;
+  if (code === "over" || code === "no_run") { ranked = null; toast(errText(code), 3000); return climbStartScreen(); }
+  $("#quiz").innerHTML = `<div class="qcard climb-start"><div class="qemo">📡</div><h2>เชื่อมต่อไม่ได้</h2>
+    <p class="qsub">${errText(code)}<br>ไม่ต้องห่วง รอบนี้ยังอยู่ (เวลาของข้อนี้ยังเดินอยู่)</p>
+    <div class="actions"><button class="btn btn-main" id="rkRetry">ลองอีกครั้ง</button></div></div>`;
+  $("#rkRetry").onclick = retry;
+}
+let qTimer = null;
+function drawRanked() {
+  clearInterval(qTimer);
+  const R = ranked, q = R.q;
+  const header = `<div class="climb-bar"><span>${heartsHTML(R.hearts)}</span><b>ขั้น ${R.step + 1}</b><span>${R.combo >= 2 ? `🔥 x${R.combo}` : ""}</span></div>
+    <div class="qtimer" aria-hidden="true"><i id="qtBar"></i></div>${stairsHTML(R.step)}`;
+  const prompt = q.t === "en2th" ? `<b lang="en">${esc(q.prompt.en)}</b> แปลว่าอะไร?`
+    : q.t === "th2en" ? `“${esc(q.prompt.th)}” ภาษาอังกฤษคือ?`
+    : q.t === "listen" ? "ฟังแล้วเลือกคำที่ได้ยิน"
+    : `${esc(q.prompt.before)}<u></u>${esc(q.prompt.after)}`;
+  $("#quiz").innerHTML = `${header}<div class="qcard">
+      ${q.t === "listen" ? `<div class="qemo" aria-hidden="true">🎧</div>` : q.t === "blank" ? `<div class="qemo" aria-hidden="true">${esc(q.prompt.emo)}</div>` : ""}
+      <div class="qtext" ${q.t === "blank" ? 'lang="en"' : ""}>${prompt}</div>
+      ${q.t === "blank" && q.prompt.exth ? `<p class="qsub">${esc(q.prompt.exth)}</p>` : ""}
+      ${q.t === "listen" ? `<div class="row2" style="margin-top:6px"><button class="btn btn-soft" id="qPlay"><svg><use href="#i-speaker"/></svg>ฟังอีกครั้ง</button></div>` : ""}
+      <div class="opts">${q.labels.map((l, k) => `<button data-k="${k}" ${q.t !== "en2th" ? 'lang="en"' : ""}><span class="k">${"ABCD"[k]}</span>${esc(l)}</button>`).join("")}</div>
+      <div class="fb" role="status"></div>
+      <div class="actions qnext" hidden><button class="btn btn-main">ต่อไป →</button></div>
+    </div>`;
+  if (q.t === "listen") { $("#qPlay").onclick = () => speak(q.prompt.say); setTimeout(() => speak(q.prompt.say), 300); }
+  if (R.pending) { $("#qtBar").style.width = "0%"; return showRankedAnswer(R.pending); }   // already answered
+  $$("#quiz .opts button").forEach(b => b.onclick = () => submitRanked(Number(b.dataset.k)));
+  // countdown from the time the server says is left
+  const end = Date.now() + q.remaining, bar = $("#qtBar");
+  const tick = () => {
+    const left = end - Date.now();
+    if (bar) bar.style.width = Math.max(0, left / q.limit * 100) + "%";
+    if (bar) bar.classList.toggle("low", left < 3000);
+    if (left <= 0) { clearInterval(qTimer); submitRanked(-1); }
+  };
+  tick(); qTimer = setInterval(tick, 100);
+}
+async function submitRanked(choice) {
+  const R = ranked; if (!R || R.sending || R.pending) return;
+  clearInterval(qTimer); R.sending = true;
+  $$("#quiz .opts button").forEach(x => { x.disabled = true; });
+  if (choice >= 0) $(`#quiz .opts button[data-k="${choice}"]`).classList.add("picked");
+  const r = await API().answer({ device: DEVICE(), run: R.run, choice });
+  R.sending = false;
+  if (!r.ok) {
+    if (!r.offline && r.body.error === "no_question") return resumeRanked();   // answered already (reply lost)
+    return rankedTrouble(r, () => submitRanked(choice));
+  }
+  const a = r.body;
+  // XP and memory only for words in lessons the learner has opened
+  const w = W.find(x => x.id === a.wordId), open = w && C.unlockedWords(state, D).some(x => x.id === w.id);
+  let xp = 0;
+  if (open) { state.box[w.id] = C.rateBox(state.box[w.id] || 0, a.ok); xp = practised("quiz", w.id, a.ok); }
+  if (!a.ok) R.missIds.push(a.wordId);
+  Object.assign(R, { step: a.step, hearts: a.hearts, combo: a.combo, xp: R.xp + xp, over: a.over, result: a.result || null });
+  if (a.over && a.result && a.result.allTime > state.climb.ranked) state.climb.ranked = a.result.allTime;
+  R.pending = { choice, a, w };
+  save(); head();
+  showRankedAnswer(R.pending);
+}
+function showRankedAnswer({ choice, a, w }) {
+  const R = ranked;
+  $$("#quiz .opts button").forEach(x => { x.disabled = true; if (Number(x.dataset.k) === a.correct) x.classList.add("r"); });
+  if (choice >= 0 && !a.ok) $(`#quiz .opts button[data-k="${choice}"]`).classList.add("w");
+  if (a.ok) { sfx("correct"); buzz(15); } else { sfx("wrong"); buzz([30, 40, 30]); }
+  const fb = $("#quiz .fb"), ans = w ? `${esc(w.en)} = ${esc(w.th)}` : "";
+  fb.innerHTML = a.ok ? `<span class="good">ถูกต้อง!</span> ${ans}` : `<span class="bad">${a.late || choice < 0 ? "หมดเวลา" : "ยังไม่ถูก"}</span> ${ans ? "คำตอบคือ " + ans : ""}`;
+  $("#quiz .climb-bar").innerHTML = `<span>${heartsHTML(R.hearts)}</span><b>ขั้น ${R.step + (R.over ? 0 : 1)}</b><span>${R.combo >= 2 ? `🔥 x${R.combo}` : ""}</span>`;
+  const nx = $("#quiz .qnext"); nx.hidden = false;
+  const nb = nx.querySelector("button"); nb.textContent = R.over ? "ดูผล" : "ต่อไป →"; nb.focus({ preventScroll: true });
+  nb.onclick = async () => {
+    if (R.over) { R.pending = null; return rankedResult(); }
+    nb.disabled = true;
+    const r = await API().next({ device: DEVICE(), run: R.run });
+    if (!r.ok) { nb.disabled = false; return rankedTrouble(r, resumeRanked); }
+    R.pending = null;
+    Object.assign(R, { q: r.body.question, step: r.body.step, hearts: r.body.hearts });
+    drawRanked();
+  };
+}
+function rankedResult() {
+  const R = ranked, res = R.result || { step: R.step, rank: null, allTime: state.climb.ranked, newRecord: false };
+  const first = !R.seen; R.seen = true; boardCache = null;
+  const missed = [...new Set(R.missIds)].map(id => W.find(w => w.id === id)).filter(Boolean);
+  $("#quiz").innerHTML = `<div class="qcard result">
+    <div class="qtop"><span>ปีนแข่ง</span><span>+${R.xp} XP</span></div>
+    <div class="qemo" style="margin-top:10px">${res.newRecord ? "🏆" : climber()}</div>
+    <div class="big">ขั้น ${res.step}</div>
+    <p class="qsub" style="font-size:17px;margin:4px 0 0">${res.rank ? `อันดับ ${res.rank} ของสัปดาห์นี้` : res.step ? "" : "ลองใหม่ได้เลย!"}</p>
+    <p class="qsub" style="margin-top:6px">${res.newRecord ? "🎉 สถิติใหม่ของคุณ!" : `สถิติสูงสุดของคุณ ขั้น ${res.allTime}`}</p>
+    ${missed.length ? `<h3 style="font-size:17px;margin-top:18px;text-align:left">คำที่ควรทบทวน</h3><ul class="miss">${missed.map(w => `<li><span>${w.emo} <b lang="en">${esc(w.en)}</b> · ${esc(w.say)}</span><span>${esc(w.th)}</span></li>`).join("")}</ul>` : ""}
+    <div class="actions"><button class="btn btn-soft" id="rkBoard">ตารางอันดับ</button><button class="btn btn-main" id="rkAgain">ปีนอีกครั้ง</button></div>
+  </div>`;
+  $("#rkAgain").onclick = () => { ranked = null; askNameThenStart(); };
+  $("#rkBoard").onclick = () => { ranked = null; climbStartScreen(); };
+  if (first && res.newRecord) setTimeout(() => celebrate(), 200);
+}
+
+/* ---- practice run (offline, unlocked words, no timer) ---- */
 function drawClimb() {
   const run = climb;
   if (!run.cur) {   // the current question stays the same until it is answered (switching tabs can't skip it)
     const pool = C.unlockedWords(state, D);
-    const w = C.climbPick(pool, state, run.used);
-    const t = C.climbType(run.step + 1, ttsOk());
+    const step = run.step + 1;
+    const w = C.climbPick(C.climbPool(pool, step, run.used), state, []);
+    const t = C.climbTypeEndless(step, ttsOk());
     run.cur = { w, t, opts: C.shuffle([w, ...C.optionsFor(w, t, [pool, W])]) };
   }
   const item = run.cur, w = item.w;
-  const hearts = "❤️".repeat(run.hearts) + "🤍".repeat(Math.max(0, 3 - run.hearts));
-  const header = `<div class="climb-bar"><span>${hearts}</span><b>ขั้น ${run.step + 1}/${C.CLIMB_STEPS}</b><span>${run.combo >= 2 ? `🔥 x${run.combo}` : ""}</span></div>${stairsHTML(run.step)}`;
+  const header = `<div class="climb-bar"><span>${heartsHTML(run.hearts)}</span><b>ขั้น ${run.step + 1} · ฝึก</b><span>${run.combo >= 2 ? `🔥 x${run.combo}` : ""}</span></div>${stairsHTML(run.step)}`;
   askQuestion($("#quiz"), header, item, (ok, xp) => {
     C.climbAnswer(run, w, ok);
     run.cur = null;
     run.xp = (run.xp || 0) + xp;
     if (run.over) {
-      run.result = C.climbFinish(state, run);   // record, wins and bonus are saved the moment the climb ends
-      run.xp += run.result.bonus;
-      $("#quiz .qnext button").textContent = run.won ? "ถึงยอดแล้ว! 🏁" : "ดูผล";
+      run.result = C.climbFinish(state, run);
+      $("#quiz .qnext button").textContent = "ดูผล";
     }
     save(); head();
   }, "ต่อไป →", () => { if (run.over) climbResult(run); else drawClimb(); });
 }
 function climbResult(run) {
-  const { bonus, newRecord } = run.result;
+  const { newRecord } = run.result;
   const firstShow = !run.seen;
   run.seen = true;
-  const xp = run.xp || 0;
   $("#quiz").innerHTML = `<div class="qcard result">
-    <div class="qtop"><span>ปีนบันได</span><span>+${xp} XP</span></div>
-    <div class="qemo" style="margin-top:10px">${run.won ? "🏆" : climber()}</div>
-    <div class="big">ขั้น ${run.step}/${C.CLIMB_STEPS}</div>
-    <p class="qsub" style="font-size:17px;margin:4px 0 0">${run.won ? "ถึงยอดแล้ว เก่งมาก!" : run.step >= 7 ? "เกือบถึงยอดแล้ว!" : "หัวใจหมดแล้ว ลองใหม่นะ"}</p>
-    <p class="qsub" style="margin-top:6px">${newRecord ? "🎉 สถิติใหม่!" : `สถิติสูงสุด ขั้น ${state.climb.best}`}${bonus ? ` · โบนัสถึงยอด +${bonus} XP` : ""}</p>
+    <div class="qtop"><span>ฝึกปีน</span><span>+${run.xp || 0} XP</span></div>
+    <div class="qemo" style="margin-top:10px">${climber()}</div>
+    <div class="big">ขั้น ${run.step}</div>
+    <p class="qsub" style="margin-top:6px">${newRecord ? "🎉 สถิติฝึกใหม่!" : `สถิติฝึกสูงสุด ขั้น ${state.climb.best}`}</p>
     ${run.miss.length ? `<h3 style="font-size:17px;margin-top:18px;text-align:left">คำที่ควรทบทวน</h3><ul class="miss">${run.miss.map(w => `<li><span>${w.emo} <b lang="en">${esc(w.en)}</b> · ${esc(w.say)}</span><span>${esc(w.th)}</span></li>`).join("")}</ul>` : ""}
-    <div class="actions"><button class="btn btn-main" id="climbAgain">ปีนอีกครั้ง</button></div>
+    <div class="actions"><button class="btn btn-soft" id="climbHome">กลับ</button><button class="btn btn-main" id="climbAgain">ปีนอีกครั้ง</button></div>
   </div>`;
   $("#climbAgain").onclick = () => { climb = C.climbStart(); drawClimb(); };
-  if (firstShow && (run.won || newRecord)) setTimeout(() => celebrate(), 200);
+  $("#climbHome").onclick = () => { climb = null; climbStartScreen(); };
+  if (firstShow && newRecord) setTimeout(() => celebrate(), 200);
 }
 
 /* ---------- speaking ---------- */
@@ -608,6 +815,8 @@ function renderSettings() {
   const s = $("#setSound"); s.checked = settings.sound;
   s.onchange = () => { settings.sound = s.checked; saveSettings(); if (s.checked) { sfx("correct"); buzz(15); } };
   $("#installPanel").hidden = installHint() === "installed";
+  $("#boardPanel").hidden = !online();
+  $("#boardNameNow").textContent = boardName() || "ยังไม่ได้ตั้ง (ตั้งตอนปีนแข่งครั้งแรก)";
   renderPerks();
 }
 
@@ -676,6 +885,14 @@ function showSupport() {
   };
 }
 $("#setInstall").onclick = () => showInstallSheet();
+$("#setBoardName").onclick = () => {
+  const change = async v => {
+    const r = await API().rename({ device: DEVICE(), nick: v });
+    if (!r.ok) return nameSheet("เปลี่ยนชื่อในตารางอันดับ", v, change, errText(r.offline ? "offline" : r.body.error));
+    write(BOARD_NAME, r.body.name); boardCache = null; closeSheet(); renderSettings(); toast("เปลี่ยนชื่อแล้ว");
+  };
+  nameSheet("เปลี่ยนชื่อในตารางอันดับ", boardName(), change);
+};
 $("#setReset").onclick = () => {
   openSheet(`<h3>ล้างความคืบหน้าทั้งหมด?</h3>
     <p>XP วันติดกัน บทที่ผ่าน และระดับความจำทุกคำจะหายไป และกู้คืนไม่ได้</p>
@@ -683,7 +900,7 @@ $("#setReset").onclick = () => {
   $("#rsNo").onclick = closeSheet;
   $("#rsYes").onclick = () => {
     state = Object.assign(C.migrate(null), { welcomed: true });
-    save(); closeSheet(); head(); lessonCtx = null; climb = null; spBuild("all");
+    save(); closeSheet(); head(); lessonCtx = null; climb = null; ranked = null; spBuild("all");
     toast("ล้างความคืบหน้าแล้ว เริ่มใหม่ได้เลย");
   };
 };

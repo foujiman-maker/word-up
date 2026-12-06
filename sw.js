@@ -1,7 +1,7 @@
 /* Word Up service worker — caches the app so it opens offline.
    To ship an update: change CACHE (e.g. "wordup-v2") and upload the files again.
    Installed apps then show "มีเวอร์ชันใหม่ · แตะเพื่ออัปเดต" and switch only when tapped. */
-const CACHE = "wordup-v3";
+const CACHE = "wordup-v4";
 const ASSETS = [
   "./",
   "./index.html",
@@ -14,6 +14,7 @@ const ASSETS = [
   "./js/share.js",
   "./js/pwa.js",
   "./js/support.js",
+  "./js/online.js",
   "./js/app.js",
   "./icons/icon.svg",
   "./icons/icon-192.png",

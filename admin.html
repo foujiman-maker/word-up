@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Word Up · ผู้ดูแลตารางอันดับ</title>
+<style>
+  body{font:15px/1.5 system-ui,"Noto Sans Thai",sans-serif;margin:0;background:#f4f6fb;color:#1b2340}
+  main{max-width:860px;margin:0 auto;padding:16px}
+  h1{font-size:22px;margin:4px 0 12px}
+  .card{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 2px 6px rgba(27,35,64,.08)}
+  label{display:block;font-weight:600;margin:8px 0 4px}
+  input{width:100%;box-sizing:border-box;padding:10px;border:1px solid #d5daea;border-radius:10px;font:inherit}
+  button{font:inherit;border:0;border-radius:10px;padding:8px 12px;background:#2747d6;color:#fff;cursor:pointer}
+  button.soft{background:#e8edff;color:#2747d6}button.bad{background:#d6455d}
+  table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid #eef1f8;vertical-align:middle}
+  td.act{white-space:nowrap}td.act button{padding:5px 8px;font-size:13px;margin:2px}
+  tr.flag{background:#fff4cc}.muted{color:#6b7394;font-size:13px}.row{display:flex;gap:8px;align-items:end}.row>div{flex:1}
+  #msg{min-height:22px;color:#13965f}#msg.err{color:#d6455d}
+</style>
+</head>
+<body>
+<main>
+  <h1>🧗 ผู้ดูแลตารางอันดับ Word Up</h1>
+  <div class="card">
+    <label for="api">ที่อยู่เซิร์ฟเวอร์</label>
+    <input id="api" placeholder="https://wordup-board.ชื่อคุณ.workers.dev">
+    <label for="pw">รหัสผ่านผู้ดูแล</label>
+    <input id="pw" type="password" autocomplete="current-password">
+    <div class="row" style="margin-top:10px">
+      <div><label for="week">สัปดาห์ (เว้นว่าง = สัปดาห์นี้)</label><input id="week" placeholder="เช่น 2026-12-07 (วันจันทร์)"></div>
+      <button id="load">โหลด</button>
+    </div>
+    <p id="msg" role="status"></p>
+  </div>
+  <div class="card">
+    <p class="muted">แถวสีเหลือง ⚠️ = ระบบสงสัยว่าเป็นบอท (ตอบเร็วผิดปกติ) · "ลบคะแนน" ลบเฉพาะสัปดาห์นั้น · "แบนเครื่อง" ห้ามเครื่องนั้นแข่งอีก · "แบนชื่อ" ห้ามใช้ชื่อนั้นอีก</p>
+    <table><thead><tr><th>#</th><th>ชื่อ</th><th>ขั้น</th><th>เครื่อง</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+  </div>
+  <div class="card">
+    <h3 style="margin:0 0 6px">ชื่อที่แบนไว้</h3>
+    <div id="banned" class="muted">–</div>
+    <div class="row" style="margin-top:10px"><div><label for="banName">แบนชื่อเพิ่ม</label><input id="banName" placeholder="ชื่อที่ไม่ต้องการให้ใช้"></div><button class="bad" id="banNameGo">แบน</button></div>
+  </div>
+</main>
+<script src="./js/online.js"></script>
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const api = $("#api"), pw = $("#pw");
+api.value = sessionStorage.getItem("wu-admin-api") || (window.Online && Online.CONFIG.API_URL) || "";
+pw.value = sessionStorage.getItem("wu-admin-pw") || "";
+const say = (t, bad) => { $("#msg").textContent = t; $("#msg").className = bad ? "err" : ""; };
+async function call(method, path, body) {
+  sessionStorage.setItem("wu-admin-api", api.value.trim()); sessionStorage.setItem("wu-admin-pw", pw.value);
+  try {
+    const r = await fetch(api.value.trim().replace(/\/+$/, "") + path, { method, headers: { "content-type": "application/json", "x-admin-password": pw.value }, body: body ? JSON.stringify(body) : undefined });
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 401) { say("รหัสผ่านไม่ถูกต้อง", true); return null; }
+    if (!r.ok) { say("ผิดพลาด: " + (j.error || r.status), true); return null; }
+    return j;
+  } catch (e) { say("เชื่อมต่อเซิร์ฟเวอร์ไม่ได้", true); return null; }
+}
+const cell = (tr, text) => { const td = document.createElement("td"); td.textContent = text; tr.appendChild(td); return td; };
+const btn = (td, text, cls, fn) => { const b = document.createElement("button"); b.textContent = text; if (cls) b.className = cls; b.onclick = fn; td.appendChild(b); };
+async function load() {
+  const w = $("#week").value.trim();
+  const j = await call("GET", "/api/admin/list" + (w ? "?week=" + encodeURIComponent(w) : ""));
+  if (!j) return;
+  say(`สัปดาห์ ${j.week} · ${j.rows.length} คน`);
+  const tb = $("#rows"); tb.textContent = "";
+  j.rows.forEach((r, i) => {
+    const tr = document.createElement("tr"); if (r.flagged) tr.className = "flag";
+    cell(tr, i + 1);
+    cell(tr, (r.flagged ? "⚠️ " : "") + (r.climber || "") + " " + (r.name || "(ไม่มีชื่อ)") + (r.banned ? " · แบนแล้ว" : ""));
+    cell(tr, r.best);
+    cell(tr, String(r.device).slice(0, 10) + "…").title = r.device;
+    const act = cell(tr, ""); act.className = "act";
+    btn(act, "ลบคะแนน", "soft", async () => { if (confirm("ลบคะแนนนี้ของสัปดาห์ " + j.week + "?") && await call("POST", "/api/admin/remove", { week: j.week, device: r.device })) load(); });
+    if (r.banned) btn(act, "ยกเลิกแบน", "soft", async () => { if (await call("POST", "/api/admin/unban", { device: r.device })) load(); });
+    else btn(act, "แบนเครื่อง", "bad", async () => { if (confirm("แบนเครื่องนี้จากตารางอันดับ?") && await call("POST", "/api/admin/ban", { device: r.device })) load(); });
+    if (r.name) btn(act, "แบนชื่อ", "bad", async () => { if (confirm("แบนชื่อ \"" + r.name + "\"?") && await call("POST", "/api/admin/ban", { name: r.name })) load(); });
+    tb.appendChild(tr);
+  });
+  const bn = $("#banned"); bn.textContent = j.bannedNames.length ? "" : "ยังไม่มี";
+  j.bannedNames.forEach(n => { const s = document.createElement("span"); s.textContent = n + " "; btn(s, "ยกเลิก", "soft", async () => { if (await call("POST", "/api/admin/unban", { name: n })) load(); }); s.style.marginRight = "12px"; bn.appendChild(s); });
+}
+$("#load").onclick = load;
+$("#banNameGo").onclick = async () => { const n = $("#banName").value.trim(); if (n && await call("POST", "/api/admin/ban", { name: n })) { $("#banName").value = ""; load(); } };
+</script>
+</body>
+</html>

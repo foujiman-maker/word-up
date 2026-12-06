@@ -152,7 +152,7 @@ function createGame({ db, words, now = Date.now, rand = Math.random, verifyTurns
     async answer({ device: id, run: runId, choice }) {
       const L = await loadRun(id, runId); if (L.e) return L.e;
       const { r, json, st } = L, t = now();
-      if (!Number.isInteger(choice) || choice < 0 || choice > 3) return err(400, "bad_input");
+      if (!Number.isInteger(choice) || choice < -1 || choice > 3) return err(400, "bad_input");   // -1 = time ran out
       if (r.over || st.over) return err(409, "over");
       if (!st.cur) return err(409, "no_question");
       const elapsed = t - st.cur.asked, late = elapsed > st.cur.limit + GRACE;

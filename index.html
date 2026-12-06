@@ -294,6 +294,21 @@ body.on-home .hd{padding-bottom:18px}
 @keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 @keyframes pulse{50%{box-shadow:0 6px 0 #a5293f,0 0 0 14px rgba(214,69,93,.18)}}
+/* ranked climb */
+.qtimer{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:6px}
+.qtimer i{display:block;height:100%;width:100%;background:var(--ok);border-radius:6px;transition:width .1s linear}
+.qtimer i.low{background:var(--bad)}
+.opts button.picked{border-color:var(--accent)}
+.board h3{font-size:18px;margin-bottom:2px}
+.lb{list-style:none;padding:0;margin:10px 0 0;counter-reset:none}
+.lb li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;font-size:15px}
+.lb li:nth-child(odd){background:var(--bg)}
+.lb li.me{background:var(--soft);color:var(--softink);font-weight:600}
+.lb .rk{width:30px;text-align:center;font-weight:600;flex:none}
+.lb .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb b{font-family:var(--disp);font-weight:500;font-size:17px}
+.name-err{color:var(--bad);min-height:22px;margin:8px 0 0!important;font-size:14px}
+.ts-box{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:60}
 /* supporter perks */
 .pay .actions .btn-soft{flex:0 0 auto;padding-inline:18px}
 .badge-sup{display:inline-block;background:var(--sun);color:#1b2340;font:600 12px var(--font);border-radius:999px;padding:2px 9px;vertical-align:middle;margin-left:4px}
@@ -417,6 +432,10 @@ body.on-home .hd{padding-bottom:18px}
         <div class="set-row"><span class="set-label">ธีม</span>
           <div class="seg" id="setTheme"><button data-v="light">สว่าง</button><button data-v="dark">มืด</button><button data-v="system">ตามเครื่อง</button></div></div>
       </div>
+      <div class="panel" id="boardPanel" hidden>
+        <div class="set-row"><span class="set-label">ชื่อในตารางอันดับ</span><small id="boardNameNow">ยังไม่ได้ตั้ง</small>
+          <button class="btn btn-soft" id="setBoardName" style="width:100%">เปลี่ยนชื่อ</button></div>
+      </div>
       <div class="panel" id="perksPanel"></div>
       <div class="panel" id="installPanel" hidden>
         <div class="set-row"><span class="set-label">ติดตั้งลงหน้าจอ</span><small>เปิดได้เหมือนแอป เต็มจอ และใช้ได้แม้ไม่มีเน็ต</small>
@@ -458,6 +477,7 @@ body.on-home .hd{padding-bottom:18px}
 <script src="./js/share.js"></script>
 <script src="./js/pwa.js"></script>
 <script src="./js/support.js"></script>
+<script src="./js/online.js"></script>
 <script src="./js/app.js"></script>
 </body>
 </html>

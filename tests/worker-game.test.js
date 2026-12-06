@@ -219,3 +219,11 @@ test("the server sends word ids only after an answer (for XP on the phone)", asy
   const a = await g.game.answer({ device: devA, run, choice: s.cur.answer });
   assert.equal(a.body.wordId, s.cur.id); assert.equal(a.body.correct, s.cur.answer);
 });
+
+test("choice -1 means time ran out on the phone: always wrong", async () => {
+  const g = make();
+  const { run } = await startRun(g);
+  g.clock.t += 10000;
+  const a = await g.game.answer({ device: devA, run, choice: -1 });
+  assert.equal(a.status, 200); assert.equal(a.body.ok, false); assert.equal(a.body.hearts, 2);
+});
