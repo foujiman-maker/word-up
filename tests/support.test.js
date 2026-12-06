@@ -46,7 +46,7 @@ test("catalogue has the five themes and six climbers from the design", () => {
   assert.deepEqual(S.PERKS.themes.map(t => t.id), ["default", "sakura", "mint", "grape", "gold"]);
   assert.deepEqual(S.PERKS.climbers, ["🧗", "🐱", "🦊", "🐼", "🤖", "🦄"]);
   S.PERKS.themes.forEach(t => { assert.match(t.color, /^#[0-9a-f]{6}$/i); assert.ok(t.name); });
-  assert.equal(S.SUPPORT.amount, 39);
+  assert.equal("amount" in S.SUPPORT, false, "no suggested amount: any amount is welcome");
 });
 
 // WCAG contrast ratio between two #rrggbb colours

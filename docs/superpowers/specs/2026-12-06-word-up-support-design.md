@@ -22,7 +22,8 @@ while learning stays free for everyone.
 3. Ko-fi / Buy Me a Coffee — automatic, card/PayPal, 3–5 % fees, unfamiliar to Thai users.
 
 ## My calls
-- Any amount, suggested 39 ฿; everyone gets the same perks.
+- Any amount, no suggested figure (owner, 2026-12-06); everyone gets the same perks. Wording thanks the
+  student for words already learned and says what support pays for; no guilt or countdown pressure.
 - Entry points: a support panel in Settings and a small "💛 สนับสนุน" button on home. Never a popup.
 - Perks are stored under their own key (`wordup-perks-v1`) so "ล้างความคืบหน้า" keeps them.
 - Perk catalogue is a list in `js/support.js`; adding a theme or climber is one line.

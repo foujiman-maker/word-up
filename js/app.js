@@ -5,7 +5,7 @@
 const C = window.Core;
 // support.js missing (bad upload)? keep the app working with plain looks and no perks
 const S = window.Support || {
-  SUPPORT: { qrReady: false, qr: "", amount: 0 }, PERKS: { themes: [], climbers: [] },
+  SUPPORT: { qrReady: false, qr: "" }, PERKS: { themes: [], climbers: [] },
   loadPerks: () => ({ supporter: false, since: null, theme: "default", climber: "🧗", frame: false }),
   unlock: p => p, choose: () => false, themeOf: () => ({ id: "default", color: "#2747d6" })
 };
@@ -181,7 +181,7 @@ function renderHome() {
       <div class="hrow"><span>บทเรียน</span><div class="track"><i style="width:${done / total * 100}%;background:var(--blue)"></i></div><span class="v">${done}/${total}</span></div>
       <div class="hrow"><span>จำแม่น</span><div class="track"><i style="width:${m / W.length * 100}%;background:var(--sun)"></i></div><span class="v">${m}</span></div>
       <small class="more">ดูสถิติทั้งหมด →</small></button>
-    <button class="support-cta" id="homeSupport">${perks.supporter ? "💛 ของตกแต่งของคุณ" : "💛 ชอบแอปนี้? สนับสนุน Word Up"}</button>`;
+    <button class="support-cta" id="homeSupport">${perks.supporter ? "💛 ของตกแต่งของคุณ" : "💛 ช่วยให้ Word Up ฟรีต่อไป"}</button>`;
   $("#homeGo").onclick = () => cur ? openLesson(cur) : go("path");
   $("#qkReview").onclick = () => { lessonCtx = null; buildDeck(unlocked, "ทบทวนคำที่เรียนแล้ว", "home"); go("cards"); };
   $("#qkQuiz").onclick = () => go("quiz");
@@ -617,7 +617,7 @@ function renderPerks() {
   const p = $("#perksPanel");
   p.className = "panel" + (on ? "" : " perks-locked");
   p.innerHTML = `<div class="perk-row"><span class="set-label">ของตกแต่ง 💛 ${on ? `<span class="badge-sup">ผู้สนับสนุน</span>` : `<span class="lock-note">🔒 สำหรับผู้สนับสนุน</span>`}</span>
-      ${on ? "" : `<small style="display:block;color:var(--mute);font-size:13px;margin:-2px 0 10px">แอปนี้ฟรีเสมอ สนับสนุนเราแล้วรับของตกแต่งทั้งหมด</small><button class="btn btn-main" id="perkSupport" style="width:100%">💛 สนับสนุน Word Up</button>`}</div>
+      ${on ? "" : `<small style="display:block;color:var(--mute);font-size:13px;margin:-2px 0 10px">แอปนี้ฟรีเสมอ สนับสนุนเท่าไหร่ก็ได้ แล้วรับของตกแต่งทั้งหมดเป็นของขวัญขอบคุณ</small><button class="btn btn-main" id="perkSupport" style="width:100%">💛 สนับสนุน Word Up</button>`}</div>
     <div class="perk-row"><span class="set-label">สีแอป</span><div class="swatches">${P.themes.map(t => `<button data-k="theme" data-v="${t.id}" aria-label="${t.name}" aria-pressed="${perks.theme === t.id}" style="background:${t.color}"></button>`).join("")}</div></div>
     <div class="perk-row"><span class="set-label">ตัวปีนบันได</span><div class="climbers">${P.climbers.map(c => `<button data-k="climber" data-v="${c}" aria-label="ตัวปีน ${c}" aria-pressed="${perks.climber === c}">${c}</button>`).join("")}</div></div>
     <div class="perk-row"><label class="switch" for="perkFrame"><span>กรอบการ์ดแชร์ลายพิเศษ</span><input type="checkbox" id="perkFrame" role="switch" ${perks.frame ? "checked" : ""}></label></div>`;
@@ -652,22 +652,27 @@ async function saveQr() {
 }
 function showSupport() {
   const cfg = S.SUPPORT;
-  openSheet(`<div class="pay"><h3>💛 สนับสนุน Word Up</h3>
-    <p>แอปนี้ฟรีเสมอ ถ้าชอบ เลี้ยงกาแฟเราได้นะ ทุกบาทช่วยให้เราทำคลิปและบทเรียนใหม่ต่อไป</p>
+  const seen = Object.keys(state.box).length;
+  // honest wording: thank them for what they've already done, show what support pays for, no pressure
+  openSheet(`<div class="pay"><h3>💛 ช่วยให้ Word Up ฟรีต่อไป</h3>
+    <p class="amt">${seen ? `คุณเรียนไปแล้ว ${seen} คำกับเรา เก่งมาก! 🎉` : "ยินดีที่ได้เรียนไปด้วยกันนะ 🎉"}</p>
+    <p>Word Up ไม่มีโฆษณา และเนื้อหาเรียนฟรีเสมอ ทุกการสนับสนุนกลายเป็นคลิปสอนและบทเรียนใหม่ ให้คุณและเพื่อนๆ ที่กำลังเรียนอยู่เหมือนกัน</p>
     ${cfg.qrReady ? "" : `<p class="sample">ตัวอย่าง: เจ้าของแอปยังไม่ได้ใส่ QR พร้อมเพย์จริง</p>`}
     <img class="qr" src="${cfg.qr}" alt="QR พร้อมเพย์สำหรับสนับสนุน">
-    <p class="amt">โอนเท่าไหร่ก็ได้ (แนะนำ ${cfg.amount} บาท)</p>
+    <p class="amt">สนับสนุนเท่าไหร่ก็ได้ตามใจ</p>
+    <p style="margin-top:-4px">เล็กน้อยแค่ไหนก็มีความหมายกับเรามาก 🙏</p>
     <p style="margin-bottom:6px">ดูบนมือถือเครื่องนี้อยู่? บันทึกรูป QR แล้วเลือก "สแกนจากรูป" ในแอปธนาคาร</p>
     <button class="btn btn-soft" id="paySave" style="width:100%;margin-bottom:10px">📥 บันทึกรูป QR</button>
+    <p style="margin:4px 0 6px;font-weight:600;color:var(--ink)">ของขวัญขอบคุณจากเรา</p>
     <div class="gets"><span>💛 ป้ายผู้สนับสนุน</span><span>🎨 สีแอป 4 สี</span><span>🦊 ตัวปีนบันได</span><span>🖼️ กรอบการ์ดแชร์</span></div>
-    <div class="actions"><button class="btn btn-soft" id="payLater">ไว้ก่อน</button><button class="btn btn-main" id="payDone">โอนแล้ว รับของขวัญ 🎁</button></div></div>`);
+    <div class="actions"><button class="btn btn-soft" id="payLater">ไว้วันหลัง</button><button class="btn btn-main" id="payDone">สนับสนุนแล้ว รับของขวัญ 🎁</button></div></div>`);
   $("#payLater").onclick = closeSheet;
   $("#paySave").onclick = saveQr;
   $("#payDone").onclick = () => {
     S.unlock(perks); savePerks(); closeSheet();
     go("settings");
     showPerks();
-    celebrate("ขอบคุณที่สนับสนุน 💛 เลือกของตกแต่งได้เลย");
+    celebrate("ขอบคุณมากนะ 💛 คุณคือส่วนหนึ่งที่ทำให้ Word Up ไปต่อได้");
   };
 }
 $("#setInstall").onclick = () => showInstallSheet();

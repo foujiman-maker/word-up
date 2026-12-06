@@ -1,10 +1,10 @@
 /* Word Up — supporter perks (cosmetic only). Shared by the browser (window.Support) and Node tests.
-   Honour system: the student pays by PromptPay, taps "โอนแล้ว", and the perks unlock. No server.
+   Honour system: the student pays by PromptPay, taps "สนับสนุนแล้ว", and the perks unlock. No server.
    To add a theme or a climber, add one entry below (and for a theme, nothing else: the CSS reads these colours). */
 (function (root, f) { typeof module === "object" && module.exports ? module.exports = f() : root.Support = f(); })(this, function () {
   // Owner settings. After saving your bank's "QR รับเงิน" image as icons/promptpay.png, set qrReady: true
   // and bump CACHE in sw.js, or installed apps keep showing the sample QR.
-  const SUPPORT = { qrReady: false, qr: "./icons/promptpay.png", amount: 39 };
+  const SUPPORT = { qrReady: false, qr: "./icons/promptpay.png" };
 
   const PERKS = {
     // color: buttons and header · deep: button shadow · dark: text accent in dark mode
