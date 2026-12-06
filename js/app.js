@@ -160,7 +160,7 @@ function renderHome() {
       : `<button class="hero" id="homeGo"><span class="hemo">🏆</span><span><b>ผ่านครบทุกบทแล้ว!</b><small>ทบทวนต่อเพื่อให้จำได้แม่นขึ้น</small></span><span class="go">ดูบท →</span></button>`}
     <div class="quick">
       <button id="qkReview"><span aria-hidden="true">🔁</span>ทบทวน<small>${unlocked.length} คำ</small></button>
-      <button id="qkQuiz"><span aria-hidden="true">🧗</span>ปีนบันได<small>\${state.climb.best ? \`สถิติ ขั้น \${state.climb.best}\` : "เล่นเลย"}</small></button>
+      <button id="qkQuiz"><span aria-hidden="true">🧗</span>ปีนบันได<small>${state.climb.best ? `สถิติ ขั้น ${state.climb.best}` : "เล่นเลย"}</small></button>
       <button id="qkSpeak"><span aria-hidden="true">🎤</span>ฝึกพูด<small>${Object.keys(state.spoken).length} คำแล้ว</small></button>
     </div>
     <button class="panel home-prog" id="homeProg"><h3>ความคืบหน้า</h3>
@@ -426,7 +426,9 @@ function startSkipTest(lv) {
 /* ---------- ปีนบันได (climb quiz, the quiz tab) ---------- */
 let climb = null;   // current run, or null on the start screen
 function showClimb() {
-  if (climb && !climb.over) drawClimb(); else climbStartScreen();
+  if (climb && !climb.over) drawClimb();
+  else if (climb && climb.over && !climb.seen) climbResult(climb);   // left before tapping "ดูผล"
+  else climbStartScreen();
 }
 function stairsHTML(step) {
   const n = C.CLIMB_STEPS;
@@ -448,27 +450,33 @@ function climbStartScreen() {
   $("#climbGo").onclick = () => { climb = C.climbStart(); drawClimb(); };
 }
 function drawClimb() {
-  const pool = C.unlockedWords(state, D);
-  const w = C.climbPick(pool, state, climb.used);
-  const t = C.climbType(climb.step + 1, ttsOk());
-  const item = { w, t, opts: C.shuffle([w, ...C.optionsFor(w, t, [pool, W])]) };
-  const hearts = "❤️".repeat(climb.hearts) + "🤍".repeat(Math.max(0, 3 - climb.hearts));
-  const header = `<div class="climb-bar"><span>${hearts}</span><b>ขั้น ${climb.step + 1}/${C.CLIMB_STEPS}</b><span>${climb.combo >= 2 ? `🔥 x${climb.combo}` : ""}</span></div>${stairsHTML(climb.step)}`;
   const run = climb;
+  if (!run.cur) {   // the current question stays the same until it is answered (switching tabs can't skip it)
+    const pool = C.unlockedWords(state, D);
+    const w = C.climbPick(pool, state, run.used);
+    const t = C.climbType(run.step + 1, ttsOk());
+    run.cur = { w, t, opts: C.shuffle([w, ...C.optionsFor(w, t, [pool, W])]) };
+  }
+  const item = run.cur, w = item.w;
+  const hearts = "❤️".repeat(run.hearts) + "🤍".repeat(Math.max(0, 3 - run.hearts));
+  const header = `<div class="climb-bar"><span>${hearts}</span><b>ขั้น ${run.step + 1}/${C.CLIMB_STEPS}</b><span>${run.combo >= 2 ? `🔥 x${run.combo}` : ""}</span></div>${stairsHTML(run.step)}`;
   askQuestion($("#quiz"), header, item, (ok, xp) => {
     C.climbAnswer(run, w, ok);
+    run.cur = null;
     run.xp = (run.xp || 0) + xp;
-    save();
+    if (run.over) {
+      run.result = C.climbFinish(state, run);   // record, wins and bonus are saved the moment the climb ends
+      run.xp += run.result.bonus;
+      $("#quiz .qnext button").textContent = run.won ? "ถึงยอดแล้ว! 🏁" : "ดูผล";
+    }
+    save(); head();
   }, "ต่อไป →", () => { if (run.over) climbResult(run); else drawClimb(); });
-  // the button label once the climb is decided
-  const btn = $("#quiz .qnext button");
-  const fix = () => { if (run.over) btn.textContent = run.won ? "ถึงยอดแล้ว! 🏁" : "ดูผล"; };
-  $$("#quiz .opts button").forEach(b => b.addEventListener("click", fix));
 }
 function climbResult(run) {
-  const { bonus, newRecord } = C.climbFinish(state, run);
-  save(); head();
-  const xp = (run.xp || 0) + bonus;
+  const { bonus, newRecord } = run.result;
+  const firstShow = !run.seen;
+  run.seen = true;
+  const xp = run.xp || 0;
   $("#quiz").innerHTML = `<div class="qcard result">
     <div class="qtop"><span>ปีนบันได</span><span>+${xp} XP</span></div>
     <div class="qemo" style="margin-top:10px">${run.won ? "🏆" : "🧗"}</div>
@@ -479,8 +487,7 @@ function climbResult(run) {
     <div class="actions"><button class="btn btn-main" id="climbAgain">ปีนอีกครั้ง</button></div>
   </div>`;
   $("#climbAgain").onclick = () => { climb = C.climbStart(); drawClimb(); };
-  if (run.won || newRecord) setTimeout(() => celebrate(), 200);
-  climb = run;   // over: re-entering the tab shows the start screen
+  if (firstShow && (run.won || newRecord)) setTimeout(() => celebrate(), 200);
 }
 
 /* ---------- speaking ---------- */
