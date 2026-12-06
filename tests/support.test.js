@@ -48,3 +48,17 @@ test("catalogue has the five themes and six climbers from the design", () => {
   S.PERKS.themes.forEach(t => { assert.match(t.color, /^#[0-9a-f]{6}$/i); assert.ok(t.name); });
   assert.equal(S.SUPPORT.amount, 39);
 });
+
+// WCAG contrast ratio between two #rrggbb colours
+function contrast(a, b) {
+  const lum = h => { const [r, g, bl] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(c => c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4); return 0.2126 * r + 0.7152 * g + 0.0722 * bl; };
+  const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
+  return (x + 0.05) / (y + 0.05);
+}
+test("every theme keeps white button text and accent text readable (4.5:1)", () => {
+  for (const t of S.PERKS.themes) {
+    assert.ok(contrast("#ffffff", t.color) >= 4.5, `${t.id}: white on ${t.color} = ${contrast("#ffffff", t.color).toFixed(2)}`);
+    assert.ok(contrast("#f4f6fb", t.color) >= 4.5, `${t.id}: accent on page = ${contrast("#f4f6fb", t.color).toFixed(2)}`);
+    assert.ok(contrast("#18214a", t.dark) >= 4.5, `${t.id}: dark accent on card`);
+  }
+});

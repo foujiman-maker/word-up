@@ -2,7 +2,13 @@
    Words come from data/words.csv + data/lessons.csv (owner-editable). */
 (function () {
 "use strict";
-const C = window.Core, S = window.Support;
+const C = window.Core;
+// support.js missing (bad upload)? keep the app working with plain looks and no perks
+const S = window.Support || {
+  SUPPORT: { qrReady: false, qr: "", amount: 0 }, PERKS: { themes: [], climbers: [] },
+  loadPerks: () => ({ supporter: false, since: null, theme: "default", climber: "🧗", frame: false }),
+  unlock: p => p, choose: () => false, themeOf: () => ({ id: "default", color: "#2747d6" })
+};
 const KEY = "eng-vocab-v1", SKEY = "eng-vocab-settings-v1";
 const LEVEL_NAMES = { 1: "คำรอบตัว", 2: "ชีวิตประจำวัน", 3: "สื่อสารได้" };
 const $ = s => document.querySelector(s);
@@ -630,6 +636,20 @@ function pickPerk(kind, value) {
   savePerks(); applyTheme(); renderPerks(); sfx("correct"); buzz(10);
   return true;
 }
+// A phone can't scan its own screen: save the QR, then open it from the bank app's "scan from photo".
+async function saveQr() {
+  const src = S.SUPPORT.qr;
+  try {
+    const blob = await (await fetch(src)).blob();
+    const file = window.File && new File([blob], "word-up-promptpay.png", { type: blob.type || "image/png" });
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file] }); return; } catch (e) { if (e && e.name === "AbortError") return; }
+    }
+  } catch (e) { /* fall through to a plain download */ }
+  const a = document.createElement("a"); a.href = src; a.download = "word-up-promptpay.png";
+  document.body.appendChild(a); a.click(); a.remove();
+  toast("ถ้าบันทึกไม่ได้ กดค้างที่รูป QR แล้วเลือกบันทึกรูป", 3500);
+}
 function showSupport() {
   const cfg = S.SUPPORT;
   openSheet(`<div class="pay"><h3>💛 สนับสนุน Word Up</h3>
@@ -637,10 +657,12 @@ function showSupport() {
     ${cfg.qrReady ? "" : `<p class="sample">ตัวอย่าง: เจ้าของแอปยังไม่ได้ใส่ QR พร้อมเพย์จริง</p>`}
     <img class="qr" src="${cfg.qr}" alt="QR พร้อมเพย์สำหรับสนับสนุน">
     <p class="amt">โอนเท่าไหร่ก็ได้ (แนะนำ ${cfg.amount} บาท)</p>
-    <p style="margin-bottom:6px">สแกนด้วยแอปธนาคาร หรือบันทึกรูป QR แล้วเปิดในแอปธนาคาร</p>
+    <p style="margin-bottom:6px">ดูบนมือถือเครื่องนี้อยู่? บันทึกรูป QR แล้วเลือก "สแกนจากรูป" ในแอปธนาคาร</p>
+    <button class="btn btn-soft" id="paySave" style="width:100%;margin-bottom:10px">📥 บันทึกรูป QR</button>
     <div class="gets"><span>💛 ป้ายผู้สนับสนุน</span><span>🎨 สีแอป 4 สี</span><span>🦊 ตัวปีนบันได</span><span>🖼️ กรอบการ์ดแชร์</span></div>
     <div class="actions"><button class="btn btn-soft" id="payLater">ไว้ก่อน</button><button class="btn btn-main" id="payDone">โอนแล้ว รับของขวัญ 🎁</button></div></div>`);
   $("#payLater").onclick = closeSheet;
+  $("#paySave").onclick = saveQr;
   $("#payDone").onclick = () => {
     S.unlock(perks); savePerks(); closeSheet();
     go("settings");

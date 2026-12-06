@@ -19,19 +19,19 @@
 <style>
 /* Word Up — style A "bright and friendly": cobalt band, white raised cards, sunny yellow progress. */
 :root{
-  --blue:var(--th,#2747d6);--blue2:color-mix(in srgb,var(--blue) 85%,#fff);--deep:var(--thd,#1b34a8);--sun:#ffd23f;--bad:#d6455d;--ok:#13965f;
-  --bg:#f4f6fb;--card:#fff;--ink:#1b2340;--mute:#6b7394;--line:#e3e7f3;--soft:color-mix(in srgb,var(--blue) 11%,#fff);--softink:var(--blue);
+  --blue:var(--th,#2747d6);--blue2:#3a5af0;--blue2:color-mix(in srgb,var(--blue) 85%,#fff);--deep:var(--thd,#1b34a8);--sun:#ffd23f;--bad:#d6455d;--ok:#13965f;
+  --bg:#f4f6fb;--card:#fff;--ink:#1b2340;--mute:#6b7394;--line:#e3e7f3;--soft:#e8edff;--soft:color-mix(in srgb,var(--blue) 11%,#fff);--softink:var(--blue);--softink:color-mix(in srgb,var(--blue) 82%,#000);
   --band:var(--blue);--accent:var(--blue);--shadow:0 6px 18px rgba(39,71,214,.12);--shadow2:0 2px 6px rgba(27,35,64,.08);
   --r:18px;--font:"IBM Plex Sans Thai",system-ui,sans-serif;--disp:Mitr,"IBM Plex Sans Thai",sans-serif;
   color-scheme:light;
 }
 :root[data-theme=dark]{
-  --bg:#0d1430;--card:#18214a;--ink:#eef1ff;--mute:#a3abd3;--line:#2b3566;--soft:color-mix(in srgb,var(--blue) 30%,#0d1430);--softink:var(--tha,#a9bbff);
-  --band:color-mix(in srgb,var(--blue) 82%,#000);--accent:var(--tha,#a9bbff);--ok:#3fd394;--bad:#ff7a8c;--shadow:0 6px 18px rgba(0,0,0,.35);--shadow2:0 2px 6px rgba(0,0,0,.3);color-scheme:dark;
+  --bg:#0d1430;--card:#18214a;--ink:#eef1ff;--mute:#a3abd3;--line:#2b3566;--soft:#232d63;--soft:color-mix(in srgb,var(--blue) 30%,#0d1430);--softink:var(--tha,#a9bbff);
+  --band:#1f37b0;--band:color-mix(in srgb,var(--blue) 82%,#000);--accent:var(--tha,#a9bbff);--ok:#3fd394;--bad:#ff7a8c;--shadow:0 6px 18px rgba(0,0,0,.35);--shadow2:0 2px 6px rgba(0,0,0,.3);color-scheme:dark;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){
-  --bg:#0d1430;--card:#18214a;--ink:#eef1ff;--mute:#a3abd3;--line:#2b3566;--soft:color-mix(in srgb,var(--blue) 30%,#0d1430);--softink:var(--tha,#a9bbff);
-  --band:color-mix(in srgb,var(--blue) 82%,#000);--accent:var(--tha,#a9bbff);--ok:#3fd394;--bad:#ff7a8c;--shadow:0 6px 18px rgba(0,0,0,.35);--shadow2:0 2px 6px rgba(0,0,0,.3);color-scheme:dark;
+  --bg:#0d1430;--card:#18214a;--ink:#eef1ff;--mute:#a3abd3;--line:#2b3566;--soft:#232d63;--soft:color-mix(in srgb,var(--blue) 30%,#0d1430);--softink:var(--tha,#a9bbff);
+  --band:#1f37b0;--band:color-mix(in srgb,var(--blue) 82%,#000);--accent:var(--tha,#a9bbff);--ok:#3fd394;--bad:#ff7a8c;--shadow:0 6px 18px rgba(0,0,0,.35);--shadow2:0 2px 6px rgba(0,0,0,.3);color-scheme:dark;
 }}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%}
