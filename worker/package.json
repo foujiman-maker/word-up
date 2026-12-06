@@ -1,0 +1,8 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "words": "node ../scripts/build-worker-words.cjs",
+    "deploy": "node ../scripts/build-worker-words.cjs && npx wrangler deploy"
+  }
+}

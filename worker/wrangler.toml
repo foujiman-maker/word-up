@@ -1,0 +1,14 @@
+# Word Up leaderboard server (Cloudflare Workers free plan). Setup steps: README-ติดตั้ง.md → "ตารางอันดับออนไลน์".
+name = "wordup-board"
+main = "src/index.js"
+compatibility_date = "2025-10-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "wordup"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+
+# Secrets (set with `npx wrangler secret put NAME`, never written in this file):
+#   ADMIN_PASSWORD    password for admin.html
+#   TURNSTILE_SECRET  secret key of your Turnstile widget
+#   IP_SALT           any long random text (IP addresses are stored only as salted hashes)
