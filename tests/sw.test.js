@@ -139,3 +139,11 @@ test("install bypasses the browser's HTTP cache so a new version never stores ol
   assert.ok(env.addAllArgs.length > 0);
   for (const r of env.addAllArgs) assert.equal(r && r.cache, "reload", "asset requested without cache:'reload': " + (r.url || r));
 });
+
+test("the support page works offline: support.js and the PromptPay QR are cached", () => {
+  const env = makeEnv();
+  const assets = vm.runInContext("ASSETS", env.ctx);
+  assert.ok(assets.includes("./js/support.js"));
+  assert.ok(assets.includes("./icons/promptpay.png"));
+  assert.ok(fs.readFileSync(path.join(ROOT, "index.html"), "utf8").includes('src="./js/support.js"'));
+});

@@ -1,12 +1,13 @@
 /* Word Up — shareable progress card (1080×1350 PNG in style A). */
 (function () {
   const W = 1080, H = 1350;
-  const BLUE = "#2747d6", SUN = "#ffd23f", INK = "#1b2340", MUTE = "#6b7394", BG = "#f4f6fb";
+  let BLUE = "#2747d6"; const SUN = "#ffd23f", INK = "#1b2340", MUTE = "#6b7394", BG = "#f4f6fb";
 
   function rr(c, x, y, w, h, r) { c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, r) : c.rect(x, y, w, h); }
 
   async function draw(canvas, d) {
     try { await document.fonts.load('600 60px Mitr'); await document.fonts.load('500 40px "IBM Plex Sans Thai"'); await document.fonts.ready; } catch (e) {}
+    BLUE = /^#[0-9a-f]{6}$/i.test(d.color || "") ? d.color : "#2747d6";   // supporter colour theme
     canvas.width = W; canvas.height = H;
     const c = canvas.getContext("2d");
     const disp = (w, s) => `${w} ${s}px Mitr, "IBM Plex Sans Thai", sans-serif`;
@@ -26,7 +27,12 @@
     c.textAlign = "left"; c.fillStyle = "#fff"; c.font = disp(600, 64); c.fillText("Word Up", 228, 146);
 
     const name = d.nickname ? `ความคืบหน้าของ ${d.nickname}` : "ความคืบหน้าของฉัน";
-    c.fillStyle = "#d8e0ff"; c.font = text(500, 40); c.fillText(name, 80, 300);
+    c.fillStyle = "rgba(255,255,255,.82)"; c.font = text(500, 40); c.fillText(name, 80, 300);
+    if (d.supporter) {   // supporter badge, top right
+      c.font = text(600, 32); const bw = c.measureText("💛 ผู้สนับสนุน").width + 48;
+      c.fillStyle = SUN; rr(c, W - 80 - bw, 112, bw, 64, 32); c.fill();
+      c.fillStyle = INK; c.textAlign = "center"; c.fillText("💛 ผู้สนับสนุน", W - 80 - bw / 2, 145); c.textAlign = "left";
+    }
     c.fillStyle = "#fff"; c.font = disp(600, 76);
     const head = d.streak > 0 ? `เรียนติดกัน ${d.streak} วัน 🔥` : "เริ่มต้นการเรียนแล้ว ✨";
     c.fillText(head, 80, 400);
@@ -56,6 +62,13 @@
     c.textAlign = "center"; c.fillStyle = MUTE; c.font = text(500, 36); c.fillText(d.date, W / 2, 1140);
     c.fillStyle = BLUE; rr(c, 190, 1190, 700, 92, 46); c.fill();
     c.fillStyle = "#fff"; c.font = disp(500, 38); c.fillText("ฝึกคำศัพท์อังกฤษกับ Word Up", W / 2, 1238);
+
+    if (d.frame) {   // supporter frame: sunny border with sparkles in the corners
+      c.strokeStyle = SUN; c.lineWidth = 22; rr(c, 11, 11, W - 22, H - 22, 48); c.stroke();
+      c.strokeStyle = "#fff"; c.lineWidth = 4; rr(c, 30, 30, W - 60, H - 60, 36); c.stroke();
+      c.font = text(400, 54); c.textAlign = "center";
+      [[60, 66], [W - 60, 66], [60, H - 48], [W - 60, H - 48]].forEach(([x, y]) => c.fillText("✨", x, y));
+    }
   }
 
   async function share(d) {

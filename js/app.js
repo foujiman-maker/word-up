@@ -1,8 +1,8 @@
-/* Word Up — UI. Depends on Csv (csv.js), Core (core.js), Sfx (sfx.js), Share (share.js), Pwa (pwa.js).
+/* Word Up — UI. Depends on Csv (csv.js), Core (core.js), Sfx (sfx.js), Share (share.js), Pwa (pwa.js), Support (support.js).
    Words come from data/words.csv + data/lessons.csv (owner-editable). */
 (function () {
 "use strict";
-const C = window.Core;
+const C = window.Core, S = window.Support;
 const KEY = "eng-vocab-v1", SKEY = "eng-vocab-settings-v1";
 const LEVEL_NAMES = { 1: "คำรอบตัว", 2: "ชีวิตประจำวัน", 3: "สื่อสารได้" };
 const $ = s => document.querySelector(s);
@@ -18,6 +18,11 @@ const write = (k, v) => { try { store && store.setItem(k, v); } catch (e) { /* f
 
 let state = C.migrate(read(KEY));
 let settings = C.loadSettings(read(SKEY));
+// supporter perks live under their own key, so "ล้างความคืบหน้า" keeps them
+const PKEY = "wordup-perks-v1";
+let perks = S.loadPerks(read(PKEY));
+const savePerks = () => write(PKEY, JSON.stringify(perks));
+const climber = () => perks.climber;
 const save = () => write(KEY, JSON.stringify(state));
 const saveSettings = () => write(SKEY, JSON.stringify(settings));
 save();
@@ -43,6 +48,9 @@ function sfx(name) { if (window.Sfx) { Sfx.enabled = settings.sound; Sfx.play(na
 function applyTheme() {
   const r = document.documentElement;
   if (settings.theme === "system") r.removeAttribute("data-theme"); else r.setAttribute("data-theme", settings.theme);
+  const t = S.themeOf(perks), plain = t.id === "default";
+  [["--th", t.color], ["--thd", t.deep], ["--tha", t.dark]].forEach(([k, v]) => plain ? r.style.removeProperty(k) : r.style.setProperty(k, v));
+  const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.content = t.color;
 }
 
 /* ---------- speech ---------- */
@@ -146,7 +154,7 @@ function renderHome() {
   const name = settings.nickname ? " " + esc(settings.nickname) : "";
   const done = doneCount(), total = D.lessons.length, m = C.mastered(state, W), unlocked = C.unlockedWords(state, D);
   $("#homeBody").innerHTML = `
-    <div class="home-hi"><h2>${greeting()}${name} 👋</h2><p>${n >= g ? "ครบเป้าวันนี้แล้ว เก่งมาก! 🎉" : n ? "วันนี้ไปได้สวย ฝึกต่ออีกนิดนะ" : "พร้อมเรียนคำใหม่วันนี้หรือยัง?"}</p></div>
+    <div class="home-hi"><h2>${greeting()}${name} 👋${perks.supporter ? ` <span class="badge-sup">💛 ผู้สนับสนุน</span>` : ""}</h2><p>${n >= g ? "ครบเป้าวันนี้แล้ว เก่งมาก! 🎉" : n ? "วันนี้ไปได้สวย ฝึกต่ออีกนิดนะ" : "พร้อมเรียนคำใหม่วันนี้หรือยัง?"}</p></div>
     <div class="home-top">
       <div class="ring" style="--p:${Math.round(p * 100)}" role="img" aria-label="เป้าวันนี้ ${n} จาก ${g} คำ"><div><b>${n}</b><span>/${g} คำ</span></div></div>
       <div class="home-stats">
@@ -160,18 +168,23 @@ function renderHome() {
       : `<button class="hero" id="homeGo"><span class="hemo">🏆</span><span><b>ผ่านครบทุกบทแล้ว!</b><small>ทบทวนต่อเพื่อให้จำได้แม่นขึ้น</small></span><span class="go">ดูบท →</span></button>`}
     <div class="quick">
       <button id="qkReview"><span aria-hidden="true">🔁</span>ทบทวน<small>${unlocked.length} คำ</small></button>
-      <button id="qkQuiz"><span aria-hidden="true">🧗</span>ปีนบันได<small>${state.climb.best ? `สถิติ ขั้น ${state.climb.best}` : "เล่นเลย"}</small></button>
+      <button id="qkQuiz"><span aria-hidden="true">${climber()}</span>ปีนบันได<small>${state.climb.best ? `สถิติ ขั้น ${state.climb.best}` : "เล่นเลย"}</small></button>
       <button id="qkSpeak"><span aria-hidden="true">🎤</span>ฝึกพูด<small>${Object.keys(state.spoken).length} คำแล้ว</small></button>
     </div>
     <button class="panel home-prog" id="homeProg"><h3>ความคืบหน้า</h3>
       <div class="hrow"><span>บทเรียน</span><div class="track"><i style="width:${done / total * 100}%;background:var(--blue)"></i></div><span class="v">${done}/${total}</span></div>
       <div class="hrow"><span>จำแม่น</span><div class="track"><i style="width:${m / W.length * 100}%;background:var(--sun)"></i></div><span class="v">${m}</span></div>
-      <small class="more">ดูสถิติทั้งหมด →</small></button>`;
+      <small class="more">ดูสถิติทั้งหมด →</small></button>
+    <button class="support-cta" id="homeSupport">${perks.supporter ? "💛 ของตกแต่งของคุณ" : "💛 ชอบแอปนี้? สนับสนุน Word Up"}</button>`;
   $("#homeGo").onclick = () => cur ? openLesson(cur) : go("path");
   $("#qkReview").onclick = () => { lessonCtx = null; buildDeck(unlocked, "ทบทวนคำที่เรียนแล้ว", "home"); go("cards"); };
   $("#qkQuiz").onclick = () => go("quiz");
   $("#qkSpeak").onclick = () => { lessonCtx = null; spBuild("all"); go("speak"); };
   $("#homeProg").onclick = () => go("stats");
+  $("#homeSupport").onclick = () => {
+    if (!perks.supporter) return showSupport();
+    go("settings"); showPerks();
+  };
 }
 
 /* ---------- lesson path ---------- */
@@ -434,13 +447,13 @@ function stairsHTML(step) {
   const n = C.CLIMB_STEPS;
   return `<div class="stairs" aria-hidden="true">${[...Array(n)].map((_, i) => {
     const s = i + 1;
-    return `<span class="st ${s <= step ? "done" : ""} ${s === step + 1 ? "next" : ""}" style="height:${16 + s * 7}px">${s === step + 1 ? "🧗" : s === n ? "🏁" : ""}</span>`;
+    return `<span class="st ${s <= step ? "done" : ""} ${s === step + 1 ? "next" : ""}" style="height:${16 + s * 7}px">${s === step + 1 ? climber() : s === n ? "🏁" : ""}</span>`;
   }).join("")}</div>`;
 }
 function climbStartScreen() {
   const best = state.climb.best;
   $("#quiz").innerHTML = `<div class="qcard climb-start">
-    <div class="qemo">🧗</div>
+    <div class="qemo">${climber()}</div>
     <h2>ปีนบันได</h2>
     <p class="qsub">ตอบถูกขึ้น 1 ขั้น · ตอบผิดเสียหัวใจ · ถึงขั้น ${C.CLIMB_STEPS} ชนะ!</p>
     ${stairsHTML(0)}
@@ -479,7 +492,7 @@ function climbResult(run) {
   const xp = run.xp || 0;
   $("#quiz").innerHTML = `<div class="qcard result">
     <div class="qtop"><span>ปีนบันได</span><span>+${xp} XP</span></div>
-    <div class="qemo" style="margin-top:10px">${run.won ? "🏆" : "🧗"}</div>
+    <div class="qemo" style="margin-top:10px">${run.won ? "🏆" : climber()}</div>
     <div class="big">ขั้น ${run.step}/${C.CLIMB_STEPS}</div>
     <p class="qsub" style="font-size:17px;margin:4px 0 0">${run.won ? "ถึงยอดแล้ว เก่งมาก!" : run.step >= 7 ? "เกือบถึงยอดแล้ว!" : "หัวใจหมดแล้ว ลองใหม่นะ"}</p>
     <p class="qsub" style="margin-top:6px">${newRecord ? "🎉 สถิติใหม่!" : `สถิติสูงสุด ขั้น ${state.climb.best}`}${bonus ? ` · โบนัสถึงยอด +${bonus} XP` : ""}</p>
@@ -589,6 +602,51 @@ function renderSettings() {
   const s = $("#setSound"); s.checked = settings.sound;
   s.onchange = () => { settings.sound = s.checked; saveSettings(); if (s.checked) { sfx("correct"); buzz(15); } };
   $("#installPanel").hidden = installHint() === "installed";
+  renderPerks();
+}
+
+/* ---------- supporter perks ---------- */
+function renderPerks() {
+  const on = perks.supporter, P = S.PERKS;
+  const p = $("#perksPanel");
+  p.className = "panel" + (on ? "" : " perks-locked");
+  p.innerHTML = `<div class="perk-row"><span class="set-label">ของตกแต่ง 💛 ${on ? `<span class="badge-sup">ผู้สนับสนุน</span>` : `<span class="lock-note">🔒 สำหรับผู้สนับสนุน</span>`}</span>
+      ${on ? "" : `<small style="display:block;color:var(--mute);font-size:13px;margin:-2px 0 10px">แอปนี้ฟรีเสมอ สนับสนุนเราแล้วรับของตกแต่งทั้งหมด</small><button class="btn btn-main" id="perkSupport" style="width:100%">💛 สนับสนุน Word Up</button>`}</div>
+    <div class="perk-row"><span class="set-label">สีแอป</span><div class="swatches">${P.themes.map(t => `<button data-k="theme" data-v="${t.id}" aria-label="${t.name}" aria-pressed="${perks.theme === t.id}" style="background:${t.color}"></button>`).join("")}</div></div>
+    <div class="perk-row"><span class="set-label">ตัวปีนบันได</span><div class="climbers">${P.climbers.map(c => `<button data-k="climber" data-v="${c}" aria-label="ตัวปีน ${c}" aria-pressed="${perks.climber === c}">${c}</button>`).join("")}</div></div>
+    <div class="perk-row"><label class="switch" for="perkFrame"><span>กรอบการ์ดแชร์ลายพิเศษ</span><input type="checkbox" id="perkFrame" role="switch" ${perks.frame ? "checked" : ""}></label></div>`;
+  $$("#perksPanel [data-k]").forEach(b => b.onclick = () => pickPerk(b.dataset.k, b.dataset.v));
+  const f = $("#perkFrame");
+  f.onchange = () => { if (!pickPerk("frame", f.checked)) f.checked = false; };
+  const sb = $("#perkSupport"); if (sb) sb.onclick = showSupport;
+}
+// after the settings screen has opened, bring the perks panel into view
+function showPerks() {
+  setTimeout(() => window.scrollTo({ top: $("#perksPanel").getBoundingClientRect().top + scrollY - 90, behavior: reduced() ? "auto" : "smooth" }), 80);
+}
+function pickPerk(kind, value) {
+  if (!perks.supporter) { showSupport(); return false; }
+  if (!S.choose(perks, kind, value)) return false;
+  savePerks(); applyTheme(); renderPerks(); sfx("correct"); buzz(10);
+  return true;
+}
+function showSupport() {
+  const cfg = S.SUPPORT;
+  openSheet(`<div class="pay"><h3>💛 สนับสนุน Word Up</h3>
+    <p>แอปนี้ฟรีเสมอ ถ้าชอบ เลี้ยงกาแฟเราได้นะ ทุกบาทช่วยให้เราทำคลิปและบทเรียนใหม่ต่อไป</p>
+    ${cfg.qrReady ? "" : `<p class="sample">ตัวอย่าง: เจ้าของแอปยังไม่ได้ใส่ QR พร้อมเพย์จริง</p>`}
+    <img class="qr" src="${cfg.qr}" alt="QR พร้อมเพย์สำหรับสนับสนุน">
+    <p class="amt">โอนเท่าไหร่ก็ได้ (แนะนำ ${cfg.amount} บาท)</p>
+    <p style="margin-bottom:6px">สแกนด้วยแอปธนาคาร หรือบันทึกรูป QR แล้วเปิดในแอปธนาคาร</p>
+    <div class="gets"><span>💛 ป้ายผู้สนับสนุน</span><span>🎨 สีแอป 4 สี</span><span>🦊 ตัวปีนบันได</span><span>🖼️ กรอบการ์ดแชร์</span></div>
+    <div class="actions"><button class="btn btn-soft" id="payLater">ไว้ก่อน</button><button class="btn btn-main" id="payDone">โอนแล้ว รับของขวัญ 🎁</button></div></div>`);
+  $("#payLater").onclick = closeSheet;
+  $("#payDone").onclick = () => {
+    S.unlock(perks); savePerks(); closeSheet();
+    go("settings");
+    showPerks();
+    celebrate("ขอบคุณที่สนับสนุน 💛 เลือกของตกแต่งได้เลย");
+  };
 }
 $("#setInstall").onclick = () => showInstallSheet();
 $("#setReset").onclick = () => {
@@ -616,7 +674,7 @@ function installHint() {
   });
 }
 const IOS_STEPS = `<div class="steps"><ol><li>กดปุ่ม <b>แชร์</b> <svg width="16" height="16" style="vertical-align:-2px"><use href="#i-share"/></svg> ด้านล่างของ Safari</li><li>เลื่อนลงแล้วเลือก <b>เพิ่มไปยังหน้าจอโฮม</b></li><li>กด <b>เพิ่ม</b> ไอคอน Word Up จะอยู่บนหน้าจอ</li></ol></div>`;
-const INAPP_STEPS = `<div class="steps"><ol><li>ตอนนี้เปิดอยู่ในแอป LINE หรือ Facebook ซึ่งติดตั้งไม่ได้</li><li>กดปุ่ม <b>⋯</b> หรือ <b>⋮</b> มุมขวา</li><li>เลือก <b>เปิดในเบราว์เซอร์</b> (Safari หรือ Chrome) แล้วติดตั้งจากที่นั่น</li></ol></div>`;
+const INAPP_STEPS = `<div class="steps"><ol><li>ตอนนี้เปิดอยู่ในแอป TikTok, LINE หรือ Facebook ซึ่งติดตั้งไม่ได้</li><li>กดปุ่ม <b>⋯</b> หรือ <b>⋮</b> มุมขวา</li><li>เลือก <b>เปิดในเบราว์เซอร์</b> (Safari หรือ Chrome) แล้วติดตั้งจากที่นั่น</li></ol></div>`;
 const OTHER_STEPS = `<div class="steps"><ol><li>เปิดลิงก์นี้ใน <b>Chrome</b> บนมือถือ</li><li>กดเมนู <b>⋮</b> มุมขวาบน</li><li>เลือก <b>ติดตั้งแอป</b> หรือ <b>เพิ่มลงในหน้าจอหลัก</b></li></ol></div>`;
 async function promptInstall() {
   if (!deferredPrompt) return false;
@@ -658,12 +716,30 @@ function showWelcome() {
   if (!last) $("#welSkip").onclick = finishWelcome;
   const ib = $("#welInstall"); if (ib) ib.onclick = async () => { await promptInstall(); showWelcome(); };
 }
-function finishWelcome() { state.welcomed = true; save(); $("#welcome").hidden = true; if (D) go("home"); }
+function finishWelcome() { state.welcomed = true; save(); $("#welcome").hidden = true; if (D) { go("home"); openLinked(); } }
+
+/* ---------- direct lesson links "?lesson=N" (put under each video) ---------- */
+let linked = null;
+function takeLink() {
+  linked = C.lessonFromLink(state, D, location.search);
+  if (!/[?&]lesson=/.test(location.search)) return;
+  try {   // drop the parameter so reloading doesn't reopen the lesson
+    const u = new URL(location.href); u.searchParams.delete("lesson");
+    history.replaceState(null, "", u.pathname + u.search + u.hash);
+  } catch (e) {}
+}
+function openLinked() {
+  if (!linked) return;
+  const { lesson, locked } = linked; linked = null;
+  openLesson(lesson);
+  if (locked) toast(`บทนั้นยังล็อกอยู่ เริ่มจากบทที่ ${lesson.lesson} ก่อนนะ`, 3500);
+}
 
 /* ---------- share card ---------- */
 function shareData() {
   return {
     nickname: settings.nickname, streak: C.streak(state.days), xp: state.xp,
+    supporter: perks.supporter, frame: perks.supporter && perks.frame, color: S.themeOf(perks).color,
     mastered: C.mastered(state, W), total: W.length, lessonsDone: doneCount(), totalLessons: D.lessons.length,
     date: new Date().toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "numeric" })
   };
@@ -724,8 +800,8 @@ async function start() {
   }
   W = D.W;
   $("#boot").hidden = true; $("#main").classList.remove("loading");
-  spBuild("all"); go("home");
-  if (!state.welcomed) setTimeout(showWelcome, 50);
+  spBuild("all"); go("home"); takeLink();
+  if (!state.welcomed) setTimeout(showWelcome, 50); else openLinked();
 }
 
 applyTheme(); head(); registerSW(); start();

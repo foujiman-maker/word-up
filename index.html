@@ -19,19 +19,19 @@
 <style>
 /* Word Up — style A "bright and friendly": cobalt band, white raised cards, sunny yellow progress. */
 :root{
-  --blue:#2747d6;--blue2:#3a5af0;--sun:#ffd23f;--bad:#d6455d;--ok:#13965f;
-  --bg:#f4f6fb;--card:#fff;--ink:#1b2340;--mute:#6b7394;--line:#e3e7f3;--soft:#e8edff;--softink:#2747d6;
-  --band:#2747d6;--accent:#2747d6;--shadow:0 6px 18px rgba(39,71,214,.12);--shadow2:0 2px 6px rgba(27,35,64,.08);
+  --blue:var(--th,#2747d6);--blue2:color-mix(in srgb,var(--blue) 85%,#fff);--deep:var(--thd,#1b34a8);--sun:#ffd23f;--bad:#d6455d;--ok:#13965f;
+  --bg:#f4f6fb;--card:#fff;--ink:#1b2340;--mute:#6b7394;--line:#e3e7f3;--soft:color-mix(in srgb,var(--blue) 11%,#fff);--softink:var(--blue);
+  --band:var(--blue);--accent:var(--blue);--shadow:0 6px 18px rgba(39,71,214,.12);--shadow2:0 2px 6px rgba(27,35,64,.08);
   --r:18px;--font:"IBM Plex Sans Thai",system-ui,sans-serif;--disp:Mitr,"IBM Plex Sans Thai",sans-serif;
   color-scheme:light;
 }
 :root[data-theme=dark]{
-  --bg:#0d1430;--card:#18214a;--ink:#eef1ff;--mute:#a3abd3;--line:#2b3566;--soft:#232d63;--softink:#a9bbff;
-  --band:#1f37b0;--accent:#a9bbff;--ok:#3fd394;--bad:#ff7a8c;--shadow:0 6px 18px rgba(0,0,0,.35);--shadow2:0 2px 6px rgba(0,0,0,.3);color-scheme:dark;
+  --bg:#0d1430;--card:#18214a;--ink:#eef1ff;--mute:#a3abd3;--line:#2b3566;--soft:color-mix(in srgb,var(--blue) 30%,#0d1430);--softink:var(--tha,#a9bbff);
+  --band:color-mix(in srgb,var(--blue) 82%,#000);--accent:var(--tha,#a9bbff);--ok:#3fd394;--bad:#ff7a8c;--shadow:0 6px 18px rgba(0,0,0,.35);--shadow2:0 2px 6px rgba(0,0,0,.3);color-scheme:dark;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){
-  --bg:#0d1430;--card:#18214a;--ink:#eef1ff;--mute:#a3abd3;--line:#2b3566;--soft:#232d63;--softink:#a9bbff;
-  --band:#1f37b0;--accent:#a9bbff;--ok:#3fd394;--bad:#ff7a8c;--shadow:0 6px 18px rgba(0,0,0,.35);--shadow2:0 2px 6px rgba(0,0,0,.3);color-scheme:dark;
+  --bg:#0d1430;--card:#18214a;--ink:#eef1ff;--mute:#a3abd3;--line:#2b3566;--soft:color-mix(in srgb,var(--blue) 30%,#0d1430);--softink:var(--tha,#a9bbff);
+  --band:color-mix(in srgb,var(--blue) 82%,#000);--accent:var(--tha,#a9bbff);--ok:#3fd394;--bad:#ff7a8c;--shadow:0 6px 18px rgba(0,0,0,.35);--shadow2:0 2px 6px rgba(0,0,0,.3);color-scheme:dark;
 }}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%}
@@ -104,7 +104,7 @@ main{flex:1;padding:0 16px}
 .boxes{display:flex;gap:4px}.boxes i{width:16px;height:6px;border-radius:4px;background:var(--line)}.boxes i.f{background:var(--sun)}
 .actions{display:flex;gap:10px;margin-top:14px;align-items:stretch}
 .btn{flex:1;font-weight:600;font-size:16px;border-radius:16px;min-height:54px;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .12s ease,box-shadow .12s ease}
-.btn-main{background:var(--blue);color:#fff;box-shadow:0 4px 0 #1b34a8}
+.btn-main{background:var(--blue);color:#fff;box-shadow:0 4px 0 var(--deep)}
 .btn-ghost{background:var(--card);color:var(--bad);border:1.5px solid color-mix(in srgb,var(--bad) 35%,transparent);box-shadow:0 4px 0 color-mix(in srgb,var(--bad) 18%,transparent)}
 .btn-soft{background:var(--soft);color:var(--softink)}
 .btn-round{flex:none;width:54px;padding:0;background:var(--soft);color:var(--softink);border-radius:16px}
@@ -134,7 +134,7 @@ main{flex:1;padding:0 16px}
 .miss li{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:var(--bg);margin-bottom:6px;font-size:15px}
 
 /* speak */
-.mic{width:96px;height:96px;border-radius:50%;margin:18px auto 6px;display:grid;place-items:center;background:var(--blue);color:#fff;box-shadow:0 6px 0 #1b34a8,0 10px 24px rgba(39,71,214,.3)}
+.mic{width:96px;height:96px;border-radius:50%;margin:18px auto 6px;display:grid;place-items:center;background:var(--blue);color:#fff;box-shadow:0 6px 0 var(--deep),0 10px 24px rgba(39,71,214,.3)}
 .mic svg{width:40px;height:40px}
 .mic.live{background:var(--bad);box-shadow:0 6px 0 #a5293f;animation:pulse 1.1s infinite}
 .row2{display:flex;gap:10px;justify-content:center;margin-top:14px}
@@ -275,7 +275,7 @@ body.on-home .hd{padding-bottom:18px}
 /* motion — only when the user hasn't asked for less */
 @media (prefers-reduced-motion:no-preference){
   .btn:active,.btn-round:active,.opts button:not(:disabled):active,.mic:active,.chip:active{transform:scale(.96)}
-  .btn-main:active{box-shadow:0 1px 0 #1b34a8;transform:translateY(3px)}
+  .btn-main:active{box-shadow:0 1px 0 var(--deep);transform:translateY(3px)}
   .view.on{animation:enter .22s ease both}
   .card3d.out-l .inner{animation:outL .28s ease forwards}.card3d.out-r .inner{animation:outR .28s ease forwards}
   .card3d.in .inner{animation:cardIn .28s ease both}
@@ -294,6 +294,25 @@ body.on-home .hd{padding-bottom:18px}
 @keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 @keyframes pulse{50%{box-shadow:0 6px 0 #a5293f,0 0 0 14px rgba(214,69,93,.18)}}
+/* supporter perks */
+.pay .actions .btn-soft{flex:0 0 auto;padding-inline:18px}
+.badge-sup{display:inline-block;background:var(--sun);color:#1b2340;font:600 12px var(--font);border-radius:999px;padding:2px 9px;vertical-align:middle;margin-left:4px}
+.support-cta{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;background:transparent;border:1.5px dashed var(--line);color:var(--mute);border-radius:16px;padding:10px 14px;font-weight:600;font-size:14px;margin-top:2px}
+.pay{text-align:center}
+.pay .qr{display:block;width:min(240px,70vw);aspect-ratio:1;object-fit:contain;margin:6px auto 8px;background:#fff;border-radius:16px;border:1px solid var(--line);padding:8px}
+.pay .amt{font-family:var(--disp);font-size:18px;margin:0 0 6px;color:var(--ink)}
+.pay .sample{background:#fff4cc;color:#6b4a00;border-radius:12px;padding:8px 10px;font-size:13px;margin:0 0 10px}
+.gets{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:4px 0 4px}
+.gets span{background:var(--bg);border-radius:999px;padding:4px 10px;font-size:13px;color:var(--ink)}
+.perk-row{padding:12px 0;border-bottom:1px solid var(--line)}.perk-row:last-child{border-bottom:0}
+.perk-row .set-label{display:flex;justify-content:space-between;align-items:center}
+.swatches,.climbers{display:flex;flex-wrap:wrap;gap:8px}
+.swatches button{width:44px;height:44px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 2px var(--line)}
+.swatches button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+.climbers button{width:44px;height:44px;border-radius:12px;background:var(--bg);font-size:24px;border:2px solid transparent}
+.climbers button[aria-pressed=true]{border-color:var(--accent);background:var(--soft)}
+.perks-locked .swatches,.perks-locked .climbers,.perks-locked .switch{opacity:.45}
+.lock-note{font-size:13px;color:var(--mute);font-weight:500}
 </style>
 </head>
 <body>
@@ -398,6 +417,7 @@ body.on-home .hd{padding-bottom:18px}
         <div class="set-row"><span class="set-label">ธีม</span>
           <div class="seg" id="setTheme"><button data-v="light">สว่าง</button><button data-v="dark">มืด</button><button data-v="system">ตามเครื่อง</button></div></div>
       </div>
+      <div class="panel" id="perksPanel"></div>
       <div class="panel" id="installPanel" hidden>
         <div class="set-row"><span class="set-label">ติดตั้งลงหน้าจอ</span><small>เปิดได้เหมือนแอป เต็มจอ และใช้ได้แม้ไม่มีเน็ต</small>
           <button class="btn btn-soft" id="setInstall" style="width:100%">วิธีติดตั้ง</button></div>
@@ -437,6 +457,7 @@ body.on-home .hd{padding-bottom:18px}
 <script src="./js/sfx.js"></script>
 <script src="./js/share.js"></script>
 <script src="./js/pwa.js"></script>
+<script src="./js/support.js"></script>
 <script src="./js/app.js"></script>
 </body>
 </html>
