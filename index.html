@@ -54,7 +54,7 @@ svg{flex:none}
 .hd-stats{display:flex;align-items:center;gap:6px}
 .pill{background:rgba(255,255,255,.16);border-radius:999px;padding:4px 11px;font-size:14px;white-space:nowrap}
 .pill b{font-family:var(--disp);font-weight:500;color:var(--sun);font-size:16px}
-.icon-btn{min-height:40px;width:40px;padding:0;display:grid;place-items:center;border-radius:12px;color:#fff}
+.icon-btn{min-height:44px;width:44px;padding:0;display:grid;place-items:center;border-radius:12px;color:#fff}
 .icon-btn:active{background:rgba(255,255,255,.15)}
 .icon-btn svg{width:22px;height:22px}
 .hi{margin-top:14px;font-family:var(--disp);font-size:18px;font-weight:500}
@@ -77,7 +77,7 @@ main{flex:1;padding:0 16px}
 /* chips */
 .chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 12px;margin:0 -16px;padding-left:16px;padding-right:16px}
 .chips::-webkit-scrollbar{display:none}
-.chip{flex:none;background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:6px 14px;min-height:38px;font-size:14px;color:var(--mute)}
+.chip{flex:none;background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:6px 14px;min-height:44px;font-size:14px;color:var(--mute)}
 .chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
 
 /* surfaces */
@@ -220,7 +220,7 @@ body.on-home .hd{padding-bottom:18px}
 .level{margin-bottom:18px}
 .lv-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 8px}
 .lv-head h3{font-size:17px}.lv-head small{color:var(--mute);font-size:13px;font-weight:400;margin-left:6px}
-.skip-btn{background:var(--card);border:1.5px solid var(--line);color:var(--accent);font-size:13px;font-weight:600;border-radius:999px;padding:4px 12px;min-height:34px;white-space:nowrap}
+.skip-btn{background:var(--card);border:1.5px solid var(--line);color:var(--accent);font-size:13px;font-weight:600;border-radius:999px;padding:4px 12px;min-height:44px;white-space:nowrap}
 .lessons{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow2);overflow:hidden}
 .lrow{display:flex;align-items:center;gap:12px;width:100%;padding:10px 14px;border-radius:0;border-bottom:1px solid var(--line);text-align:left;min-height:58px}
 .lrow:last-child{border-bottom:0}
@@ -348,7 +348,7 @@ body.on-home .hd{padding-bottom:18px}
 <div id="app">
   <header class="hd">
     <div class="hd-row">
-      <div class="brand"><svg><use href="#i-logo"/></svg>Word Up</div>
+      <h1 class="brand"><svg><use href="#i-logo"/></svg>Word Up</h1>
       <div class="hd-stats">
         <span class="pill" title="วันติดกัน">🔥 <b id="sStreak">0</b></span>
         <span class="pill" title="XP สะสม">⭐ <b id="sXp">0</b></span>
