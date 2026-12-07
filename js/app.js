@@ -775,7 +775,7 @@ function spEnd(keep) {
 function spCancel() { spEnd(false); }
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 function spBuild(lesson) {
-  spCancel(); recCancel(); clipDrop();
+  spCancel(); recCancel(); clipDrop(); loadPhones();
   if (lesson !== undefined) spLesson = lesson;
   const open = C.lessonStatus(state, D).filter(s => s.status !== "locked").map(s => s.lesson);
   if (spLesson !== "all" && !open.includes(spLesson)) spLesson = "all";
@@ -801,14 +801,22 @@ function spDraw() {
   $("#spHeard").textContent = ""; $("#spFb").textContent = ""; $("#spSelf").hidden = !!SR && !srBroken;
 }
 // wordId: the word the learner was practising; a result for any other word is dropped.
-function passed(wordId = spList[si].id) {
+// fb: optional feedback html (stars) shown instead of the plain "saved" message.
+function passed(wordId = spList[si].id, fb) {
   const w = spList[si];
   if (!w || w.id !== wordId) return;
   const xp = practised("speak", w.id, true);
   if (xp) toastXp(xp);
   sfx("correct"); buzz(15);
-  spDraw(); $("#spFb").innerHTML = `<span class="good">เยี่ยม! บันทึกแล้ว</span>`;
+  spDraw(); $("#spFb").innerHTML = fb || `<span class="good">เยี่ยม! บันทึกแล้ว</span>`;
 }
+// Word sounds for the speaking grade (data/phones.json, from CMUdict); loaded once, the grade works without it.
+let PH = null, phLoading = null;
+function loadPhones() {
+  if (PH || phLoading) return;
+  phLoading = fetch("./data/phones.json").then(r => r.ok ? r.json() : null).then(j => { PH = j; }).catch(() => {}).finally(() => { if (!PH) phLoading = null; });
+}
+const starsHtml = n => `<span class="stars" role="img" aria-label="${n} ดาว">${"⭐".repeat(n)}${"☆".repeat(3 - n)}</span>`;
 $("#spPlay").onclick = () => speak(spList[si].en);
 $("#spSlow").onclick = () => speak(spList[si].en, .55);
 $("#spNext").onclick = () => { si = (si + 1) % spList.length; spDraw(); };
@@ -899,11 +907,13 @@ $("#spMic").onclick = () => {
     r.lang = "en-US"; r.maxAlternatives = 3; r.interimResults = false;
     r.onresult = e => {
       if (!mine()) return;
-      const alts = [...e.results[0]].map(x => x.transcript);
-      const best = Math.max(...alts.map(t => C.sim(t, w.en)));
-      $("#spHeard").textContent = "ได้ยินว่า: " + alts[0];
-      if (best >= .8) passed(round.wordId);
-      else { sfx("wrong"); $("#spFb").innerHTML = `<span class="bad">ใกล้แล้ว (${Math.round(best * 100)}%)</span> กดฟังช้าๆ แล้วลองใหม่`; }
+      const g = C.gradeSpeech([...e.results[0]].map(x => ({ t: x.transcript, c: x.confidence })), w.en, PH);
+      if (g.pass) { passed(round.wordId, `${starsHtml(g.stars)} <span class="good">${g.stars === 3 ? "ชัดมาก!" : "ผ่าน! ลองพูดให้ชัดขึ้นอีกนิด"} บันทึกแล้ว</span>`); return; }
+      $("#spHeard").textContent = "ได้ยินว่า: " + g.heard;
+      sfx("wrong");
+      const tip = document.createElement("div"); tip.className = "tip"; tip.textContent = g.tip ? g.tip.text : "กดฟังช้าๆ แล้วลองใหม่";
+      $("#spFb").innerHTML = `${starsHtml(g.stars)} <span class="bad">${g.stars ? "เกือบแล้ว" : "ยังไม่ใช่คำนี้"}</span>`;
+      $("#spFb").append(tip);
     };
     r.onerror = e => {
       if (!mine()) return;
