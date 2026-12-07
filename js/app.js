@@ -158,7 +158,10 @@ $("#closeSettings").onclick = () => { if (D) go("home"); else { $$(".view").forE
 function renderHome() {
   const n = todayCount(), g = settings.goal, p = C.goalProgress(n, g), cur = C.currentLesson(state, D);
   const name = settings.nickname ? " " + esc(settings.nickname) : "";
-  const done = doneCount(), total = D.lessons.length, m = C.mastered(state, W), unlocked = C.unlockedWords(state, D);
+  const done = doneCount(), total = D.lessons.length, m = C.mastered(state, W);
+  const due = C.reviewQueue(state, W), seen = Object.keys(state.box).length;
+  const reviewedToday = state.today.date === C.dkey() ? Object.keys(state.today.reviewed).length : 0;
+  const dueText = !seen ? "เริ่มบทที่ 1 ก่อน" : !due.length && reviewedToday ? "ครบแล้ว ✓" : `${due.length} คำ`;
   $("#homeBody").innerHTML = `
     <div class="home-hi"><h2>${greeting()}${name} 👋${perks.supporter ? ` <span class="badge-sup">💛 ผู้สนับสนุน</span>` : ""}</h2><p>${n >= g ? "ครบเป้าวันนี้แล้ว เก่งมาก! 🎉" : n ? "วันนี้ไปได้สวย ฝึกต่ออีกนิดนะ" : "พร้อมเรียนคำใหม่วันนี้หรือยัง?"}</p></div>
     <div class="home-top">
@@ -173,7 +176,7 @@ function renderHome() {
       <span class="go">เรียน →</span></button>`
       : `<button class="hero" id="homeGo"><span class="hemo">🏆</span><span><b>ผ่านครบทุกบทแล้ว!</b><small>ทบทวนต่อเพื่อให้จำได้แม่นขึ้น</small></span><span class="go">ดูบท →</span></button>`}
     <div class="quick">
-      <button id="qkReview"><span aria-hidden="true">🔁</span>ทบทวน<small>${unlocked.length} คำ</small></button>
+      <button id="qkReview"><span aria-hidden="true">🔁</span>ทบทวนวันนี้<small>${dueText}</small></button>
       <button id="qkQuiz"><span aria-hidden="true">${climber()}</span>ปีนบันได<small>${state.climb.ranked || state.climb.best ? `สถิติ ขั้น ${Math.max(state.climb.ranked, state.climb.best)}` : "เล่นเลย"}</small></button>
       <button id="qkSpeak"><span aria-hidden="true">🎤</span>ฝึกพูด<small>${Object.keys(state.spoken).length} คำแล้ว</small></button>
     </div>
@@ -183,7 +186,10 @@ function renderHome() {
       <small class="more">ดูสถิติทั้งหมด →</small></button>
     <button class="support-cta" id="homeSupport">${perks.supporter ? "💛 ของตกแต่งของคุณ" : "💛 ช่วยให้ Word Up ฟรีต่อไป"}</button>`;
   $("#homeGo").onclick = () => cur ? openLesson(cur) : go("path");
-  $("#qkReview").onclick = () => { lessonCtx = null; buildDeck(unlocked, "ทบทวนคำที่เรียนแล้ว", "home"); go("cards"); };
+  $("#qkReview").onclick = () => {
+    if (!due.length) { toast(seen ? "ไม่มีคำที่ต้องทบทวนตอนนี้ กลับมาพรุ่งนี้นะ" : "เริ่มเรียนบทที่ 1 ก่อนนะ"); return; }
+    lessonCtx = null; buildDeck(due, "ทบทวนวันนี้", "home", true); go("cards");
+  };
   $("#qkQuiz").onclick = () => go("quiz");
   $("#qkSpeak").onclick = () => { lessonCtx = null; spBuild("all"); go("speak"); };
   $("#homeProg").onclick = () => go("stats");
@@ -259,9 +265,10 @@ function openLesson(L) {
 }
 
 /* ---------- flashcards ---------- */
-let deck = [], ci = 0, flipped = false, busy = false, deckBackTo = "path";
-function buildDeck(words, title, backTo) {
-  deckBackTo = backTo;
+let deck = [], ci = 0, flipped = false, busy = false, deckBackTo = "path", deckDaily = false;
+// daily = the "ทบทวนวันนี้" deck: each rated card counts toward today's review
+function buildDeck(words, title, backTo, daily = false) {
+  deckBackTo = backTo; deckDaily = daily;
   deck = C.shuffle(words).sort((a, b) => (state.box[a.id] || 0) - (state.box[b.id] || 0));
   ci = 0; flipped = false;
   $("#deckTitle").textContent = title;
@@ -294,9 +301,13 @@ function flip() {
 function rate(ok) {
   if (busy || !deck.length) return;
   const w = deck[ci];
-  state.box[w.id] = C.rateBox(state.box[w.id] || 0, ok);
+  C.rateWord(state, w.id, ok);
   if (ok) { sfx("correct"); buzz(15); } else { sfx("wrong"); buzz([30, 40, 30]); }
   const xp = practised("cards", w.id, ok);
+  if (deckDaily) {
+    C.markReviewed(state, w.id); save();
+    if (!C.reviewQueue(state, W).length) { deckDaily = false; toast("ทบทวนวันนี้ครบแล้ว ✓"); }
+  }
   if (xp) toastXp(xp);
   if (!ok) deck.splice(Math.min(deck.length, ci + 4), 0, w);
   const card = $("#card");
@@ -394,7 +405,7 @@ function askQuestion(el, headerHTML, it, onAnswered, nextLabel, onNext) {
   el.querySelectorAll(".opts button").forEach(b => b.onclick = () => {
     const ok = it.opts[b.dataset.k].id === w.id;
     el.querySelectorAll(".opts button").forEach(x => { x.disabled = true; if (it.opts[x.dataset.k].id === w.id) x.classList.add("r"); });
-    state.box[w.id] = C.rateBox(state.box[w.id] || 0, ok);
+    C.rateWord(state, w.id, ok);
     if (ok) { sfx("correct"); buzz(15); } else { b.classList.add("w"); sfx("wrong"); buzz([30, 40, 30]); }
     const xp = practised("quiz", w.id, ok);
     onAnswered(ok, xp, w);
@@ -634,7 +645,7 @@ async function submitRanked(choice) {
   // XP and memory only for words in lessons the learner has opened
   const w = W.find(x => x.id === a.wordId), open = w && C.unlockedWords(state, D).some(x => x.id === w.id);
   let xp = 0;
-  if (open) { state.box[w.id] = C.rateBox(state.box[w.id] || 0, a.ok); xp = practised("quiz", w.id, a.ok); }
+  if (open) { C.rateWord(state, w.id, a.ok); xp = practised("quiz", w.id, a.ok); }
   if (!a.ok) R.missIds.push(a.wordId);
   Object.assign(R, { step: a.step, hearts: a.hearts, combo: a.combo, xp: R.xp + xp, over: a.over, result: a.result || null });
   if (a.over && a.result && a.result.allTime > state.climb.ranked) state.climb.ranked = a.result.allTime;
