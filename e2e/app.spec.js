@@ -1,0 +1,165 @@
+// End-to-end tests of the main learner journeys, run in the real Chrome at phone size.
+const { test, expect } = require("@playwright/test");
+const { D, openFresh, openWelcomed, answerCorrectly, answerWrongly, readState } = require("./helpers");
+
+const lesson = n => D.lessons.find(L => L.lesson === n);
+
+test("first visit shows the welcome screens; skipping lands on home and is remembered", async ({ page }) => {
+  await openFresh(page);
+  await expect(page.locator("#welcome")).toBeVisible();
+  await expect(page.locator("#welBody h2")).toHaveText("ยินดีต้อนรับสู่ Word Up");
+  await expect(page.locator("#welBody")).toContainText(`${D.W.length} คำ`);
+
+  await page.locator("#welNext").click();
+  await expect(page.locator("#welBody h2")).toHaveText("เรียนทีละบท บทละ 10 คำ");
+  await page.locator("#welSkip").click();
+
+  await expect(page.locator("#welcome")).toBeHidden();
+  await expect(page.locator("#v-home")).toBeVisible();
+  await expect(page.locator("#homeGo")).toContainText(`บทที่ 1 ${lesson(1).title}`);
+
+  await page.reload();
+  await expect(page.locator("#boot")).toBeHidden();
+  await expect(page.locator("#welcome")).toBeHidden();
+});
+
+test("lesson 1 flashcards: flip to see the meaning, rate all 10 words", async ({ page }) => {
+  await openWelcomed(page);
+  await page.locator("#homeGo").click();
+  await expect(page.locator("#v-lesson")).toBeVisible();
+  await expect(page.locator("#lessonBody .lhead h2")).toHaveText(`บทที่ 1 ${lesson(1).title}`);
+
+  await page.locator("#stCards").click();
+  await expect(page.locator("#v-cards")).toBeVisible();
+  await expect(page.locator("#cardPos")).toHaveText("บัตรที่ 1 จาก 10");
+
+  // flip: the back shows the Thai meaning of the word on the front
+  const en = (await page.locator("#cardFront .word").innerText()).trim();
+  const word = D.W.find(w => w.en === en && w.lesson === 1);
+  expect(word, `front word "${en}" belongs to lesson 1`).toBeTruthy();
+  await page.locator("#card").click();
+  await expect(page.locator("#card")).toHaveClass(/flipped/);
+  await expect(page.locator("#cardBack .mean")).toHaveText(word.th);
+
+  for (let i = 1; i <= 10; i++) {
+    await expect(page.locator("#cardPos")).toHaveText(`บัตรที่ ${i} จาก 10`);
+    await page.locator("#cYes").click();
+  }
+  await expect(page.locator("#cardPos")).toHaveText("บัตรที่ 1 จาก 10");   // back to the start
+  await expect(page.locator("#sXp")).not.toHaveText("0");
+
+  const st = await readState(page);
+  expect(lesson(1).words.every(id => st.box[id] >= 1)).toBe(true);
+
+  // the flow button leads on to speaking; back returns to the lesson with step 1 ticked
+  await expect(page.locator("#deckNext")).toBeVisible();
+  await page.locator("#deckBack").click();
+  await expect(page.locator("#stCards")).toHaveClass(/done/);
+  await expect(page.locator("#lessonBody .lhead p")).toHaveText("เห็นแล้ว 10/10 คำ");
+});
+
+test("lesson 2 stays locked until lesson 1 is passed", async ({ page }) => {
+  await openWelcomed(page);
+  await page.getByRole("tab", { name: "บทเรียน" }).click();
+  const row2 = page.locator('#pathBody .lrow[data-open="2"]');
+  await expect(row2).toHaveClass(/locked/);
+  await expect(row2).toHaveAttribute("aria-disabled", "true");
+  // aria-disabled rows still answer a tap with a hint; Playwright would wait for "enabled", so force it
+  await row2.click({ force: true });
+  await expect(page.locator("#toast")).toContainText("ปลดล็อก");
+  await expect(page.locator("#v-path")).toBeVisible();
+});
+
+test("lesson test: failing asks to try again; passing opens lesson 2", async ({ page }) => {
+  await openWelcomed(page);
+  await page.locator("#homeGo").click();
+  const body = page.locator("#testBody");
+  const next = body.locator(".qnext button");
+
+  // fail: every answer wrong
+  await page.locator("#stTest").click();
+  await expect(page.locator("#testTitle")).toHaveText("สอบท้ายบทที่ 1");
+  for (let i = 1; i <= 10; i++) {
+    await expect(body.locator(".qtop span").first()).toHaveText(`ข้อ ${i} จาก 10`);
+    await answerWrongly(page, body);
+    await next.click();
+  }
+  await expect(body.locator(".big")).toHaveText("0/10");
+  await expect(body).toContainText("อีกนิด!");
+
+  // pass: retry and answer everything right
+  await page.locator("#tAgain").click();
+  for (let i = 1; i <= 10; i++) {
+    await expect(body.locator(".qtop span").first()).toHaveText(`ข้อ ${i} จาก 10`);
+    await answerCorrectly(page, body);
+    await expect(body.locator(".fb")).toContainText("ถูกต้อง!");
+    await next.click();
+  }
+  await expect(body.locator(".big")).toHaveText("10/10");
+  await expect(body).toContainText("ผ่านแล้ว!");
+  expect((await readState(page)).done["1"]).toBe(true);
+
+  await expect(page.locator("#tDone")).toHaveText("ไปบทถัดไป →");
+  await page.locator("#tDone").click();
+  await expect(page.locator("#lessonBody .lhead h2")).toHaveText(`บทที่ 2 ${lesson(2).title}`);
+
+  await page.getByRole("tab", { name: "บทเรียน" }).click();
+  await expect(page.locator('#pathBody .lrow[data-open="1"]')).toHaveClass(/done/);
+  await expect(page.locator('#pathBody .lrow[data-open="2"]')).toHaveClass(/open/);
+});
+
+test("practice climb: right answers climb a step, three misses end the run", async ({ page }) => {
+  await openWelcomed(page);
+  await page.getByRole("tab", { name: "แบบทดสอบ" }).click();
+  await expect(page.locator("#quiz h2")).toHaveText("ปีนบันได");
+  await page.locator("#climbGo").click();
+
+  const quiz = page.locator("#quiz");
+  const bar = quiz.locator(".climb-bar");
+  const next = quiz.locator(".qnext button");
+  for (let step = 1; step <= 3; step++) {
+    await expect(bar.locator("b")).toHaveText(`ขั้น ${step} · ฝึก`);
+    await answerCorrectly(page, quiz);
+    await next.click();
+  }
+  await expect(bar.locator("b")).toHaveText("ขั้น 4 · ฝึก");
+  await expect(bar.locator("span").first()).toHaveText("❤️❤️❤️");
+
+  for (let miss = 1; miss <= 3; miss++) {
+    await answerWrongly(page, quiz);
+    if (miss < 3) await next.click();
+  }
+  await expect(next).toHaveText("ดูผล");
+  await next.click();
+  await expect(quiz.locator(".big")).toHaveText("ขั้น 3");
+  await expect(quiz).toContainText("สถิติฝึกใหม่");
+  await expect(quiz.locator(".miss li")).toHaveCount(3);
+  expect((await readState(page)).climb.best).toBe(3);
+
+  await page.locator("#climbHome").click();
+  await expect(quiz.locator(".climb-meta")).toContainText("ขั้น 3");
+});
+
+test("theme setting switches dark/light/system and survives a reload", async ({ page }) => {
+  await openWelcomed(page);
+  const html = page.locator("html");
+  await page.locator("#openSettings").click();
+  await expect(page.locator("#v-settings")).toBeVisible();
+
+  await page.locator('#setTheme button[data-v="dark"]').click();
+  await expect(html).toHaveAttribute("data-theme", "dark");
+  await expect(page.locator('#setTheme button[data-v="dark"]')).toHaveAttribute("aria-pressed", "true");
+  const darkBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+
+  await page.reload();
+  await expect(page.locator("#boot")).toBeHidden();
+  await expect(html).toHaveAttribute("data-theme", "dark");
+
+  await page.locator("#openSettings").click();
+  await page.locator('#setTheme button[data-v="light"]').click();
+  await expect(html).toHaveAttribute("data-theme", "light");
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).not.toBe(darkBg);
+
+  await page.locator('#setTheme button[data-v="system"]').click();
+  await expect(html).not.toHaveAttribute("data-theme", /.*/);
+});
