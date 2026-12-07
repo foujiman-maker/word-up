@@ -314,12 +314,12 @@
 312,48,card,คาร์ด,บัตร,I pay by card.,ฉันจ่ายด้วยบัตร,💳
 313,48,save,เซฟ,เก็บออม / ประหยัด,I save money every month.,ฉันเก็บเงินทุกเดือน,🐷
 314,48,spend,สเปนด์,ใช้จ่าย / ใช้เงิน,I spend too much on coffee.,ฉันใช้เงินกับกาแฟมากเกินไป,💸
-315,48,borrow,บอร์-โร่,ยืม,Can I borrow your pen?,ขอยืมปากกาของคุณได้ไหม,🤲
+315,48,borrow,บอ-โร่,ยืม,Can I borrow your pen?,ขอยืมปากกาของคุณได้ไหม,🤲
 316,48,lend,เลนด์,ให้ยืม,I can lend you some money.,ฉันให้คุณยืมเงินได้บ้าง,👐
 317,48,bill,บิล,บิล / ค่าใช้จ่าย,The electricity bill is high this month.,ค่าไฟเดือนนี้สูง,🧾
-318,48,receipt,รี-ซีท,ใบเสร็จ,Please keep the receipt.,กรุณาเก็บใบเสร็จไว้,📄
+318,48,receipt,ริ-ซีท,ใบเสร็จ,Please keep the receipt.,กรุณาเก็บใบเสร็จไว้,📄
 319,48,discount,ดิส-เคานท์,ส่วนลด,Is there a discount today?,วันนี้มีส่วนลดไหม,🏷️
-320,50,passport,พาส-พอร์ต,หนังสือเดินทาง,Please show your passport.,กรุณาแสดงหนังสือเดินทาง,🛂
+320,50,passport,แพส-พอร์ต,หนังสือเดินทาง,Please show your passport.,กรุณาแสดงหนังสือเดินทาง,🛂
 321,50,luggage,ลัก-เกจ,กระเป๋าเดินทาง / สัมภาระ,My luggage is very heavy.,กระเป๋าเดินทางของฉันหนักมาก,🛄
 322,50,airport,แอร์-พอร์ต,สนามบิน,The airport is far from the city.,สนามบินอยู่ไกลจากตัวเมือง,🛫
 323,50,flight,ไฟลท์,เที่ยวบิน,My flight leaves at noon.,เที่ยวบินของฉันออกตอนเที่ยง,✈️
@@ -364,7 +364,7 @@
 362,55,believe,บิ-ลีฟ,เชื่อ,I believe you.,ฉันเชื่อคุณ,✨
 363,55,prefer,พริ-เฟอร์,ชอบมากกว่า,I prefer tea to coffee.,ฉันชอบชามากกว่ากาแฟ,⚖️
 364,55,idea,ไอ-เดีย,ความคิด / ไอเดีย,That is a good idea.,นั่นเป็นความคิดที่ดี,🧩
-365,55,opinion,โอ-พิน-เนี่ยน,ความคิดเห็น,What is your opinion?,คุณคิดเห็นอย่างไร,🗳️
+365,55,opinion,อะ-พิน-เนี่ยน,ความคิดเห็น,What is your opinion?,คุณคิดเห็นอย่างไร,🗳️
 366,55,maybe,เมย์-บี,บางที / อาจจะ,Maybe we can go tomorrow.,บางทีพรุ่งนี้เราไปได้,🤷
 367,55,probably,พร็อบ-บะ-บลี่,น่าจะ,It will probably rain tonight.,คืนนี้น่าจะฝนตก,🌧️
 368,55,sure,ชัวร์,แน่ใจ,Are you sure?,คุณแน่ใจไหม,✅
@@ -376,10 +376,10 @@
 374,56,furniture,เฟอร์-นิ-เจอร์,เฟอร์นิเจอร์,We need new furniture.,เราต้องการเฟอร์นิเจอร์ใหม่,🛋️
 375,56,elevator,เอล-ลิ-เว-เตอร์,ลิฟต์,The elevator is broken.,ลิฟต์เสีย,🛗
 376,56,address,แอด-เดรส,ที่อยู่,What is your address?,ที่อยู่ของคุณคืออะไร,📮
-377,56,move,มูฟ,ย้าย,We move to a new house next month.,เดือนหน้าเราย้ายไปบ้านหลังใหม่,📦
+377,56,move,มูฟ,ย้าย,We will move to a new house next month.,เดือนหน้าเราจะย้ายไปบ้านหลังใหม่,📦
 378,56,noisy,นอย-ซี่,เสียงดัง,The street is very noisy.,ถนนเสียงดังมาก,📢
 379,56,quiet,ไควท์,เงียบ,Please be quiet in the library.,กรุณาเงียบในห้องสมุด,🤫
-380,58,decide,ดิ-ไซด์,ตัดสินใจ,I decide to study every day.,ฉันตัดสินใจเรียนทุกวัน,🎯
+380,58,decide,ดิ-ไซด์,ตัดสินใจ,I decided to study every day.,ฉันตัดสินใจว่าจะเรียนทุกวัน,🎯
 381,58,try,ไทร,ลอง / พยายาม,Please try this dish.,ลองจานนี้ดูนะ,💪
 382,58,learn,เลิร์น,เรียนรู้,I learn ten new words a day.,ฉันเรียนรู้คำใหม่สิบคำต่อวัน,🎓
 383,58,remember,ริ-เมม-เบอร์,จำได้ / จำ,Do you remember my name?,คุณจำชื่อฉันได้ไหม,💭
@@ -389,14 +389,14 @@
 387,58,finish,ฟิน-นิช,เสร็จ / จบ,I finish work at six.,ฉันเลิกงานตอนหกโมง,🏁
 388,58,change,เชนจ์,เปลี่ยน,I want to change my plan.,ฉันอยากเปลี่ยนแผน,🔀
 389,58,invite,อิน-ไวท์,เชิญ / ชวน,I invite my friends to dinner.,ฉันชวนเพื่อนมากินข้าวเย็น,💌
-390,59,always,ออล-เวย์ส,เสมอ,I always drink water in the morning.,ฉันดื่มน้ำทุกเช้าเสมอ,♾️
-391,59,usually,ยู-ฌู-อะ-ลี่,ปกติ / มักจะ,I usually wake up at six.,ฉันมักจะตื่นหกโมง,🕕
+390,59,always,ออล-เวย์ส,เสมอ,I always drink water in the morning.,ฉันดื่มน้ำตอนเช้าเสมอ,♾️
+391,59,usually,ยู-ชวล-ลี่,ปกติ / มักจะ,I usually wake up at six.,ฉันมักจะตื่นหกโมง,🕕
 392,59,often,ออฟ-เฟิน,บ่อยๆ,We often eat noodles.,เรากินก๋วยเตี๋ยวบ่อยๆ,🔁
 393,59,sometimes,ซัม-ไทมส์,บางครั้ง,Sometimes I walk to work.,บางครั้งฉันเดินไปทำงาน,🌗
 394,59,never,เนฟ-เวอร์,ไม่เคย,I never drink coffee at night.,ฉันไม่เคยดื่มกาแฟตอนกลางคืน,🚫
-395,59,because,บี-คอส,เพราะ,I am happy because it is Friday.,ฉันมีความสุขเพราะวันนี้วันศุกร์,👉
+395,59,because,บิ-คอส,เพราะ,I am happy because it is Friday.,ฉันมีความสุขเพราะวันนี้วันศุกร์,👉
 396,59,but,บัท,แต่,"I like tea, but I do not like coffee.",ฉันชอบชา แต่ไม่ชอบกาแฟ,↔️
-397,59,so,โซ,ดังนั้น / เลย,"It is late, so I go home.",ดึกแล้ว ฉันเลยกลับบ้าน,➡️
+397,59,so,โซ,ดังนั้น / เลย,"It was late, so I went home.",ดึกแล้ว ฉันเลยกลับบ้าน,➡️
 398,59,also,ออล-โซ,ด้วย / ก็เช่นกัน,She also speaks Chinese.,เธอพูดภาษาจีนได้ด้วย,➕
 399,59,again,อะ-เกน,อีกครั้ง,Please say it again.,กรุณาพูดอีกครั้ง,↩️
 400,4,grandfather,แกรนด์-ฟา-เธอร์,คุณตา / คุณปู่,My grandfather lives in the countryside.,คุณตาของฉันอยู่ต่างจังหวัด,👴
@@ -551,9 +551,9 @@
 549,45,empty,เอมพ์-ที้,ว่างเปล่า / หมด,The bottle is empty.,ขวดหมดแล้ว,🕳️
 550,47,manager,แมน-นิ-เจอร์,ผู้จัดการ,The manager is in a meeting.,ผู้จัดการอยู่ในที่ประชุม,🧑‍💼
 551,47,project,พร็อจ-เจ็คท์,โครงการ,We start a new project today.,วันนี้เราเริ่มโครงการใหม่,🏗️
-552,47,report,รี-พอร์ต,รายงาน,I write a report every week.,ฉันเขียนรายงานทุกสัปดาห์,📊
-553,47,schedule,เสะ-เก็จ-จูล,ตารางเวลา / กำหนดการ,What is your schedule tomorrow?,พรุ่งนี้คุณมีตารางงานอะไรบ้าง,🗓️
-554,47,task,ทาสก์,งานชิ้น / ภารกิจ,This task is not easy.,งานชิ้นนี้ไม่ง่าย,✔️
+552,47,report,ริ-พอร์ต,รายงาน,I write a report every week.,ฉันเขียนรายงานทุกสัปดาห์,📊
+553,47,schedule,สเก็จ-จูล,ตารางเวลา / กำหนดการ,What is your schedule tomorrow?,พรุ่งนี้คุณมีตารางงานอะไรบ้าง,🗓️
+554,47,task,แทสก์,งานชิ้น / ภารกิจ,This task is not easy.,งานชิ้นนี้ไม่ง่าย,✔️
 555,47,team,ทีม,ทีม,Our team is very strong.,ทีมของเราแข็งแกร่งมาก,🧑‍🤝‍🧑
 556,47,company,คัม-พะ-นี่,บริษัท,My company is in Bangkok.,บริษัทของฉันอยู่ที่กรุงเทพ,🏭
 557,47,staff,สตาฟ,พนักงาน,The staff are very helpful.,พนักงานช่วยเหลือดีมาก,🙋‍♀️
@@ -563,7 +563,7 @@
 561,49,income,อิน-คัม,รายได้,My income is not high.,รายได้ของฉันไม่สูง,💹
 562,49,budget,บัด-เจ็ท,งบประมาณ,We have a small budget.,เรามีงบประมาณน้อย,📒
 563,49,loan,โลน,เงินกู้,He takes a loan from the bank.,เขากู้เงินจากธนาคาร,🏦
-564,49,debt,เด็บท์,หนี้,I want to pay my debt.,ฉันอยากชำระหนี้,⛓️
+564,49,debt,เด็ท,หนี้,I want to pay my debt.,ฉันอยากชำระหนี้,⛓️
 565,49,profit,พร็อฟ-ฟิท,กำไร,The shop makes a good profit.,ร้านทำกำไรได้ดี,💲
 566,49,insurance,อิน-ชัวร์-เรินซ์,ประกัน,I have health insurance.,ฉันมีประกันสุขภาพ,☂️
 567,49,rich,ริช,รวย,He is a rich man.,เขาเป็นคนรวย,🤑
@@ -576,21 +576,21 @@
 574,51,souvenir,ซู-เว-เนียร์,ของที่ระลึก,I buy a souvenir for my friend.,ฉันซื้อของที่ระลึกให้เพื่อน,🧸
 575,51,adventure,แอด-เวน-เจอร์,การผจญภัย,The trip is a big adventure.,ทริปนี้เป็นการผจญภัยครั้งใหญ่,🧗
 576,51,view,วิว,วิว / ทิวทัศน์,The room has a nice view.,ห้องนี้มีวิวสวย,🌄
-577,51,resort,รี-ซอร์ท,รีสอร์ต,We stay at a beach resort.,เราพักที่รีสอร์ตริมทะเล,🏝️
-578,51,delay,ดิ-เลย์,ล่าช้า / ความล่าช้า,My flight has a delay.,เที่ยวบินของฉันล่าช้า,⏱️
+577,51,resort,ริ-ซอร์ท,รีสอร์ต,We stay at a beach resort.,เราพักที่รีสอร์ตริมทะเล,🏝️
+578,51,delay,ดิ-เลย์,ล่าช้า / ความล่าช้า,My flight is delayed.,เที่ยวบินของฉันล่าช้า,⏱️
 579,51,cancel,แคน-เซิล,ยกเลิก,I want to cancel my reservation.,ฉันอยากยกเลิกการจองของฉัน,✖️
-580,57,neighborhood,เนเบอร์-ฮู้ด,ย่านที่อยู่อาศัย / ละแวกบ้าน,My neighborhood is very quiet.,ละแวกบ้านของฉันเงียบมาก,🏘️
+580,57,neighborhood,เน-เบอร์-ฮุด,ย่านที่อยู่อาศัย / ละแวกบ้าน,My neighborhood is very quiet.,ละแวกบ้านของฉันเงียบมาก,🏘️
 581,57,community,คอม-มิว-นิ-ตี้,ชุมชน,Our community is friendly.,ชุมชนของเราเป็นกันเอง,🫂
 582,57,service,เซอร์-วิส,บริการ,The service is excellent.,บริการดีเยี่ยม,🛎️
-583,57,repair,รี-แพร์,ซ่อม,Can you repair my phone?,คุณซ่อมโทรศัพท์ของฉันได้ไหม,🪛
+583,57,repair,ริ-แพร์,ซ่อม,Can you repair my phone?,คุณซ่อมโทรศัพท์ของฉันได้ไหม,🪛
 584,57,electricity,อิ-เล็ค-ทริส-ซิ-ตี้,ไฟฟ้า,We use a lot of electricity.,เราใช้ไฟฟ้าเยอะ,⚡
 585,57,garbage,การ์-เบจ,ขยะ,Please put the garbage in the bin.,กรุณาใส่ขยะลงในถัง,🗑️
 586,57,recycle,รี-ไซ-เคิล,รีไซเคิล / นำกลับมาใช้ใหม่,We recycle paper and bottles.,เรารีไซเคิลกระดาษและขวด,♻️
 587,57,mailbox,เมล-บ็อกซ์,ตู้จดหมาย,The mailbox is empty.,ตู้จดหมายว่างเปล่า,📬
 588,57,delivery,ดิ-ลิ-เว-รี่,การส่งของ / เดลิเวอรี,The delivery arrives at noon.,ของจะมาส่งตอนเที่ยง,🛵
 589,57,appointment,อะ-พอยท์-เมนท์,นัดหมาย,I have an appointment at three.,ฉันมีนัดตอนบ่ายสาม,🗒️
-590,60,however,ฮาว-เอฟ-เวอร์,อย่างไรก็ตาม,"I like the room. However, it is expensive.",ฉันชอบห้องนี้ แต่ราคาแพง,🔃
-591,60,although,ออล-โธ่,ถึงแม้ว่า,"Although it rains, we go out.",ถึงแม้ฝนตก เราก็ออกไป,☔
+590,60,however,ฮาว-เอฟ-เวอร์,อย่างไรก็ตาม,"I like the room. However, it is expensive.",ฉันชอบห้องนี้ อย่างไรก็ตาม ราคาแพง,🔃
+591,60,although,ออล-โธ่,ถึงแม้ว่า,"Although it was raining, we went out.",ถึงแม้ฝนจะตก เราก็ออกไปข้างนอก,☔
 592,60,while,ไวล์,ขณะที่ / ในขณะที่,I listen to music while I cook.,ฉันฟังเพลงขณะทำอาหาร,⏳
 593,60,until,อัน-ทิล,จนถึง / จนกว่า,Wait here until I come back.,รอที่นี่จนกว่าฉันจะกลับมา,⌛
 594,60,instead,อิน-สเตด,แทน / แทนที่จะ,Take the bus instead.,นั่งรถบัสแทนสิ,🔂
@@ -598,7 +598,7 @@
 596,60,almost,ออล-โมสท์,เกือบ,I am almost ready.,ฉันเกือบพร้อมแล้ว,🤏
 597,60,enough,อิ-นัฟ,พอ / เพียงพอ,I have enough money.,ฉันมีเงินพอ,🙆
 598,60,before,บิ-ฟอร์,ก่อน,Wash your hands before lunch.,ล้างมือก่อนกินข้าวกลางวัน,⏪
-599,60,after,อาฟ-เตอร์,หลังจาก,Call me after work.,โทรหาฉันหลังเลิกงาน,⏩
+599,60,after,แอฟ-เตอร์,หลังจาก,Call me after work.,โทรหาฉันหลังเลิกงาน,⏩
 600,61,education,เอด-ดิว-เค-ชั่น,การศึกษา,Education is very important.,การศึกษามีความสำคัญมาก,🎓
 601,61,university,ยู-นิ-เวอร์-ซิ-ตี้,มหาวิทยาลัย,She studies at a university in Bangkok.,เธอเรียนที่มหาวิทยาลัยในกรุงเทพ,🏫
 602,61,degree,ดิ-กรี,ปริญญา,He has a degree in engineering.,เขามีปริญญาด้านวิศวกรรม,🧑‍🎓
