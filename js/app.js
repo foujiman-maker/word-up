@@ -73,9 +73,13 @@ const ttsOk = () => hasTTS && !!voice;
 function warnNoVoice() {
   if (!voiceWarned) { voiceWarned = true; toast("เครื่องนี้ไม่มีเสียงอ่านภาษาอังกฤษ ลองเปิดใน Chrome หรือเปิดเน็ต", 4000); }
 }
-// onend (optional) runs when the voice finishes, fails, or cannot play at all.
+// onend (optional) runs once when the voice finishes, fails, or cannot play at all,
+// but never after a newer speak() call has replaced this one (it was interrupted on purpose).
+let speakSeq = 0;
 function speak(text, rate, onend) {
-  const end = () => { if (onend) onend(); };
+  const seq = ++speakSeq;
+  let ended = false;
+  const end = () => { if (onend && !ended && seq === speakSeq) { ended = true; onend(); } };
   if (!ttsOk()) { if (hasTTS) pickVoice(); if (!ttsOk()) { warnNoVoice(); if (!hasTTS) return end(); } }
   try {
     speechSynthesis.cancel();
@@ -810,7 +814,7 @@ $("#spAgain").onclick = () => { speak(spList[si].en, .7); $("#spFb").textContent
 $("#spNextStep").onclick = () => { if (lessonCtx) startLessonTest(lessonCtx); };
 $("#spMic").onclick = () => {
   if (!SR) { $("#spFb").textContent = "ฟังเสียงตัวอย่าง พูดตามดังๆ แล้วประเมินตัวเอง"; $("#spSelf").hidden = false; return; }
-  if (recNow) recStop(true);   // one mic user at a time: finish the recording first
+  if (recNow) recStop(true); else recToken++;   // one mic user at a time: finish (or call off a pending) recording first
   if (spRound) return;   // already listening
   let r; try { r = new SR(); } catch (e) { $("#spSelf").hidden = false; return; }
   const btn = $("#spMic"), lab = $("#spMicLabel"), w = spList[si];
@@ -841,7 +845,7 @@ const REC_MAX = 5;   // seconds
 let recNow = null;   // { wordId, mr, stream, timer, secs, keep, chunks }
 let recToken = 0;    // bumps on every start/stop; a late getUserMedia result for an old token is released
 let clip = null;     // { wordId, url }
-let clipAudio = null;
+let clipAudio = null;   // one reused player: iOS only lets a player that a tap started play again later
 const REC_DENIED = "ยังไม่ได้อนุญาตไมโครโฟน — เปิดสิทธิ์ไมค์ในการตั้งค่าเบราว์เซอร์แล้วลองใหม่", REC_FAIL = "อัดเสียงในเครื่องนี้ไม่ได้";
 function recLabel() {
   const b = $("#spRec"), on = !!recNow;
@@ -854,7 +858,7 @@ function recStop(keep = true) {
   recToken++;
   const r = recNow;
   if (r) {
-    recNow = null; clearInterval(r.timer); r.keep = keep;
+    recNow = null; clearInterval(r.timer); r.keep = keep; r.endToken = recToken;
     try { if (r.mr.state !== "inactive") r.mr.stop(); } catch (e) {}
     recRelease(r.stream);
   }
@@ -862,7 +866,7 @@ function recStop(keep = true) {
 }
 function recCancel() { recStop(false); }
 function clipDrop() {
-  if (clipAudio) { try { clipAudio.pause(); } catch (e) {} clipAudio = null; }
+  if (clipAudio) { try { clipAudio.pause(); clipAudio.removeAttribute("src"); } catch (e) {} }
   if (clip) { URL.revokeObjectURL(clip.url); clip = null; }
   $("#spMine").hidden = true;
 }
@@ -872,11 +876,17 @@ function clipSet(wordId, url) {
   if (!w || w.id !== wordId || current !== "speak") { URL.revokeObjectURL(url); return; }
   clip = { wordId, url }; $("#spMine").hidden = false;
 }
+// Load the clip into the player; call from a tap so iOS allows a later play().
+function primeMine() {
+  if (!clip) return null;
+  if (!clipAudio) clipAudio = new Audio();
+  if (clipAudio.src !== clip.url) { clipAudio.src = clip.url; try { clipAudio.load(); } catch (e) {} }
+  return clipAudio;
+}
 function playMine() {
-  if (!clip) return;
-  if (clipAudio) try { clipAudio.pause(); } catch (e) {}
-  clipAudio = new Audio(clip.url);
-  clipAudio.play().catch(() => {});
+  const a = primeMine(); if (!a) return;
+  try { a.pause(); a.currentTime = 0; } catch (e) {}
+  a.play().catch(() => {});
 }
 async function recStart() {
   spCancel(); clipDrop();
@@ -890,26 +900,31 @@ async function recStart() {
     recLabel(); return;
   }
   // the learner moved on (or pressed again) while the browser was asking for the mic
-  if (token !== recToken || current !== "speak" || spList[si] !== w) { recRelease(stream); return; }
+  if (token !== recToken || current !== "speak" || spList[si] !== w || spRound) { recRelease(stream); return; }
   let mr;
   try { mr = new MediaRecorder(stream); } catch (e) { recRelease(stream); $("#spFb").textContent = REC_FAIL; return; }
   const r = recNow = { wordId: w.id, mr, stream, secs: 0, keep: true, chunks: [] };
   mr.ondataavailable = e => { if (e.data && e.data.size) r.chunks.push(e.data); };
-  mr.onstop = () => { if (r.keep && r.chunks.length) clipSet(r.wordId, URL.createObjectURL(new Blob(r.chunks, { type: mr.mimeType || r.chunks[0].type }))); };
+  // only the latest take may become the clip (a new recording may have started since)
+  mr.onstop = () => { if (r.keep && r.chunks.length && r.endToken === recToken && !recNow) clipSet(r.wordId, URL.createObjectURL(new Blob(r.chunks, { type: mr.mimeType || r.chunks[0].type }))); };
   r.timer = setInterval(() => { r.secs++; if (r.secs >= REC_MAX) recStop(true); else recLabel(); }, 1000);
   try { mr.start(); } catch (e) { recCancel(); $("#spFb").textContent = REC_FAIL; return; }
   $("#spFb").textContent = ""; recLabel();
 }
 $("#spRecBox").hidden = !canRecord;
 $("#spRec").onclick = () => { if (recNow) recStop(true); else recStart(); };
-$("#spMinePlay").onclick = playMine;
+// own voice now: silence the model voice and call off a pending compare
+$("#spMinePlay").onclick = () => { speakSeq++; try { speechSynthesis.cancel(); } catch (e) {} playMine(); };
+// leaving the app mid-recording turns the mic off (timers are throttled in the background)
+document.addEventListener("visibilitychange", () => { if (document.hidden) recCancel(); });
 // model voice first, then the learner's clip (with a fallback if the voice never reports its end)
 $("#spCompare").onclick = () => {
-  if (!clip) return;
+  if (!primeMine()) return;
   let done = false;
   const mine = () => { if (!done) { done = true; playMine(); } };
   speak(spList[si].en, undefined, mine);
-  setTimeout(mine, 4000);
+  const seq = speakSeq;
+  setTimeout(() => { if (seq === speakSeq) mine(); }, 6000);   // the voice never reported its end
 };
 $("#spNote").textContent = SR
   ? "ระบบตรวจเสียงใช้ไมโครโฟนของเบราว์เซอร์ (แนะนำ Chrome) ถ้าใช้ไม่ได้จะเปลี่ยนเป็นประเมินตัวเอง"
