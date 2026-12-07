@@ -145,3 +145,39 @@ test("reduced motion: mic and welcome dots keep their state without animating", 
   const qt = await page.evaluate(() => { const i = document.createElement("i"); const d = document.createElement("div"); d.className = "qtimer"; d.append(i); document.body.append(d); const t = getComputedStyle(i).transitionDuration; d.remove(); return t; });
   expect(qt).toBe("0s");
 });
+
+test("sound off, vibration on survives reload; pronunciation still plays", async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__vib = 0; window.__say = 0;
+    navigator.vibrate = () => { window.__vib++; return true; };
+    if (window.speechSynthesis) {
+      const ss = window.speechSynthesis;
+      ss.getVoices = () => [];   // no real voice object can be faked; speak() still calls speechSynthesis.speak
+      ss.speak = () => { window.__say++; };
+      ss.cancel = () => {};
+    }
+  });
+  await openWelcomed(page);
+  await page.locator("#openSettings").click();
+  await page.locator('label[for="setSound"]').click();
+  await expect(page.locator("#setSound")).not.toBeChecked();
+  await expect(page.locator("#setVibrate")).toBeChecked();
+  await page.reload();
+  await expect(page.locator("#boot")).toBeHidden();
+  await page.locator("#openSettings").click();
+  await expect(page.locator("#setSound")).not.toBeChecked();
+  await expect(page.locator("#setVibrate")).toBeChecked();
+  await page.locator("#closeSettings").click();
+
+  await page.locator("#homeGo").click();
+  await page.locator("#stCards").click();
+  // openWelcomed's quiet-speech stub runs after ours and replaces speak(); count calls from here on
+  await page.evaluate(() => { window.__say = 0; speechSynthesis.speak = () => { window.__say++; }; });
+  await page.locator("#cSpeak").click();
+  expect(await page.evaluate(() => window.__say)).toBeGreaterThan(0);
+  const v0 = await page.evaluate(() => window.__vib);
+  await page.locator("#cYes").click();   // a correct tap does not vibrate
+  expect(await page.evaluate(() => window.__vib)).toBe(v0);
+  await page.locator("#cNo").click();    // a miss does
+  expect(await page.evaluate(() => window.__vib)).toBe(v0 + 1);
+});

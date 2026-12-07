@@ -49,7 +49,8 @@ function toast(msg, ms = 2600) {
   clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, ms);
 }
 function toastXp(n) { toast(`+${n} XP`, 900); }
-function buzz(p) { if (settings.sound && navigator.vibrate) { try { navigator.vibrate(p); } catch (e) {} } }
+// Vibrate only on meaningful events (misses, speaking pass, celebrations); text feedback always shows too.
+function buzz(p) { if (settings.vibrate && navigator.vibrate) { try { navigator.vibrate(p); } catch (e) {} } }
 function sfx(name) { if (window.Sfx) { Sfx.enabled = settings.sound; Sfx.play(name); } }
 function applyTheme() {
   const r = document.documentElement;
@@ -313,7 +314,7 @@ function rate(ok) {
   if (busy || !deck.length) return;
   const w = deck[ci];
   C.rateWord(state, w.id, ok);
-  if (ok) { sfx("correct"); buzz(15); } else { sfx("wrong"); buzz([30, 40, 30]); }
+  if (ok) sfx("correct"); else { sfx("wrong"); buzz([30, 40, 30]); }
   if (deckDaily) C.markReviewed(state, w.id);   // before practised(), which saves
   const xp = practised("cards", w.id, ok);
   // today's review is finished: end the session (looping on would keep raising the memory boxes)
@@ -421,7 +422,7 @@ function askQuestion(el, headerHTML, it, onAnswered, nextLabel, onNext) {
     el.querySelectorAll(".opts button").forEach(x => { x.disabled = true; if (it.opts[x.dataset.k].id === w.id) x.classList.add("r"); });
     const learn = it.learn !== false;   // false: a word from a lesson not opened yet (climb) — no memory, no XP
     if (learn) C.rateWord(state, w.id, ok);
-    if (ok) { sfx("correct"); buzz(15); } else { b.classList.add("w"); sfx("wrong"); buzz([30, 40, 30]); }
+    if (ok) sfx("correct"); else { b.classList.add("w"); sfx("wrong"); buzz([30, 40, 30]); }
     const xp = learn ? practised("quiz", w.id, ok) : 0;
     onAnswered(ok, xp, w);
     el.querySelector(".fb").innerHTML = ok ? `<span class="good">ถูกต้อง!</span> ${esc(w.en)} = ${esc(w.th)}` : `<span class="bad">ยังไม่ถูก</span> คำตอบคือ ${esc(w.en)} = ${esc(w.th)}`;
@@ -674,7 +675,7 @@ function showRankedAnswer({ choice, a, w }) {
   const R = ranked;
   $$("#quiz .opts button").forEach(x => { x.disabled = true; if (Number(x.dataset.k) === a.correct) x.classList.add("r"); });
   if (choice >= 0 && !a.ok) $(`#quiz .opts button[data-k="${choice}"]`).classList.add("w");
-  if (a.ok) { sfx("correct"); buzz(15); } else { sfx("wrong"); buzz([30, 40, 30]); }
+  if (a.ok) sfx("correct"); else { sfx("wrong"); buzz([30, 40, 30]); }
   const fb = $("#quiz .fb"), ans = w ? `${esc(w.en)} = ${esc(w.th)}` : "";
   fb.innerHTML = a.ok ? `<span class="good">ถูกต้อง!</span> ${ans}` : `<span class="bad">${a.late || choice < 0 ? "หมดเวลา" : "ยังไม่ถูก"}</span> ${ans ? "คำตอบคือ " + ans : ""}`;
   $("#quiz .climb-bar").innerHTML = `<span>${heartsHTML(R.hearts)}</span><b>ขั้น ${R.step + (R.over ? 0 : 1)}</b><span>${R.combo >= 2 ? `🔥 x${R.combo}` : ""}</span>`;
@@ -905,7 +906,10 @@ function renderSettings() {
   seg("setGoal", settings.goal, v => { settings.goal = Number(v); head(); });
   seg("setTheme", settings.theme, v => { settings.theme = v; applyTheme(); });
   const s = $("#setSound"); s.checked = settings.sound;
-  s.onchange = () => { settings.sound = s.checked; saveSettings(); if (s.checked) { sfx("correct"); buzz(15); } };
+  s.onchange = () => { settings.sound = s.checked; saveSettings(); if (s.checked) sfx("correct"); };
+  const v = $("#setVibrate"), canVibrate = !!navigator.vibrate;
+  v.checked = settings.vibrate; v.disabled = !canVibrate; $("#setVibNote").hidden = canVibrate;
+  v.onchange = () => { settings.vibrate = v.checked; saveSettings(); if (v.checked) buzz(15); };
   $("#installPanel").hidden = installHint() === "installed";
   $("#boardPanel").hidden = !online();
   $("#boardNameNow").textContent = boardName() || "ยังไม่ได้ตั้ง (ตั้งตอนปีนแข่งครั้งแรก)";
@@ -934,7 +938,7 @@ function showPerks() {
 function pickPerk(kind, value) {
   if (!perks.supporter) { showSupport(); return false; }
   if (!S.choose(perks, kind, value)) return false;
-  savePerks(); applyTheme(); renderPerks(); sfx("correct"); buzz(10);
+  savePerks(); applyTheme(); renderPerks(); sfx("correct");
   return true;
 }
 // A phone can't scan its own screen: save the QR, then open it from the bank app's "scan from photo".

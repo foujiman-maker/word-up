@@ -94,3 +94,12 @@ test("platformHint treats the TikTok in-app browser as in-app", () => {
   assert.equal(C.platformHint({ ua: ttAndroid, standalone: false, canPrompt: true }), "inapp");
   assert.equal(C.platformHint({ ua: ttIos, standalone: false, canPrompt: false }), "inapp");
 });
+
+test("loadSettings: vibrate follows the old sound value when missing", () => {
+  assert.equal(C.loadSettings('{"sound":false}').vibrate, false);
+  assert.equal(C.loadSettings('{"sound":true}').vibrate, true);
+  assert.equal(C.loadSettings('{"sound":true,"vibrate":false}').vibrate, false);
+  assert.equal(C.loadSettings('{"sound":false,"vibrate":"x"}').vibrate, false);
+  assert.equal(C.loadSettings('{"vibrate":"x"}').vibrate, true);
+  assert.equal(C.defaultSettings().vibrate, true);
+});

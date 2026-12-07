@@ -48,7 +48,7 @@
   }
 
   const RATES = { slow: 0.6, normal: 0.9, fast: 1.1 };
-  const defaultSettings = () => ({ rate: "normal", sound: true, goal: 20, theme: "system", nickname: "" });
+  const defaultSettings = () => ({ rate: "normal", sound: true, vibrate: true, goal: 20, theme: "system", nickname: "" });
   function loadSettings(raw) {
     const d = defaultSettings(); let s;
     try { s = JSON.parse(raw); } catch (e) { s = null; }
@@ -56,6 +56,8 @@
     return {
       rate: s.rate in RATES ? s.rate : d.rate,
       sound: typeof s.sound === "boolean" ? s.sound : d.sound,
+      // vibration used to share the sound switch: older saves keep what they had
+      vibrate: typeof s.vibrate === "boolean" ? s.vibrate : typeof s.sound === "boolean" ? s.sound : d.vibrate,
       goal: [10, 20, 30].includes(s.goal) ? s.goal : d.goal,
       theme: ["light", "dark", "system"].includes(s.theme) ? s.theme : d.theme,
       nickname: typeof s.nickname === "string" ? s.nickname.slice(0, 30) : d.nickname
