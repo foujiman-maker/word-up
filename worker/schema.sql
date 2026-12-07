@@ -10,6 +10,7 @@ CREATE TABLE IF NOT EXISTS runs (
   created_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS runs_device ON runs(device, over);
+CREATE INDEX IF NOT EXISTS runs_created ON runs(created_at);
 
 CREATE TABLE IF NOT EXISTS devices (
   device TEXT PRIMARY KEY,
@@ -17,7 +18,7 @@ CREATE TABLE IF NOT EXISTS devices (
   renamed_at INTEGER,
   best INTEGER NOT NULL DEFAULT 0,   -- all-time ranked best
   banned INTEGER NOT NULL DEFAULT 0,
-  active_run TEXT
+  active_run TEXT                    -- unused (kept so old databases match)
 );
 
 CREATE TABLE IF NOT EXISTS names (

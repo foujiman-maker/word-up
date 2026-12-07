@@ -12,3 +12,7 @@ database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
 #   ADMIN_PASSWORD    password for admin.html
 #   TURNSTILE_SECRET  secret key of your Turnstile widget
 #   IP_SALT           any long random text (IP addresses are stored only as salted hashes)
+
+# Daily tidy-up at 03:00 Bangkok time: deletes old rate counters and runs older than 14 days.
+[triggers]
+crons = ["0 20 * * *"]

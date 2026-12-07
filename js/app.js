@@ -454,6 +454,7 @@ let api = null;
 const API = () => api || (api = O.client({ base: apiBase() }));
 const DEVICE = () => O.deviceId(store);
 const BOARD_NAME = "wordup-board-name";
+const RUNMEM = () => O.runMemory(store);   // open ranked run id, kept across reloads
 const boardName = () => read(BOARD_NAME) || "";
 const errText = code => O ? O.errorText(code) : "เชื่อมต่อไม่ได้";
 const daysLeft = ms => Math.max(1, Math.ceil((ms - Date.now()) / 864e5));
@@ -463,6 +464,8 @@ let ranked = null;   // ranked run {run, q, step, hearts, combo, missIds, xp, ov
 let boardCache = null;
 
 function showClimb() {
+  if (!ranked && online() && RUNMEM().get())   // the page was reloaded or the phone closed the app mid-run: carry on
+    ranked = { run: RUNMEM().get(), q: null, step: 0, hearts: 3, combo: 0, missIds: [], xp: 0, over: false };
   if (ranked && !ranked.over) return resumeRanked();
   if (ranked && ranked.over && !ranked.seen) return rankedResult();
   if (climb && !climb.over) return drawClimb();
@@ -564,7 +567,7 @@ async function startRanked(nick) {
     else { closeSheet(); toast(errText(code), 3500); climbStartScreen(); }
     return;
   }
-  write(BOARD_NAME, r.body.name); closeSheet();
+  write(BOARD_NAME, r.body.name); closeSheet(); RUNMEM().set(r.body.run);
   ranked = { run: r.body.run, q: r.body.question, step: 0, hearts: r.body.hearts, combo: 0, missIds: [], xp: 0, over: false };
   drawRanked();
 }
@@ -577,7 +580,7 @@ async function resumeRanked() {
 }
 function rankedTrouble(r, retry) {
   const code = r.offline ? "offline" : r.body.error;
-  if (code === "over" || code === "no_run") { ranked = null; toast(errText(code), 3000); return climbStartScreen(); }
+  if (code === "over" || code === "no_run" || code === "bad_input") { ranked = null; RUNMEM().clear(); toast(errText(code), 3000); return climbStartScreen(); }
   $("#quiz").innerHTML = `<div class="qcard climb-start"><div class="qemo">📡</div><h2>เชื่อมต่อไม่ได้</h2>
     <p class="qsub">${errText(code)}<br>ไม่ต้องห่วง รอบนี้ยังอยู่ (เวลาของข้อนี้ยังเดินอยู่)</p>
     <div class="actions"><button class="btn btn-main" id="rkRetry">ลองอีกครั้ง</button></div></div>`;
@@ -619,7 +622,8 @@ async function submitRanked(choice) {
   const R = ranked; if (!R || R.sending || R.pending) return;
   clearInterval(qTimer); R.sending = true;
   $$("#quiz .opts button").forEach(x => { x.disabled = true; });
-  if (choice >= 0) $(`#quiz .opts button[data-k="${choice}"]`).classList.add("picked");
+  const picked = choice >= 0 && $(`#quiz .opts button[data-k="${choice}"]`);
+  if (picked) picked.classList.add("picked");
   const r = await API().answer({ device: DEVICE(), run: R.run, choice });
   R.sending = false;
   if (!r.ok) {
@@ -634,9 +638,11 @@ async function submitRanked(choice) {
   if (!a.ok) R.missIds.push(a.wordId);
   Object.assign(R, { step: a.step, hearts: a.hearts, combo: a.combo, xp: R.xp + xp, over: a.over, result: a.result || null });
   if (a.over && a.result && a.result.allTime > state.climb.ranked) state.climb.ranked = a.result.allTime;
+  if (a.over) RUNMEM().clear();
   R.pending = { choice, a, w };
   save(); head();
-  showRankedAnswer(R.pending);
+  if ($("#quiz .opts")) showRankedAnswer(R.pending);
+  else drawRanked();   // sent again from the retry screen: draw the question, then its answer
 }
 function showRankedAnswer({ choice, a, w }) {
   const R = ranked;
@@ -900,7 +906,7 @@ $("#setReset").onclick = () => {
   $("#rsNo").onclick = closeSheet;
   $("#rsYes").onclick = () => {
     state = Object.assign(C.migrate(null), { welcomed: true });
-    save(); closeSheet(); head(); lessonCtx = null; climb = null; ranked = null; spBuild("all");
+    save(); closeSheet(); head(); lessonCtx = null; climb = null; ranked = null; if (O) RUNMEM().clear(); spBuild("all");
     toast("ล้างความคืบหน้าแล้ว เริ่มใหม่ได้เลย");
   };
 };

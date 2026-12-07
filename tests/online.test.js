@@ -39,3 +39,19 @@ test("errorText has a Thai message for every server error", () => {
     assert.ok(O.errorText(code) && !/undefined/.test(O.errorText(code)), code);
   assert.ok(O.errorText("weird_unknown"));
 });
+
+test("runMemory keeps the open ranked run id across a reload, and forgets it", () => {
+  const s = memStore(), m = O.runMemory(s);
+  assert.equal(m.get(), null);
+  m.set("3f2c-run");
+  assert.equal(O.runMemory(s).get(), "3f2c-run");   // a new page load sees it
+  m.clear();
+  assert.equal(m.get(), null);
+  s.setItem("wordup-ranked-run", "x".repeat(65));     // junk is ignored
+  assert.equal(m.get(), null);
+  assert.equal(O.runMemory({ getItem() { throw new Error("blocked"); }, setItem() { throw new Error("blocked"); } }).get(), null);
+});
+
+test("busy, no_question and bad_input have their own Thai text", () => {
+  for (const c of ["busy", "no_question", "bad_input", "play_first"]) assert.notEqual(O.errorText(c), O.errorText("weird_unknown"), c);
+});

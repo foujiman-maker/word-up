@@ -20,6 +20,16 @@
     return id;
   }
 
+  // Remembers the open ranked run, so a reload (or the phone closing the app) can carry on with it.
+  function runMemory(store) {
+    const KEY = "wordup-ranked-run";
+    return {
+      get() { try { const v = store && store.getItem(KEY); return typeof v === "string" && v && v.length <= 64 ? v : null; } catch (e) { return null; } },
+      set(id) { try { store && store.setItem(KEY, id); } catch (e) {} },
+      clear() { try { store && store.setItem(KEY, ""); } catch (e) {} }
+    };
+  }
+
   function client({ base, fetch: doFetch = (...a) => fetch(...a), timeout = 12000 }) {
     const root = String(base).replace(/\/+$/, "");
     async function call(method, path, body) {
@@ -58,10 +68,14 @@
     too_many: "เล่นถี่เกินไป พักสักครู่แล้วค่อยกลับมานะ",
     over: "รอบนี้จบไปแล้ว",
     no_run: "ไม่พบรอบนี้แล้ว เริ่มรอบใหม่ได้เลย",
+    no_question: "ข้อนี้ตอบไปแล้ว ไปข้อต่อไปกัน",
+    busy: "กำลังส่งคำตอบอยู่ รอสักครู่นะ",
+    bad_input: "ข้อมูลไม่ถูกต้อง ลองเริ่มรอบใหม่นะ",
+    play_first: "ปีนแข่งสักรอบก่อน แล้วค่อยตั้งชื่อนะ",
     server: "เซิร์ฟเวอร์มีปัญหา ลองใหม่อีกครั้ง",
     offline: "เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่"
   };
   const errorText = code => TEXT[code] || "มีบางอย่างผิดพลาด ลองใหม่อีกครั้ง";
 
-  return { CONFIG, deviceId, client, errorText };
+  return { CONFIG, deviceId, runMemory, client, errorText };
 });

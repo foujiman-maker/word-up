@@ -3,8 +3,8 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { fakeD1 } = require("./helpers/fake-d1.cjs");
 
-let W;
-test.before(async () => { W = await import("../worker/src/index.js"); });
+let W, Entry;
+test.before(async () => { W = await import("../worker/src/handler.js"); Entry = await import("../worker/src/index.js"); });
 const env = () => ({ DB: fakeD1(), ADMIN_PASSWORD: "pw", IP_SALT: "s" });
 const call = (e, method, path, body, headers = {}) => W.handle(new Request("https://api.test" + path, {
   method, headers: Object.assign({ "content-type": "application/json", "CF-Connecting-IP": "1.2.3.4" }, headers),
@@ -39,6 +39,8 @@ test("a whole short run over HTTP", async () => {
 
 test("name change route", async () => {
   const e = env();
+  assert.equal((await call(e, "POST", "/api/name", { device: dev, nick: "Ploy" })).status, 403);   // play a ranked climb first
+  await call(e, "POST", "/api/run/start", { device: dev, nick: "Ploy" });
   const r = await call(e, "POST", "/api/name", { device: dev, nick: "Ploy" });
   assert.equal(r.status, 200); assert.equal((await r.json()).name, "Ploy");
 });
@@ -74,4 +76,17 @@ test("Turnstile is checked when a secret is set", async () => {
   const good = await W.handle(new Request("https://api.test/api/run/start", { method: "POST", headers: { "CF-Connecting-IP": "1.2.3.4" }, body: JSON.stringify({ device: dev, nick: "Ploy", turnstile: "good" }) }), e, { fetch: fakeFetch });
   assert.equal(good.status, 200);
   assert.deepEqual(seen[0], ["https://challenges.cloudflare.com/turnstile/v0/siteverify", "bad", "1.2.3.4"]);
+});
+
+test("the Worker entry exports only its handlers, and the daily cron cleans up", async () => {
+  assert.deepEqual(Object.keys(Entry).sort(), ["default"]);
+  assert.equal(typeof Entry.default.fetch, "function");
+  const e = env();
+  await call(e, "POST", "/api/run/start", { device: dev, nick: "Ploy" });
+  e.DB.raw.exec("UPDATE rate SET hour = 1; UPDATE runs SET created_at = 1");
+  let waited = null;
+  await Entry.default.scheduled({}, e, { waitUntil: p => { waited = p; } });
+  await waited;
+  assert.equal(await e.DB.prepare("SELECT COUNT(*) AS n FROM rate").first("n"), 0);
+  assert.equal(await e.DB.prepare("SELECT COUNT(*) AS n FROM runs").first("n"), 0);
 });

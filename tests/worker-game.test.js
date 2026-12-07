@@ -227,3 +227,49 @@ test("choice -1 means time ran out on the phone: always wrong", async () => {
   const a = await g.game.answer({ device: devA, run, choice: -1 });
   assert.equal(a.status, 200); assert.equal(a.body.ok, false); assert.equal(a.body.hearts, 2);
 });
+
+test("a name can only be set by a phone that has started a ranked climb", async () => {
+  const g = make();
+  const r = await g.game.rename({ device: devB, nick: "Squat" });
+  assert.equal(r.status, 403); assert.equal(r.body.error, "play_first");
+  assert.equal(await g.db.prepare("SELECT COUNT(*) AS n FROM names").first("n"), 0);
+});
+
+test("a right answer below your best writes only the run (saves the daily write quota)", async () => {
+  const g = make();
+  const a = await startRun(g); await climb(g, a.run, 3); await lose(g, a.run);
+  const b = await startRun(g);
+  const changes = []; const orig = g.db.prepare;
+  g.db.prepare = sql => { const s = orig(sql), wrap = st => ({ ...st, bind: (...x) => wrap(st.bind(...x)), run: async () => { const r = await st.run(); if (r.meta.changes) changes.push(sql.trim().split(/\s+/).slice(0, 3).join(" ")); return r; } }); return wrap(s); };
+  g.clock.t += 2000;
+  const ans = await g.game.answer({ device: devA, run: b.run, choice: await right(g.db, b.run) });
+  assert.equal(ans.body.ok, true);
+  assert.deepEqual(changes, ["UPDATE runs SET"]);
+});
+
+test("banned phones and banned names don't push anyone down the ranking", async () => {
+  const g = make();
+  const a = await startRun(g, devA, "Top", { ip: "1.1.1.1" }); await climb(g, a.run, 5, devA);
+  const c = await startRun(g, "dev-cccccccccccccccc", "Mid", { ip: "3.3.3.3" }); await climb(g, c.run, 4, "dev-cccccccccccccccc");
+  const b = await startRun(g, devB, "Low", { ip: "2.2.2.2" }); await climb(g, b.run, 3, devB);
+  assert.equal((await g.game.board({ device: devB })).body.me.rank, 3);
+  await g.game.admin.ban({ device: devA });
+  assert.equal((await g.game.board({ device: devB })).body.me.rank, 2);
+  await g.game.admin.ban({ name: "Mid" });
+  assert.equal((await g.game.board({ device: devB })).body.me.rank, 1);
+});
+
+test("cleanup drops old rate counters and finished runs, keeps live ones", async () => {
+  const g = make();
+  const old = await startRun(g); await lose(g, old.run);
+  const live = await startRun(g, devB, "Bee", { ip: "2.2.2.2" });
+  g.clock.t += 15 * DAY;
+  await g.game.cleanup();
+  const ids = (await g.db.prepare("SELECT id FROM runs").all()).results.map(r => r.id);
+  assert.ok(!ids.includes(old.run)); assert.ok(!ids.includes(live.run), "a run left open for 15 days is gone too");
+  assert.equal(await g.db.prepare("SELECT COUNT(*) AS n FROM rate").first("n"), 0);
+  const fresh = await startRun(g, devB, "Bee", { ip: "2.2.2.2" });
+  await g.game.cleanup();
+  assert.ok(await g.db.prepare("SELECT id FROM runs WHERE id = ?").bind(fresh.run).first());
+  assert.ok(await g.db.prepare("SELECT COUNT(*) AS n FROM rate").first("n") > 0);
+});

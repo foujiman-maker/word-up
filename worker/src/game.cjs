@@ -110,8 +110,8 @@ function createGame({ db, words, now = Date.now, rand = Math.random, verifyTurns
   async function rankOf(week, dev) {
     const me = await q1("SELECT best, reached_at FROM scores WHERE week = ? AND device = ?", week, dev);
     if (!me) return null;
-    const above = await q1(`SELECT COUNT(*) AS n FROM scores s JOIN devices d ON d.device = s.device JOIN names n ON n.name_key = d.name_key AND n.banned = 0
-                            WHERE s.week = ? AND d.banned = 0 AND (s.best > ? OR (s.best = ? AND s.reached_at < ?))`, week, me.best, me.best, me.reached_at);
+    // Counts scores only (index scan, no joins): banning a phone or a name deletes its scores for the week.
+    const above = await q1("SELECT COUNT(*) AS n FROM scores WHERE week = ? AND (best > ? OR (best = ? AND reached_at < ?))", week, me.best, me.best, me.reached_at);
     return { rank: above.n + 1, best: me.best };
   }
 
@@ -145,7 +145,6 @@ function createGame({ db, words, now = Date.now, rand = Math.random, verifyTurns
       newQuestion(st, t);
       const runId = crypto.randomUUID();
       await run("INSERT INTO runs (id, device, week, state, created_at) VALUES (?, ?, ?, ?, ?)", runId, id, weekKey(t), JSON.stringify(st), t);
-      await run("UPDATE devices SET active_run = ? WHERE device = ?", runId, id);
       return ok({ run: runId, name: c.name, step: 0, hearts: st.hearts, question: showQ(st, t) });
     },
 
@@ -167,7 +166,7 @@ function createGame({ db, words, now = Date.now, rand = Math.random, verifyTurns
         await run(`INSERT INTO scores (week, device, best, reached_at, climber, run_id) VALUES (?, ?, ?, ?, ?, ?)
                    ON CONFLICT(week, device) DO UPDATE SET best = excluded.best, reached_at = excluded.reached_at, climber = excluded.climber, run_id = excluded.run_id, flagged = 0
                    WHERE excluded.best > scores.best`, r.week, id, st.step, t, st.climber, r.id);
-        await run("UPDATE devices SET best = MAX(best, ?) WHERE device = ?", st.step, id);
+        await run("UPDATE devices SET best = ? WHERE device = ? AND best < ?", st.step, id, st.step);
       }
       if (st.flagged) await run("UPDATE scores SET flagged = 1 WHERE week = ? AND device = ? AND run_id = ?", r.week, id, r.id);
       const body = { ok: right, late, correct: cur.answer, wordId: cur.id, step: st.step, hearts: st.hearts, combo: st.combo, over: st.over };
@@ -204,11 +203,20 @@ function createGame({ db, words, now = Date.now, rand = Math.random, verifyTurns
 
     async rename({ device: id, nick }) {
       if (!validDevice(id)) return err(400, "bad_input");
-      const dev = await device(id);
+      const dev = await q1("SELECT * FROM devices WHERE device = ?", id);
+      if (!dev) return err(403, "play_first");   // names come with a ranked start (Turnstile + rate limits), so they can't be squatted
       if (dev.banned) return err(403, "banned");
       const c = await claim(dev, nick, now());
       if (c.error) return err(c.error === "rename_wait" ? 429 : c.error === "name_taken" ? 409 : 400, c.error);
       return ok({ name: c.name });
+    },
+
+    // Daily (Cron Trigger): forget old rate counters and runs so the database stays small.
+    async cleanup() {
+      const t = now();
+      await run("DELETE FROM rate WHERE hour < ?", Math.floor(t / HOUR) - 2);
+      await run("DELETE FROM runs WHERE created_at < ?", t - 14 * DAY);
+      return ok({ cleaned: true });
     },
 
     admin: {
@@ -225,11 +233,15 @@ function createGame({ db, words, now = Date.now, rand = Math.random, verifyTurns
         return ok({ removed: true });
       },
       async ban({ device: id, name }) {
-        if (id) await run("INSERT INTO devices (device, banned) VALUES (?, 1) ON CONFLICT(device) DO UPDATE SET banned = 1", id);
+        if (id) {
+          await run("INSERT INTO devices (device, banned) VALUES (?, 1) ON CONFLICT(device) DO UPDATE SET banned = 1", id);
+          await run("DELETE FROM scores WHERE device = ? AND week = ?", id, weekKey(now()));
+        }
         if (name) {
           const c = checkName(name), key = c.key || String(name).toLowerCase().replace(/[ _-]/g, "");
           await run(`INSERT INTO names (name_key, display, device, last_used, banned) VALUES (?, ?, NULL, ?, 1)
                      ON CONFLICT(name_key) DO UPDATE SET banned = 1, device = NULL`, key, c.name || name, now());
+          await run("DELETE FROM scores WHERE week = ? AND device IN (SELECT device FROM devices WHERE name_key = ?)", weekKey(now()), key);
           await run("UPDATE devices SET name_key = NULL WHERE name_key = ?", key);
         }
         return ok({ banned: true });

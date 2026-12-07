@@ -3,7 +3,7 @@
 // Data lives in memory and is gone when this stops. No Turnstile check.
 import http from "node:http";
 import { createRequire } from "node:module";
-import { handle } from "../worker/src/index.js";
+import { handle } from "../worker/src/handler.js";
 const require = createRequire(import.meta.url);
 const { fakeD1 } = require("../tests/helpers/fake-d1.cjs");
 
