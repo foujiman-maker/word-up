@@ -10,7 +10,7 @@ const S = window.Support || {
   unlock: p => p, choose: () => false, themeOf: () => ({ id: "default", color: "#2747d6" })
 };
 const KEY = "eng-vocab-v1", SKEY = "eng-vocab-settings-v1";
-const LEVEL_NAMES = { 1: "คำรอบตัว", 2: "ชีวิตประจำวัน", 3: "สื่อสารได้" };
+const LEVEL_NAMES = { 1: "คำรอบตัว", 2: "ชีวิตประจำวัน", 3: "สื่อสารได้", 4: "ใช้งานจริง" };
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));

@@ -299,3 +299,103 @@
 297,30,clean,คลีน,สะอาด,Keep your room clean.,รักษาห้องให้สะอาด,🧼
 298,30,dirty,เดอร์-ตี้,สกปรก,My shoes are dirty.,รองเท้าของฉันสกปรก,🪣
 299,30,important,อิม-พอร์-แทนท์,สำคัญ,Family is important.,ครอบครัวเป็นสิ่งสำคัญ,🔑
+300,31,office,ออฟ-ฟิส,สำนักงาน / ออฟฟิศ,I work in a small office.,ฉันทำงานในออฟฟิศเล็กๆ,🏢
+301,31,boss,บอส,หัวหน้า / เจ้านาย,My boss is very kind.,หัวหน้าของฉันใจดีมาก,👔
+302,31,meeting,มี-ติง,การประชุม,We have a meeting at ten.,เรามีประชุมตอนสิบโมง,👥
+303,31,salary,แซล-ลา-รี่,เงินเดือน,My salary comes on the last day of the month.,เงินเดือนของฉันออกวันสุดท้ายของเดือน,💵
+304,31,job,จ็อบ,งาน / อาชีพ,I am looking for a new job.,ฉันกำลังหางานใหม่,💼
+305,31,colleague,คอล-ลีก,เพื่อนร่วมงาน,My colleagues are friendly.,เพื่อนร่วมงานของฉันเป็นกันเอง,🤝
+306,31,customer,คัส-เทอ-เมอร์,ลูกค้า,The customer is waiting outside.,ลูกค้ากำลังรออยู่ข้างนอก,🛍️
+307,31,email,อี-เมล,อีเมล,I will send you an email.,ฉันจะส่งอีเมลให้คุณ,📧
+308,31,deadline,เดด-ไลน์,กำหนดส่ง,The deadline is on Friday.,กำหนดส่งคือวันศุกร์,⏰
+309,31,interview,อิน-เทอ-วิว,การสัมภาษณ์,I have a job interview tomorrow.,พรุ่งนี้ฉันมีสัมภาษณ์งาน,🎤
+310,32,account,อะ-เคานท์,บัญชี,I opened a bank account.,ฉันเปิดบัญชีธนาคาร,🏦
+311,32,cash,แคช,เงินสด,Do you accept cash?,คุณรับเงินสดไหม,💰
+312,32,card,คาร์ด,บัตร,I pay by card.,ฉันจ่ายด้วยบัตร,💳
+313,32,save,เซฟ,เก็บออม / ประหยัด,I save money every month.,ฉันเก็บเงินทุกเดือน,🐷
+314,32,spend,สเปนด์,ใช้จ่าย / ใช้เงิน,I spend too much on coffee.,ฉันใช้เงินกับกาแฟมากเกินไป,💸
+315,32,borrow,บอร์-โร่,ยืม,Can I borrow your pen?,ขอยืมปากกาของคุณได้ไหม,🤲
+316,32,lend,เลนด์,ให้ยืม,I can lend you some money.,ฉันให้คุณยืมเงินได้บ้าง,🫱
+317,32,bill,บิล,บิล / ค่าใช้จ่าย,The electricity bill is high this month.,ค่าไฟเดือนนี้สูง,🧾
+318,32,receipt,รี-ซีท,ใบเสร็จ,Please keep the receipt.,กรุณาเก็บใบเสร็จไว้,📄
+319,32,discount,ดิส-เคานท์,ส่วนลด,Is there a discount today?,วันนี้มีส่วนลดไหม,🏷️
+320,33,passport,พาส-พอร์ต,หนังสือเดินทาง,Please show your passport.,กรุณาแสดงหนังสือเดินทาง,🛂
+321,33,luggage,ลัก-เกจ,กระเป๋าเดินทาง / สัมภาระ,My luggage is very heavy.,กระเป๋าเดินทางของฉันหนักมาก,🛄
+322,33,airport,แอร์-พอร์ต,สนามบิน,The airport is far from the city.,สนามบินอยู่ไกลจากตัวเมือง,🛫
+323,33,flight,ไฟลท์,เที่ยวบิน,My flight leaves at noon.,เที่ยวบินของฉันออกตอนเที่ยง,✈️
+324,33,arrive,อะ-ไรฟว์,มาถึง,We arrive in Chiang Mai tonight.,คืนนี้เราไปถึงเชียงใหม่,🛬
+325,33,reservation,เร-เซอ-เว-ชั่น,การจอง,I have a reservation for two people.,ฉันจองโต๊ะไว้สองที่,📝
+326,33,tourist,ทัวร์-ริสต์,นักท่องเที่ยว,Many tourists visit Phuket.,นักท่องเที่ยวหลายคนไปเที่ยวภูเก็ต,📸
+327,33,map,แมพ,แผนที่,Do you have a map of the city?,คุณมีแผนที่เมืองไหม,🗺️
+328,33,guide,ไกด์,ไกด์ / คนนำเที่ยว,Our guide speaks English.,ไกด์ของเราพูดภาษาอังกฤษได้,🚩
+329,33,check in,เช็ก-อิน,เช็กอิน / เข้าที่พัก,We check in at two o'clock.,เราเช็กอินตอนบ่ายสองโมง,🛎️
+330,34,computer,คอม-พิว-เตอร์,คอมพิวเตอร์,I use a computer at work.,ฉันใช้คอมพิวเตอร์ที่ทำงาน,💻
+331,34,phone,โฟน,โทรศัพท์,My phone is on the table.,โทรศัพท์ของฉันอยู่บนโต๊ะ,📱
+332,34,internet,อิน-เทอร์-เน็ต,อินเทอร์เน็ต,The internet is slow today.,วันนี้อินเทอร์เน็ตช้า,🌐
+333,34,wifi,ไว-ไฟ,ไวไฟ,What is the wifi password?,รหัสไวไฟคืออะไร,📶
+334,34,password,แพส-เวิร์ด,รหัสผ่าน,Do not share your password.,อย่าบอกรหัสผ่านของคุณให้ใคร,🔑
+335,34,download,ดาวน์-โหลด,ดาวน์โหลด,I download the app for free.,ฉันดาวน์โหลดแอปฟรี,⬇️
+336,34,battery,แบท-เท-รี่,แบตเตอรี่,My battery is almost empty.,แบตเตอรี่ของฉันเกือบหมด,🔋
+337,34,charge,ชาร์จ,ชาร์จ (แบต),I charge my phone every night.,ฉันชาร์จโทรศัพท์ทุกคืน,🔌
+338,34,screen,สครีน,หน้าจอ,The screen is broken.,หน้าจอแตก,🖥️
+339,34,app,แอ็พ,แอป,This app is very useful.,แอปนี้มีประโยชน์มาก,📲
+340,35,message,เมส-เสจ,ข้อความ,I sent you a message.,ฉันส่งข้อความหาคุณแล้ว,💬
+341,35,post,โพสต์,โพสต์,She posts a photo every day.,เธอโพสต์รูปทุกวัน,📤
+342,35,share,แชร์,แชร์ / แบ่งปัน,Please share this video.,ช่วยแชร์วิดีโอนี้หน่อย,🔄
+343,35,follow,ฟอล-โล่,ติดตาม / ตาม,I follow her on social media.,ฉันติดตามเธอในโซเชียลมีเดีย,👣
+344,35,video,วิ-ดี-โอ,วิดีโอ,This video is only one minute long.,วิดีโอนี้ยาวแค่หนึ่งนาที,🎥
+345,35,comment,คอม-เมนท์,คอมเมนต์,Thank you for your comment.,ขอบคุณสำหรับคอมเมนต์ของคุณ,🗨️
+346,35,online,ออน-ไลน์,ออนไลน์,I study English online.,ฉันเรียนภาษาอังกฤษออนไลน์,🟢
+347,35,link,ลิงก์,ลิงก์,I will send you the link.,ฉันจะส่งลิงก์ให้,🔗
+348,35,search,เสิร์ช,ค้นหา,I search for the word on my phone.,ฉันค้นหาคำนี้ในโทรศัพท์,🔍
+349,35,famous,เฟ-เมิส,มีชื่อเสียง / ดัง,This singer is very famous.,นักร้องคนนี้ดังมาก,🌟
+350,36,kind,ไคนด์,ใจดี,My teacher is very kind.,ครูของฉันใจดีมาก,💖
+351,36,polite,โพ-ไลท์,สุภาพ,He is always polite.,เขาสุภาพเสมอ,🙏
+352,36,lazy,เล-ซี่,ขี้เกียจ,I feel lazy on Sunday.,ฉันรู้สึกขี้เกียจวันอาทิตย์,🦥
+353,36,brave,เบรฟ,กล้าหาญ,The soldier is brave.,ทหารคนนั้นกล้าหาญ,🦁
+354,36,shy,ชาย,ขี้อาย,She is shy with new people.,เธอขี้อายเวลาเจอคนใหม่,🙈
+355,36,funny,ฟัน-นี่,ตลก,My brother is very funny.,พี่ชายของฉันตลกมาก,😂
+356,36,honest,ออน-เนสท์,ซื่อสัตย์,Please be honest with me.,กรุณาซื่อสัตย์กับฉัน,🤞
+357,36,patient,เพ-เชิ่นท์,อดทน / ใจเย็น,"Be patient, it takes time.",ใจเย็นๆ นะ ต้องใช้เวลา,🧘
+358,36,smart,สมาร์ท,ฉลาด,She is a smart student.,เธอเป็นนักเรียนที่ฉลาด,🧠
+359,36,careful,แคร์-ฟุล,ระมัดระวัง,Be careful on the road.,ระวังบนถนนด้วยนะ,⚠️
+360,37,agree,อะ-กรี,เห็นด้วย,I agree with you.,ฉันเห็นด้วยกับคุณ,🤝
+361,37,disagree,ดิส-อะ-กรี,ไม่เห็นด้วย,I disagree with that idea.,ฉันไม่เห็นด้วยกับความคิดนั้น,🙅
+362,37,believe,บิ-ลีฟ,เชื่อ,I believe you.,ฉันเชื่อคุณ,✨
+363,37,prefer,พริ-เฟอร์,ชอบมากกว่า,I prefer tea to coffee.,ฉันชอบชามากกว่ากาแฟ,⚖️
+364,37,idea,ไอ-เดีย,ความคิด / ไอเดีย,That is a good idea.,นั่นเป็นความคิดที่ดี,🧩
+365,37,opinion,โอ-พิน-เนี่ยน,ความคิดเห็น,What is your opinion?,คุณคิดเห็นอย่างไร,🗳️
+366,37,maybe,เมย์-บี,บางที / อาจจะ,Maybe we can go tomorrow.,บางทีพรุ่งนี้เราไปได้,🤷
+367,37,probably,พร็อบ-บะ-บลี่,น่าจะ,It will probably rain tonight.,คืนนี้น่าจะฝนตก,🌧️
+368,37,sure,ชัวร์,แน่ใจ,Are you sure?,คุณแน่ใจไหม,✅
+369,37,true,ทรู,จริง / ถูกต้อง,Is that true?,นั่นเรื่องจริงไหม,☑️
+370,38,rent,เรนท์,เช่า / ค่าเช่า,I rent a small room.,ฉันเช่าห้องเล็กๆ,🔑
+371,38,apartment,อะ-พาร์ท-เมนท์,อพาร์ตเมนต์,My apartment is on the fifth floor.,อพาร์ตเมนต์ของฉันอยู่ชั้นห้า,🏬
+372,38,floor,ฟลอร์,พื้น / ชั้น,The kitchen floor is wet.,พื้นห้องครัวเปียก,🟫
+373,38,garden,การ์-เด้น,สวน,We have a small garden.,เรามีสวนเล็กๆ,🌷
+374,38,furniture,เฟอร์-นิ-เจอร์,เฟอร์นิเจอร์,We need new furniture.,เราต้องการเฟอร์นิเจอร์ใหม่,🛋️
+375,38,elevator,เอล-ลิ-เว-เตอร์,ลิฟต์,The elevator is broken.,ลิฟต์เสีย,🛗
+376,38,address,แอด-เดรส,ที่อยู่,What is your address?,ที่อยู่ของคุณคืออะไร,📮
+377,38,move,มูฟ,ย้าย,We move to a new house next month.,เดือนหน้าเราย้ายไปบ้านหลังใหม่,📦
+378,38,noisy,นอย-ซี่,เสียงดัง,The street is very noisy.,ถนนเสียงดังมาก,📢
+379,38,quiet,ไควท์,เงียบ,Please be quiet in the library.,กรุณาเงียบในห้องสมุด,🤫
+380,39,decide,ดิ-ไซด์,ตัดสินใจ,I decide to study every day.,ฉันตัดสินใจเรียนทุกวัน,🎯
+381,39,try,ไทร,ลอง / พยายาม,Please try this dish.,ลองจานนี้ดูนะ,💪
+382,39,learn,เลิร์น,เรียนรู้,I learn ten new words a day.,ฉันเรียนรู้คำใหม่สิบคำต่อวัน,🎓
+383,39,remember,ริ-เมม-เบอร์,จำได้ / จำ,Do you remember my name?,คุณจำชื่อฉันได้ไหม,💭
+384,39,forget,ฟอร์-เกท,ลืม,I forget my keys every morning.,ฉันลืมกุญแจทุกเช้า,❌
+385,39,choose,ชูส,เลือก,Choose one color.,เลือกหนึ่งสี,👆
+386,39,start,สตาร์ท,เริ่ม,The class starts at nine.,คลาสเริ่มตอนเก้าโมง,▶️
+387,39,finish,ฟิน-นิช,เสร็จ / จบ,I finish work at six.,ฉันเลิกงานตอนหกโมง,🏁
+388,39,change,เชนจ์,เปลี่ยน,I want to change my plan.,ฉันอยากเปลี่ยนแผน,🔀
+389,39,invite,อิน-ไวท์,เชิญ / ชวน,I invite my friends to dinner.,ฉันชวนเพื่อนมากินข้าวเย็น,💌
+390,40,always,ออล-เวย์ส,เสมอ,I always drink water in the morning.,ฉันดื่มน้ำทุกเช้าเสมอ,♾️
+391,40,usually,ยู-ฌู-อะ-ลี่,ปกติ / มักจะ,I usually wake up at six.,ฉันมักจะตื่นหกโมง,🕕
+392,40,often,ออฟ-เฟิน,บ่อยๆ,We often eat noodles.,เรากินก๋วยเตี๋ยวบ่อยๆ,🔁
+393,40,sometimes,ซัม-ไทมส์,บางครั้ง,Sometimes I walk to work.,บางครั้งฉันเดินไปทำงาน,🌗
+394,40,never,เนฟ-เวอร์,ไม่เคย,I never drink coffee at night.,ฉันไม่เคยดื่มกาแฟตอนกลางคืน,🚫
+395,40,because,บี-คอส,เพราะ,I am happy because it is Friday.,ฉันมีความสุขเพราะวันนี้วันศุกร์,👉
+396,40,but,บัท,แต่,"I like tea, but I do not like coffee.",ฉันชอบชา แต่ไม่ชอบกาแฟ,↔️
+397,40,so,โซ,ดังนั้น / เลย,"It is late, so I go home.",ดึกแล้ว ฉันเลยกลับบ้าน,➡️
+398,40,also,ออล-โซ,ด้วย / ก็เช่นกัน,She also speaks Chinese.,เธอพูดภาษาจีนได้ด้วย,➕
+399,40,again,อะ-เกน,อีกครั้ง,Please say it again.,กรุณาพูดอีกครั้ง,↩️

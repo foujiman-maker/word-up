@@ -11,14 +11,14 @@ const OLD = ["hello","goodbye","thank you","sorry","please","friend","morning","
 const OLD_LESSON = { 1: [0,1,2,3,4,5,6,26,27,28], 2: [20,21,22,23,24,25,29,30,31,18], 3: [14,15,16,17,19,7,8,9,10,11], 4: [32,33,34,35,36,37,38,39,12,13] };
 
 test("the word lists load without problems", () => assert.deepEqual(d.problems, []));
-test("there are 300 words with ids 0-299", () => {
-  assert.equal(d.W.length, 300);
-  assert.deepEqual(d.W.map(w => w.id).sort((a, b) => a - b), [...Array(300).keys()]);
+test("there are 400 words with ids 0-399", () => {
+  assert.equal(d.W.length, 400);
+  assert.deepEqual(d.W.map(w => w.id).sort((a, b) => a - b), [...Array(400).keys()]);
 });
-test("3 levels of 10 lessons of 10 words", () => {
-  assert.equal(d.levels.length, 3);
+test("4 levels of 10 lessons of 10 words", () => {
+  assert.equal(d.levels.length, 4);
   d.levels.forEach(l => assert.equal(l.lessons.length, 10, "level " + l.level));
-  assert.equal(d.lessons.length, 30);
+  assert.equal(d.lessons.length, 40);
   d.lessons.forEach(L => assert.equal(L.words.length, 10, "lesson " + L.lesson));
 });
 test("every word has a reading, example, translation and emoji", () => {
