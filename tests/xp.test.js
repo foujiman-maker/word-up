@@ -52,7 +52,7 @@ test("lesson and level bonuses pay once", () => {
 });
 test("old saved state without today/bonus loads with defaults", () => {
   const s = C.migrate(JSON.stringify({ box: { 1: 2 }, xp: 40, days: { "2026-12-04": 30 } }));
-  assert.deepEqual(s.today, { date: null, cards: {}, quiz: {}, practiced: {} });
+  assert.deepEqual(s.today, { date: null, cards: {}, quiz: {}, practiced: {}, reviewed: {} });
   assert.deepEqual(s.bonus, { lessons: {}, levels: {} });
   assert.equal(C.practise(s, "cards", 1, true, D1), 5);
   assert.equal(s.xp, 45);

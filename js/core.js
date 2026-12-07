@@ -24,16 +24,16 @@
     return 1 - m[a.length][b.length] / Math.max(a.length, b.length, 1);
   }
 
-  const freshToday = () => ({ date: null, cards: {}, quiz: {}, practiced: {} });
-  const fresh = () => ({ box: {}, days: {}, xp: 0, spoken: {}, welcomed: false, lastCelebrated: null, done: {}, skipped: {}, today: freshToday(), bonus: { lessons: {}, levels: {} }, climb: { best: 0, ranked: 0, v: 2 } });
+  const freshToday = () => ({ date: null, cards: {}, quiz: {}, practiced: {}, reviewed: {} });
+  const fresh = () => ({ box: {}, due: {}, days: {}, xp: 0, spoken: {}, welcomed: false, lastCelebrated: null, done: {}, skipped: {}, today: freshToday(), bonus: { lessons: {}, levels: {} }, climb: { best: 0, ranked: 0, v: 2 } });
   const obj = v => v && typeof v === "object" && !Array.isArray(v) ? v : {};
 
   function migrate(raw) {
     let s; try { s = JSON.parse(raw); } catch (e) { s = null; }
     if (!s || typeof s !== "object" || s.sample) return fresh();
     return {
-      box: obj(s.box), days: obj(s.days), spoken: obj(s.spoken), done: obj(s.done), skipped: obj(s.skipped),
-      today: (t => ({ date: typeof t.date === "string" ? t.date : null, cards: obj(t.cards), quiz: obj(t.quiz), practiced: obj(t.practiced) }))(obj(s.today)),
+      box: obj(s.box), due: obj(s.due), days: obj(s.days), spoken: obj(s.spoken), done: obj(s.done), skipped: obj(s.skipped),
+      today: (t => ({ date: typeof t.date === "string" ? t.date : null, cards: obj(t.cards), quiz: obj(t.quiz), practiced: obj(t.practiced), reviewed: obj(t.reviewed) }))(obj(s.today)),
       // v2 = endless climb; records from the old 10-step climb don't carry over
       climb: (k => k.v === 2
         ? { best: Number.isFinite(k.best) ? k.best : 0, ranked: Number.isFinite(k.ranked) ? k.ranked : 0, v: 2 }
@@ -143,6 +143,31 @@
   }
   const seenCount = (state, L) => L.words.filter(id => id in state.box).length;
 
+  /* ---- daily review: a due date per word, at most REVIEW_CAP words a day ---- */
+  const REVIEW_CAP = 12;
+  const REVIEW_DAYS = [1, 1, 2, 4, 7, 14];   // days until the next review, by memory box after a correct answer
+  const addDays = (today, n) => { const d = new Date(today); d.setDate(d.getDate() + n); return dkey(d); };
+  // Every rating of a word goes through here: memory box up/down, and when to see it again.
+  function rateWord(state, id, ok, today = new Date()) {
+    const box = rateBox(state.box[id] || 0, ok);
+    state.box[id] = box;
+    state.due[id] = addDays(today, ok ? REVIEW_DAYS[box] : 1);
+  }
+  function markReviewed(state, id, today = new Date()) {
+    const k = dkey(today);
+    if (state.today.date !== k) state.today = Object.assign(freshToday(), { date: k });
+    state.today.reviewed[id] = 1;
+  }
+  // Seen words that are due and not yet reviewed today: most overdue first, then weakest.
+  function reviewQueue(state, words, today = new Date(), cap = REVIEW_CAP) {
+    const k = dkey(today), reviewed = state.today.date === k ? state.today.reviewed : {};
+    const left = Math.max(0, cap - Object.keys(reviewed).length);
+    const dueOf = id => typeof state.due[id] === "string" ? state.due[id] : k;
+    return words.filter(w => w.id in state.box && dueOf(w.id) <= k && !reviewed[w.id])
+      .sort((a, b) => dueOf(a.id) < dueOf(b.id) ? -1 : dueOf(a.id) > dueOf(b.id) ? 1 : (state.box[a.id] || 0) - (state.box[b.id] || 0))
+      .slice(0, left);
+  }
+
   /* ---- XP: once per word per day ---- */
   const XP = { cards: 5, quiz: 10, speak: 8, lesson: 50, level: 100 };
   // Records one practice of word id and returns the XP it earned.
@@ -221,5 +246,5 @@
     return { newRecord };
   }
 
-  return { lessonFromLink, CLIMB_HEARTS, climbTypeEndless, climbBand, climbPool, questionView, climbStart, climbAnswer, climbPick, climbFinish, XP, practise, lessonBonus, levelBonus, optionsFor, passMark, isDone, lessonStatus, unlockedWords, currentLesson, skipLevel, pickDistractors, seenCount, quizTypes, platformHint, dkey, shuffle, streak, rateBox, sim, migrate, RATES, defaultSettings, loadSettings, mastered, goalProgress, shouldCelebrate };
+  return { REVIEW_CAP, REVIEW_DAYS, rateWord, markReviewed, reviewQueue, lessonFromLink, CLIMB_HEARTS, climbTypeEndless, climbBand, climbPool, questionView, climbStart, climbAnswer, climbPick, climbFinish, XP, practise, lessonBonus, levelBonus, optionsFor, passMark, isDone, lessonStatus, unlockedWords, currentLesson, skipLevel, pickDistractors, seenCount, quizTypes, platformHint, dkey, shuffle, streak, rateBox, sim, migrate, RATES, defaultSettings, loadSettings, mastered, goalProgress, shouldCelebrate };
 });
