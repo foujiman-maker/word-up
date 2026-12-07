@@ -71,3 +71,33 @@ test("without the sound dictionary: letters only, no tip", () => {
 test("empty result is 0 stars", () => {
   assert.equal(C.gradeSpeech([], "think", P).stars, 0);
 });
+
+test("the tip comes from the sounds even when the letters look closer", () => {
+  const r = g([{ t: "wit", c: .9 }], "with");
+  assert.equal(r.stars, 1);
+  assert.ok(r.tip, "a tip is given");
+  assert.equal(r.tip.got, "T");
+});
+
+test("a dropped final cluster or repeated final sound is 'at the end'", () => {
+  const a = C.firstDiff(C.phoneDiff(["K", "AE"], ["K", "AE", "T", "S"]));
+  assert.equal(a.want, "T"); assert.equal(a.atEnd, true);
+  const b = C.firstDiff(C.phoneDiff(["L", "IH", "L"], ["L", "IH", "L", "L"]));
+  assert.equal(b.atEnd, true);
+  const c = C.firstDiff(C.phoneDiff(["S", "IH", "NG", "K"], ["TH", "IH", "NG", "K"]));
+  assert.deepEqual([c.want, c.got, c.atEnd], ["TH", "S", false]);
+});
+
+test("th and voiced th are told apart in tips", () => {
+  const t = C.soundTip("TH", "DH");
+  assert.match(t, /th \(ก้อง\)/);
+});
+
+test("every word in the app has sounds in phones.json", () => {
+  const fs = require("fs"), path = require("path");
+  const { loadData } = require("../js/csv.js");
+  const root = path.join(__dirname, "..");
+  const d = loadData(fs.readFileSync(path.join(root, "data/words.csv"), "utf8"), fs.readFileSync(path.join(root, "data/lessons.csv"), "utf8"));
+  const missing = d.W.filter(w => !C.phonesOf(w.en, P)).map(w => w.en);
+  assert.deepEqual(missing, [], "re-run: node scripts/build-phones.cjs path/to/cmudict.dict");
+});

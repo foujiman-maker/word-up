@@ -816,7 +816,7 @@ function loadPhones() {
   if (PH || phLoading) return;
   phLoading = fetch("./data/phones.json").then(r => r.ok ? r.json() : null).then(j => { PH = j; }).catch(() => {}).finally(() => { if (!PH) phLoading = null; });
 }
-const starsHtml = n => `<span class="stars" role="img" aria-label="${n} ดาว">${"⭐".repeat(n)}${"☆".repeat(3 - n)}</span>`;
+const starsHtml = n => `<span class="stars" role="img" aria-label="${n} ดาว"><b>${"★".repeat(n)}</b>${"☆".repeat(3 - n)}</span>`;
 $("#spPlay").onclick = () => speak(spList[si].en);
 $("#spSlow").onclick = () => speak(spList[si].en, .55);
 $("#spNext").onclick = () => { si = (si + 1) % spList.length; spDraw(); };
@@ -835,8 +835,8 @@ const REC_DENIED = "ยังไม่ได้อนุญาตไมโคร
 function recRelease(stream) { try { stream.getTracks().forEach(t => t.stop()); } catch (e) {} }
 // keep: the take becomes playable; otherwise it is thrown away
 function recStop(keep = true) {
+  const r = recNow; if (!r) return;   // nothing recording: an earlier take's clip is left alone
   recToken++;
-  const r = recNow; if (!r) return;
   recNow = null; clearInterval(r.timer); r.keep = keep; r.endToken = recToken;
   try { if (r.mr.state !== "inactive") r.mr.stop(); } catch (e) {}
   recRelease(r.stream);
@@ -865,12 +865,18 @@ function playMine() {
   try { a.pause(); a.currentTime = 0; } catch (e) {}
   a.play().catch(() => {});
 }
+// recording could not start: a round with nothing else listening ends, saying why
+function recFailed(round, msg) {
+  round.recFailed = true;
+  if (spRound === round && !round.rec) { spEnd(false); $("#spFb").textContent = msg; }
+}
 async function recStart(round) {
   const token = ++recToken;
   let stream;
+  round.recPending = true;
   try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
   catch (e) {
-    round.recFailed = true;
+    round.recPending = false; round.recFailed = true;
     if (token !== recToken || spRound !== round) return;
     if (!round.rec) {   // nothing else is listening: tell the learner why and end the round
       spEnd(false);
@@ -879,20 +885,30 @@ async function recStart(round) {
     return;
   }
   // the learner stopped, moved on or left while the browser was asking for the mic
-  if (token !== recToken || spRound !== round) { recRelease(stream); return; }
+  round.recPending = false;
+  if (token !== recToken || spRound !== round || round.stopping) { recRelease(stream); return; }
   let mr;
-  try { mr = new MediaRecorder(stream); } catch (e) { recRelease(stream); return; }
+  try { mr = new MediaRecorder(stream); } catch (e) { recRelease(stream); recFailed(round, REC_FAIL); return; }
   const r = recNow = { round, mr, stream, secs: 0, keep: true, chunks: [] };
   mr.ondataavailable = e => { if (e.data && e.data.size) r.chunks.push(e.data); };
   // only the latest take may become the clip (a new round may have started since)
   mr.onstop = () => { if (r.keep && r.chunks.length && r.endToken === recToken && !recNow) clipSet(round.wordId, URL.createObjectURL(new Blob(r.chunks, { type: mr.mimeType || r.chunks[0].type }))); };
   // cap the take; without a speech check this also ends the round
   r.timer = setInterval(() => { if (++r.secs >= REC_MAX) { if (round.rec) recStop(true); else spEnd(true); } }, 1000);
-  try { mr.start(); } catch (e) { recCancel(); }
+  try { mr.start(); } catch (e) { recCancel(); recFailed(round, REC_FAIL); }
 }
 
 $("#spMic").onclick = () => {
-  if (spRound) { spEnd(true); return; }   // second press: stop listening and recording now
+  if (spRound) {   // second press: stop listening and recording now
+    const r0 = spRound;
+    if (r0.rec && !r0.stopping) {
+      // the recogniser still sends a final result for what was said: let it finish the round (or give up after 2 s)
+      r0.stopping = true; recStop(true); spMicIdle();
+      try { r0.rec.stop(); } catch (e) {}
+      setTimeout(() => { if (spRound === r0) spEnd(true); }, 2000);
+    } else spEnd(true);
+    return;
+  }
   if (!SR && !canRecord) { $("#spFb").textContent = "ฟังเสียงตัวอย่าง พูดตามดังๆ แล้วประเมินตัวเอง"; $("#spSelf").hidden = false; return; }
   clipDrop();
   speakSeq++; try { speechSynthesis.cancel(); } catch (e) {}   // the model voice would end up in the take
@@ -907,6 +923,7 @@ $("#spMic").onclick = () => {
     r.lang = "en-US"; r.maxAlternatives = 3; r.interimResults = false;
     r.onresult = e => {
       if (!mine()) return;
+      recStop(true);   // keep the app's own chime out of the take
       const g = C.gradeSpeech([...e.results[0]].map(x => ({ t: x.transcript, c: x.confidence })), w.en, PH);
       if (g.pass) { passed(round.wordId, `${starsHtml(g.stars)} <span class="good">${g.stars === 3 ? "ชัดมาก!" : "ผ่าน! ลองพูดให้ชัดขึ้นอีกนิด"} บันทึกแล้ว</span>`); return; }
       $("#spHeard").textContent = "ได้ยินว่า: " + g.heard;
@@ -923,7 +940,7 @@ $("#spMic").onclick = () => {
     r.onend = () => {
       if (!mine()) return;
       // the speech check could not run (e.g. blocked) but recording can: keep recording until stop or 5 s
-      if (round.srFailed && canRecord && !round.recFailed) { round.rec = null; lab.textContent = "กำลังอัด… พูดเลย (กดอีกครั้งเพื่อหยุด)"; return; }
+      if (round.srFailed && !round.recFailed && (round.recPending || (recNow && recNow.round === round))) { round.rec = null; lab.textContent = "กำลังอัด… พูดเลย (กดอีกครั้งเพื่อหยุด)"; return; }
       spEnd(true);
     };
   }

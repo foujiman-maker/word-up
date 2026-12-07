@@ -12,7 +12,7 @@ if (!src) { console.error("usage: node scripts/build-phones.cjs path/to/cmudict.
 
 // word -> list of pronunciations, stress marks dropped ("TH IH1 NG K" -> "TH IH NG K")
 const dict = new Map();
-for (const line of fs.readFileSync(src, "utf8").split("\n")) {
+for (const line of fs.readFileSync(src, "utf8").split(/\r?\n/)) {
   const m = line.match(/^([a-z][a-z'.-]*)(?:\(\d+\))? ([A-Z0-9 ]+?)(?:\s*#.*)?$/);
   if (!m) continue;
   const ph = m[2].replace(/\d/g, "").trim();

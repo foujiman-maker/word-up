@@ -217,3 +217,47 @@ test("speech check blocked but recording works: the round keeps recording and of
   await expect(page.locator("#spMic")).not.toHaveClass(/live/);
   await expect(page.locator("#spMine")).toBeVisible();
 });
+
+test("pressing stop right after speaking still grades what was said", async ({ page }) => {
+  await fakeMic(page);
+  await openWelcomed(page);
+  await toSpeak(page);
+  const word = (await page.locator("#spWord").innerText()).trim();
+  await page.locator("#spMic").click(); await recording(page).toBe(1);
+  await page.locator("#spMic").click();   // stop: the recogniser still sends its final result
+  await page.evaluate(w => { const r = window.__rec; r.onresult({ results: [[{ transcript: w }]] }); r.onend(); }, word);
+  await expect(page.locator("#spFb")).toContainText("บันทึกแล้ว");
+  expect(Object.keys((await readState(page)).spoken)).toHaveLength(1);
+  await expect(page.locator("#spMine")).toBeVisible();
+});
+
+test("the result stops the recording before the app's own chime plays", async ({ page }) => {
+  await fakeMic(page);
+  await openWelcomed(page);
+  await toSpeak(page);
+  await page.locator("#spMic").click(); await recording(page).toBe(1);
+  await page.evaluate(() => window.__rec.onresult({ results: [[{ transcript: "banana" }]] }));
+  expect((await T(page)).recStopped).toBe(1);
+});
+
+test("the 5 s cap and the recogniser ending together keep the take", async ({ page }) => {
+  await page.clock.install();
+  await fakeMic(page);
+  await openWelcomed(page);
+  await toSpeak(page);
+  await page.locator("#spMic").click(); await recording(page).toBe(1);
+  await page.clock.runFor(5100);   // cap reached; the take's stop event is still on its way
+  await srEnd(page);
+  await page.clock.runFor(500);
+  await expect(page.locator("#spMine")).toBeVisible();
+});
+
+test("record-only round that cannot start recording does not stay live", async ({ page }) => {
+  await fakeMic(page, { noSR: true });
+  await page.addInitScript(() => { window.MediaRecorder = class { constructor() { throw new Error("no codec"); } }; });
+  await openWelcomed(page);
+  await toSpeak(page);
+  await page.locator("#spMic").click();
+  await expect(page.locator("#spMic")).not.toHaveClass(/live/);
+  await expect(page.locator("#spFb")).toContainText("อัดเสียงในเครื่องนี้ไม่ได้");
+});

@@ -46,17 +46,26 @@
       D[i][j] = Math.min(D[i - 1][j] + 1, D[i][j - 1] + 1, D[i - 1][j - 1] + (got[i - 1] === want[j - 1] ? 0 : 1));
     const diffs = [];
     for (let i = n, j = m; i > 0 || j > 0;) {
-      if (i > 0 && j > 0 && D[i][j] === D[i - 1][j - 1] + (got[i - 1] === want[j - 1] ? 0 : 1)) {
+      // a missing sound is placed as late as possible, so a dropped ending reads as the ending
+      if (j > 0 && D[i][j] === D[i][j - 1] + 1) { diffs.unshift({ want: want[j - 1], got: null, at: j - 1 }); j--; }
+      else if (i > 0 && j > 0 && D[i][j] === D[i - 1][j - 1] + (got[i - 1] === want[j - 1] ? 0 : 1)) {
         if (got[i - 1] !== want[j - 1]) diffs.unshift({ want: want[j - 1], got: got[i - 1], at: j - 1 });
         i--; j--;
-      } else if (j > 0 && D[i][j] === D[i][j - 1] + 1) { diffs.unshift({ want: want[j - 1], got: null, at: j - 1 }); j--; }
-      else { diffs.unshift({ want: null, got: got[i - 1], at: j }); i--; }
+      } else { diffs.unshift({ want: null, got: got[i - 1], at: j }); i--; }
     }
     return { score: 1 - D[n][m] / Math.max(n, m, 1), diffs, len: m };
   }
+  // The difference worth a tip: the first swapped sound, else the first missing/extra one.
+  // atEnd: a missing sound with nothing heard after it (a dropped ending or final cluster).
+  function firstDiff(d) {
+    const i = d.diffs.findIndex(e => e.want && e.got), x = d.diffs[i >= 0 ? i : 0];
+    if (!x) return null;
+    const atEnd = !!(x.want && !x.got) && d.diffs.filter(e => e.want && !e.got && e.at >= x.at).length === d.len - x.at;
+    return { want: x.want, got: x.got, atEnd };
+  }
   // Sounds as a Thai learner reads them.
   const SOUND = { AA: "อา", AE: "แอ", AH: "อะ", AO: "ออ", AW: "อาว", AY: "ไอ", EH: "เอะ", ER: "เออร์", EY: "เอ", IH: "อิ", IY: "อี", OW: "โอ", OY: "ออย", UH: "อุ", UW: "อู",
-    TH: "th", DH: "th", SH: "sh", CH: "ch", JH: "j", ZH: "zh", NG: "ng", HH: "h" };
+    TH: "th", DH: "th (ก้อง)", SH: "sh", CH: "ch", JH: "j", ZH: "zh", NG: "ng", HH: "h" };
   const soundName = s => SOUND[s] || s.toLowerCase();
   const SOUND_TIP = {
     TH: "แตะปลายลิ้นที่ฟันบน แล้วเป่าลมออก (ไม่ใช่ ซ ท หรือ ฟ)",
@@ -95,23 +104,23 @@
     const hit = alts.findIndex(matches);
     if (hit === 0) { const c = alts[0].c; return { stars: !c || c >= SURE ? 3 : 2, pass: true, heard, score: 1, tip: null }; }
     if (hit > 0) return { stars: 2, pass: true, heard, score: 1, tip: null };
-    // missed: the closest guess by sounds (or letters), and its first wrong sound
-    let best = { score: 0, tip: null };
+    // missed: closeness by letters or sounds sets the stars; the closest sound match gives the tip
+    let best = 0, tipScore = -1, tip = null;
     for (const a of alts) {
-      let score = sim(a.t, target), tip = null;
+      best = Math.max(best, sim(a.t, target));
       const got = sounds(a);
       if (want && got) for (const g of got) for (const w of want) {
         const d = phoneDiff(g, w);
-        if (d.score > score || (d.score === score && !tip)) {
-          score = Math.max(score, d.score);
-          const x = d.diffs.find(e => e.want && e.got) || d.diffs[0];
-          tip = x ? { want: x.want, got: x.got, text: soundTip(x.want, x.got, x.want && !x.got && x.at === d.len - 1) } : null;
+        best = Math.max(best, d.score);
+        if (d.score > tipScore) {
+          tipScore = d.score;
+          const x = firstDiff(d);
+          tip = x ? { want: x.want, got: x.got, text: soundTip(x.want, x.got, x.atEnd) } : null;
         }
       }
-      if (score > best.score) best = { score, tip };
     }
-    const stars = best.score >= .5 ? 1 : 0;
-    return { stars, pass: false, heard, score: best.score, tip: stars ? best.tip : null };
+    const stars = best >= .5 ? 1 : 0;
+    return { stars, pass: false, heard, score: best, tip: stars ? tip : null };
   }
 
   const freshToday = () => ({ date: null, cards: {}, quiz: {}, practiced: {}, reviewed: {} });
@@ -338,5 +347,5 @@
     return { newRecord };
   }
 
-  return { REVIEW_CAP, REVIEW_DAYS, rateWord, markReviewed, reviewQueue, lessonFromLink, CLIMB_HEARTS, climbTypeEndless, climbBand, climbPool, questionView, climbStart, climbAnswer, climbPick, climbFinish, XP, practise, lessonBonus, levelBonus, optionsFor, passMark, isDone, lessonStatus, unlockedWords, currentLesson, skipLevel, pickDistractors, seenCount, quizTypes, platformHint, dkey, shuffle, streak, rateBox, sim, phonesOf, phoneDiff, soundTip, gradeSpeech, migrate, RATES, defaultSettings, loadSettings, mastered, goalProgress, shouldCelebrate };
+  return { REVIEW_CAP, REVIEW_DAYS, rateWord, markReviewed, reviewQueue, lessonFromLink, CLIMB_HEARTS, climbTypeEndless, climbBand, climbPool, questionView, climbStart, climbAnswer, climbPick, climbFinish, XP, practise, lessonBonus, levelBonus, optionsFor, passMark, isDone, lessonStatus, unlockedWords, currentLesson, skipLevel, pickDistractors, seenCount, quizTypes, platformHint, dkey, shuffle, streak, rateBox, sim, phonesOf, phoneDiff, firstDiff, soundTip, gradeSpeech, migrate, RATES, defaultSettings, loadSettings, mastered, goalProgress, shouldCelebrate };
 });
