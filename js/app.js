@@ -853,7 +853,7 @@ function stats() {
 
 /* ---------- dialogs: focus moves in, the page behind is hidden, focus returns on close ---------- */
 const dialogs = [];   // open overlays, top last: { el, opener, cancellable }
-const FOCUSABLE = 'button:not([disabled]),[href],input:not([disabled]),select,textarea,[tabindex]:not([tabindex="-1"])';
+const FOCUSABLE = 'button:not([disabled]),a[href],input:not([disabled]),select,textarea,[tabindex]:not([tabindex="-1"])';
 const pageParts = () => [$("header.hd"), $("main"), $("nav.tabs")].filter(Boolean);
 function openDialog(el, { cancellable = true } = {}) {
   // re-opening (new content in the same sheet) keeps the first opener for the focus return

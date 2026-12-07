@@ -81,6 +81,13 @@ test("share panel works with the keyboard", async ({ page }) => {
   await expect(page.locator("#shareSheet")).toBeVisible();
   expect(await inDialog(page, "#shareSheet")).toBe(true);
   await expect(page.locator("main")).toHaveAttribute("inert", "");
+  // the trap moves between real controls (an svg <use href> is not one)
+  await page.locator("#shareGo").focus();
+  await page.keyboard.press("Tab");
+  expect(await page.evaluate(() => document.activeElement instanceof HTMLElement && document.activeElement !== document.body)).toBe(true);
+  await page.locator("#nick").focus();
+  await page.keyboard.press("Shift+Tab");
+  await expect(page.locator("#nick")).not.toBeFocused();
   for (let i = 0; i < 12; i++) await page.keyboard.press("Tab");
   expect(await inDialog(page, "#shareSheet")).toBe(true);
   await page.keyboard.press("Shift+Tab");
@@ -121,6 +128,9 @@ test("welcome is a named dialog; Escape keeps it, skip closes it", async ({ page
   await openFresh(page);
   await expect(page.getByRole("dialog", { name: "ยินดีต้อนรับสู่ Word Up" })).toBeVisible();
   await expect(page.locator("main")).toHaveAttribute("inert", "");
+  await expect(page.locator("#welNext")).toBeFocused();   // panel 1 has an svg logo before the button
+  await page.keyboard.press("Tab");
+  await expect(page.locator("#welSkip")).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(page.locator("#welcome")).toBeVisible();
   await page.locator("#welSkip").click();
