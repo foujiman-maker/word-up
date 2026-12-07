@@ -10,14 +10,14 @@ const d = loadData(read("words.csv"), read("lessons.csv"));
 const OLD = ["hello","goodbye","thank you","sorry","please","friend","morning","rice","water","egg","chicken","fruit","hungry","delicious","mother","father","brother","sister","baby","grandmother","red","blue","green","yellow","black","white","one","three","five","ten","twenty","hundred","wake up","eat","sleep","study","work","read","walk","shower"];
 
 test("the word lists load without problems", () => assert.deepEqual(d.problems, []));
-test("there are 450 words with ids 0-449", () => {
-  assert.equal(d.W.length, 450);
-  assert.deepEqual(d.W.map(w => w.id).sort((a, b) => a - b), [...Array(450).keys()]);
+test("there are 700 words with ids 0-699", () => {
+  assert.equal(d.W.length, 700);
+  assert.deepEqual(d.W.map(w => w.id).sort((a, b) => a - b), [...Array(700).keys()]);
 });
-test("4 levels (15 + 10 + 10 + 10 lessons), 10 words in every lesson", () => {
-  assert.equal(d.levels.length, 4);
-  assert.deepEqual(d.levels.map(l => l.lessons.length), [15, 10, 10, 10]);
-  assert.equal(d.lessons.length, 45);
+test("5 levels (15 + 15 + 15 + 15 + 10 lessons), 10 words in every lesson", () => {
+  assert.equal(d.levels.length, 5);
+  assert.deepEqual(d.levels.map(l => l.lessons.length), [15, 15, 15, 15, 10]);
+  assert.equal(d.lessons.length, 70);
   d.lessons.forEach(L => assert.equal(L.words.length, 10, "lesson " + L.lesson));
 });
 test("every word has a reading, example, translation and emoji", () => {

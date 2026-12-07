@@ -109,296 +109,296 @@
 107,16,class,คลาส,ชั้นเรียน / คาบเรียน,English class starts at nine.,คาบภาษาอังกฤษเริ่มเก้าโมง,🧑‍🏫
 108,16,homework,โฮม-เวิร์ค,การบ้าน,I do my homework after school.,ฉันทำการบ้านหลังเลิกเรียน,📝
 109,16,desk,เดสก์,โต๊ะเรียน / โต๊ะทำงาน,Put your bag under the desk.,วางกระเป๋าไว้ใต้โต๊ะ,📐
-110,17,car,คาร์,รถยนต์,My father has a white car.,พ่อของฉันมีรถสีขาว,🚗
-111,17,bus,บัส,รถบัส / รถเมล์,The bus is late again.,รถเมล์มาสายอีกแล้ว,🚌
-112,17,train,เทรน,รถไฟ,We take the train to Chiang Mai.,เรานั่งรถไฟไปเชียงใหม่,🚆
-113,17,taxi,แท็ก-ซี่,แท็กซี่,Let's take a taxi.,นั่งแท็กซี่กันเถอะ,🚕
-114,17,motorcycle,โม-เตอร์-ไซ-เคิ่ล,รถมอเตอร์ไซค์,He rides a motorcycle to work.,เขาขี่มอเตอร์ไซค์ไปทำงาน,🏍️
-115,17,bicycle,ไบ-ซิ-เคิ่ล,จักรยาน,I ride my bicycle in the park.,ฉันปั่นจักรยานในสวนสาธารณะ,🚲
-116,17,plane,เพลน,เครื่องบิน,The plane leaves at noon.,เครื่องบินออกตอนเที่ยง,✈️
-117,17,boat,โบท,เรือ,We go to the island by boat.,เราไปเกาะด้วยเรือ,⛵
-118,17,road,โรด,ถนน,This road is very busy.,ถนนสายนี้รถติดมาก,🛣️
-119,17,ticket,ทิค-เก็ท,ตั๋ว,"One ticket to Bangkok, please.",ขอตั๋วไปกรุงเทพฯ หนึ่งใบครับ,🎫
-120,18,market,มาร์-เก็ต,ตลาด,Mom buys fish at the market.,แม่ซื้อปลาที่ตลาด,🏪
-121,18,hospital,ฮอส-พิ-ทัล,โรงพยาบาล,She works at the hospital.,เธอทำงานที่โรงพยาบาล,🏥
-122,18,bank,แบงค์,ธนาคาร,The bank opens at eight thirty.,ธนาคารเปิดแปดโมงครึ่ง,🏦
-123,18,shop,ช็อป,ร้านค้า,This shop sells shoes.,ร้านนี้ขายรองเท้า,🏬
-124,18,restaurant,เรส-เทอ-รองท์,ร้านอาหาร,This restaurant has good noodles.,ร้านอาหารนี้มีก๋วยเตี๋ยวอร่อย,🍽️
-125,18,temple,เทม-เพิ่ล,วัด,We go to the temple on Sunday.,เราไปวัดวันอาทิตย์,🛕
-126,18,park,พาร์ค,สวนสาธารณะ,Children play in the park.,เด็กๆ เล่นในสวนสาธารณะ,🏞️
-127,18,hotel,โฮ-เทล,โรงแรม,Our hotel is near the beach.,โรงแรมของเราอยู่ใกล้ชายหาด,🏨
-128,18,street,สตรีท,ถนน (ในเมือง),There are many shops on this street.,ถนนนี้มีร้านค้าเยอะ,🛤️
-129,18,city,ซิ-ตี้,เมือง,Bangkok is a big city.,กรุงเทพฯ เป็นเมืองใหญ่,🏙️
-130,19,buy,บาย,ซื้อ,I want to buy a new bag.,ฉันอยากซื้อกระเป๋าใบใหม่,🛍️
-131,19,sell,เซล,ขาย,They sell fruit at the market.,พวกเขาขายผลไม้ที่ตลาด,🏷️
-132,19,money,มัน-นี่,เงิน,I don't have much money.,ฉันมีเงินไม่มาก,💰
-133,19,price,ไพรซ์,ราคา,What is the price of this shirt?,เสื้อตัวนี้ราคาเท่าไร,💲
-134,19,cheap,ชีพ,ถูก (ราคา),Street food is cheap.,อาหารริมทางราคาถูก,🪙
-135,19,expensive,เอ็กซ์-เพน-ซิฟ,แพง,This phone is expensive.,โทรศัพท์เครื่องนี้แพง,💎
-136,19,baht,บาท,บาท,It costs fifty baht.,ราคาห้าสิบบาท,💵
-137,19,pay,เพ,จ่าย,Can I pay by card?,จ่ายด้วยบัตรได้ไหม,💳
-138,19,open,โอ-เพ่น,เปิด,The shop is open now.,ร้านเปิดแล้ว,🔓
-139,19,close,โคลส,ปิด,The market closes at six.,ตลาดปิดหกโมงเย็น,🔒
-140,20,today,ทู-เดย์,วันนี้,Today is my birthday.,วันนี้วันเกิดของฉัน,📍
-141,20,tomorrow,ทู-มอร์-โร่ว์,พรุ่งนี้,See you tomorrow.,เจอกันพรุ่งนี้,⏭️
-142,20,yesterday,เยส-เตอร์-เดย์,เมื่อวาน,I was sick yesterday.,เมื่อวานฉันป่วย,⏮️
-143,20,week,วีค,สัปดาห์,I go swimming once a week.,ฉันไปว่ายน้ำสัปดาห์ละครั้ง,🗓️
-144,20,month,มันธ์,เดือน,My birthday is next month.,วันเกิดของฉันคือเดือนหน้า,📆
-145,20,year,เยียร์,ปี,I am ten years old.,ฉันอายุสิบปี,🎉
-146,20,hour,เอา-เออร์,ชั่วโมง,The trip takes one hour.,การเดินทางใช้เวลาหนึ่งชั่วโมง,⌛
-147,20,minute,มิน-นิท,นาที,The bus comes in five minutes.,รถเมล์จะมาในอีกห้านาที,⏱️
-148,20,night,ไนท์,กลางคืน,"Good night, sleep well.",ราตรีสวัสดิ์ หลับฝันดี,🌙
-149,20,afternoon,อาฟ-เตอร์-นูน,ตอนบ่าย,"Good afternoon, everyone.",สวัสดีตอนบ่ายทุกคน,🌇
-150,21,Monday,มัน-เดย์,วันจันทร์,School starts on Monday.,โรงเรียนเปิดวันจันทร์,🟡
-151,21,Tuesday,ทิวส์-เดย์,วันอังคาร,I have a test on Tuesday.,ฉันมีสอบวันอังคาร,🩷
-152,21,Wednesday,เวนส์-เดย์,วันพุธ,Wednesday is in the middle of the week.,วันพุธอยู่กลางสัปดาห์,🟢
-153,21,Thursday,เธิร์ส-เดย์,วันพฤหัสบดี,We play football on Thursday.,เราเล่นฟุตบอลวันพฤหัสบดี,🟠
-154,21,Friday,ฟราย-เดย์,วันศุกร์,Friday is my favorite day.,วันศุกร์เป็นวันที่ฉันชอบที่สุด,🔵
-155,21,Saturday,แซท-เทอร์-เดย์,วันเสาร์,I get up late on Saturday.,ฉันตื่นสายวันเสาร์,🟣
-156,21,Sunday,ซัน-เดย์,วันอาทิตย์,On Sunday we visit Grandma.,วันอาทิตย์เราไปเยี่ยมยาย,🔴
-157,21,weekend,วีค-เอนด์,วันหยุดสุดสัปดาห์,What do you do on the weekend?,คุณทำอะไรวันเสาร์อาทิตย์,🏖️
-158,21,day,เดย์,วัน,Have a nice day!,ขอให้เป็นวันที่ดี,🌞
-159,21,holiday,ฮอล-ลิ-เดย์,วันหยุด,Songkran is a long holiday.,สงกรานต์เป็นวันหยุดยาว,🎊
-160,22,noodles,นู-เดิ้ลส์,ก๋วยเตี๋ยว / เส้น,I eat noodles for lunch.,ฉันกินก๋วยเตี๋ยวเป็นมื้อกลางวัน,🍜
-161,22,soup,ซุป,ซุป / แกงจืด,This soup is too hot.,ซุปนี้ร้อนเกินไป,🥣
-162,22,bread,เบรด,ขนมปัง,I have bread and eggs for breakfast.,ฉันกินขนมปังกับไข่เป็นอาหารเช้า,🍞
-163,22,milk,มิลค์,นม,Children drink milk every day.,เด็กๆ ดื่มนมทุกวัน,🥛
-164,22,coffee,คอฟ-ฟี่,กาแฟ,My father drinks coffee in the morning.,พ่อดื่มกาแฟตอนเช้า,☕
-165,22,tea,ที,ชา,Would you like some tea?,รับชาไหมคะ,🍵
-166,22,juice,จูส,น้ำผลไม้,"I'd like orange juice, please.",ขอน้ำส้มครับ,🧃
-167,22,ice,ไอซ์,น้ำแข็ง,"No ice, please.",ไม่ใส่น้ำแข็งครับ,🧊
-168,22,sugar,ชู-การ์,น้ำตาล,"Coffee with no sugar, please.",กาแฟไม่ใส่น้ำตาลครับ,🍬
-169,22,salt,ซอลท์,เกลือ,Add a little salt.,ใส่เกลือนิดหน่อย,🧂
-170,23,cook,คุ๊ก,ทำอาหาร,My mother cooks dinner every day.,แม่ทำอาหารเย็นทุกวัน,🍲
-171,23,cup,คัพ,ถ้วย,"A cup of coffee, please.",ขอกาแฟหนึ่งแก้ว,☕
-172,23,plate,เพลท,จาน,Put the rice on a plate.,ตักข้าวใส่จาน,🍽️
-173,23,bowl,โบวล์,ชาม,A bowl of noodles costs forty baht.,ก๋วยเตี๋ยวชามละสี่สิบบาท,🥣
-174,23,spoon,สปูน,ช้อน,Thai people eat with a spoon and fork.,คนไทยกินข้าวด้วยช้อนส้อม,🥄
-175,23,fork,ฟอร์ค,ส้อม,Can I have a fork?,ขอส้อมหน่อยได้ไหม,🍴
-176,23,knife,ไนฟ์,มีด,Be careful with the knife.,ระวังมีดด้วย,🔪
-177,23,glass,กลาส,แก้ว,"A glass of water, please.",ขอน้ำหนึ่งแก้ว,🥃
-178,23,bottle,บ็อท-เทิ่ล,ขวด,I buy a bottle of water.,ฉันซื้อน้ำหนึ่งขวด,🍾
-179,23,refrigerator,รี-ฟริจ-จะ-เร-เตอร์,ตู้เย็น,The milk is in the refrigerator.,นมอยู่ในตู้เย็น,❄️
-180,24,go,โก,ไป,I go to the market every morning.,ฉันไปตลาดทุกเช้า,➡️
-181,24,come,คัม,มา,Come to my house on Sunday.,มาบ้านฉันวันอาทิตย์นะ,⬅️
-182,24,see,ซี,เห็น,I can see a bird in the tree.,ฉันเห็นนกบนต้นไม้,👀
-183,24,look,ลุค,มอง / ดู,Look at the board.,มองที่กระดาน,🔍
-184,24,listen,ลิส-เซิ่น,ฟัง,Listen to the teacher.,ฟังครูนะ,🎧
-185,24,speak,สปีค,พูด,Can you speak English?,คุณพูดภาษาอังกฤษได้ไหม,🗣️
-186,24,write,ไรท์,เขียน,Write your name here.,เขียนชื่อของคุณตรงนี้,✍️
-187,24,sit,ซิท,นั่ง,Please sit here.,เชิญนั่งตรงนี้,🧘
-188,24,stand,สแตนด์,ยืน,"Stand up, please.",ลุกขึ้นยืนด้วย,🧍
-189,24,run,รัน,วิ่ง,I run in the park every evening.,ฉันวิ่งในสวนทุกเย็น,🏃
-190,25,man,แมน,ผู้ชาย,That man is my teacher.,ผู้ชายคนนั้นเป็นครูของฉัน,👨
-191,25,woman,วู-เมิ่น,ผู้หญิง,The woman sells flowers.,ผู้หญิงคนนั้นขายดอกไม้,👩
-192,25,boy,บอย,เด็กผู้ชาย,The boy is playing football.,เด็กผู้ชายกำลังเล่นฟุตบอล,👦
-193,25,girl,เกิร์ล,เด็กผู้หญิง,The girl is reading a book.,เด็กผู้หญิงกำลังอ่านหนังสือ,👧
-194,25,child,ไชลด์,เด็ก,Every child needs love.,เด็กทุกคนต้องการความรัก,🧒
-195,25,son,ซัน,ลูกชาย,Their son is five years old.,ลูกชายของพวกเขาอายุห้าขวบ,👨‍👦
-196,25,daughter,ดอ-เทอร์,ลูกสาว,My daughter likes to draw.,ลูกสาวของฉันชอบวาดรูป,👧
-197,25,husband,ฮัส-แบนด์,สามี,Her husband is a doctor.,สามีของเธอเป็นหมอ,🤵
-198,25,wife,ไวฟ์,ภรรยา,His wife is a teacher.,ภรรยาของเขาเป็นครู,👰
-199,25,neighbor,เน-เบอร์,เพื่อนบ้าน,Our neighbor has a big dog.,เพื่อนบ้านของเรามีสุนัขตัวใหญ่,🏘️
-200,26,happy,แฮป-ปี้,มีความสุข / ดีใจ,I am happy to see you.,ฉันดีใจที่ได้เจอคุณ,😊
-201,26,sad,แซด,เศร้า,She is sad today.,วันนี้เธอเศร้า,😢
-202,26,angry,แอง-กรี้,โกรธ,Don't be angry.,อย่าโกรธนะ,😠
-203,26,tired,ไท-เอิร์ด,เหนื่อย,I am tired after work.,ฉันเหนื่อยหลังเลิกงาน,😩
-204,26,scared,สแกร์ด,กลัว,My sister is scared of dogs.,น้องสาวของฉันกลัวสุนัข,😨
-205,26,excited,เอ็ก-ไซ-ทิด,ตื่นเต้น,The children are excited about the trip.,เด็กๆ ตื่นเต้นกับการไปเที่ยว,🤩
-206,26,bored,บอร์ด,เบื่อ,I am bored. Let's go out.,ฉันเบื่อ ออกไปข้างนอกกันเถอะ,🥱
-207,26,sick,ซิค,ป่วย,He is sick and stays at home.,เขาป่วยเลยอยู่บ้าน,🤒
-208,26,fine,ไฟน์,สบายดี,"I'm fine, thank you.",ฉันสบายดี ขอบคุณ,🙆
-209,26,love,เลิฟ,รัก,I love my family.,ฉันรักครอบครัวของฉัน,❤️
-210,27,doctor,ด็อค-เตอร์,หมอ / แพทย์,The doctor is very kind.,คุณหมอใจดีมาก,👨‍⚕️
-211,27,nurse,เนิร์ส,พยาบาล,The nurse helps the patients.,พยาบาลช่วยดูแลผู้ป่วย,👩‍⚕️
-212,27,police,พะ-ลีส,ตำรวจ,Call the police!,โทรเรียกตำรวจ,👮
-213,27,farmer,ฟาร์-เมอร์,ชาวนา / เกษตรกร,The farmer grows rice.,ชาวนาปลูกข้าว,👨‍🌾
-214,27,driver,ไดร-เวอร์,คนขับรถ,The bus driver is friendly.,คนขับรถเมล์เป็นมิตร,🚖
-215,27,chef,เชฟ,พ่อครัว / เชฟ,The chef makes great curry.,เชฟทำแกงอร่อยมาก,👨‍🍳
-216,27,engineer,เอน-จิ-เนียร์,วิศวกร,My brother is an engineer.,พี่ชายของฉันเป็นวิศวกร,👷
-217,27,soldier,โซล-เจอร์,ทหาร,The soldier is brave.,ทหารคนนั้นกล้าหาญ,🪖
-218,27,singer,ซิง-เงอร์,นักร้อง,She wants to be a singer.,เธออยากเป็นนักร้อง,🎤
-219,27,lawyer,ลอ-เยอร์,ทนายความ,He asks a lawyer for help.,เขาขอความช่วยเหลือจากทนายความ,⚖️
-220,28,headache,เฮด-เอค,ปวดหัว,I have a headache.,ฉันปวดหัว,🤕
-221,28,fever,ฟี-เวอร์,ไข้,My son has a fever.,ลูกชายของฉันเป็นไข้,🌡️
-222,28,cough,คอฟ,ไอ,I have a bad cough.,ฉันไอหนักมาก,😷
-223,28,medicine,เมด-ดิ-ซิน,ยา,Take this medicine after meals.,กินยานี้หลังอาหาร,💊
-224,28,pain,เพน,ความเจ็บปวด,I have a pain in my back.,ฉันปวดหลัง,🩹
-225,28,flu,ฟลู,ไข้หวัดใหญ่,Many students have the flu.,นักเรียนหลายคนเป็นไข้หวัดใหญ่,🤧
-226,28,rest,เรสท์,พักผ่อน,You need to rest.,คุณต้องพักผ่อน,🛌
-227,28,exercise,เอ็ก-เซอร์-ไซซ์,ออกกำลังกาย,I exercise every morning.,ฉันออกกำลังกายทุกเช้า,🏋️
-228,28,healthy,เฮล-ธี่,สุขภาพดี,Vegetables keep you healthy.,ผักทำให้สุขภาพดี,💪
-229,28,dentist,เดน-ทิสท์,หมอฟัน,I see the dentist twice a year.,ฉันไปหาหมอฟันปีละสองครั้ง,🦷
-230,29,weather,เวท-เธอร์,อากาศ / สภาพอากาศ,How is the weather today?,วันนี้อากาศเป็นอย่างไร,🌤️
-231,29,sun,ซัน,ดวงอาทิตย์ / แดด,The sun is very strong today.,วันนี้แดดแรงมาก,☀️
-232,29,rain,เรน,ฝน,It rains a lot in September.,เดือนกันยายนฝนตกบ่อย,🌧️
-233,29,wind,วินด์,ลม,The wind is strong at the beach.,ลมที่ชายหาดแรง,🌬️
-234,29,cloud,คลาวด์,เมฆ,There are dark clouds in the sky.,มีเมฆดำบนท้องฟ้า,☁️
-235,29,sky,สกาย,ท้องฟ้า,The sky is clear tonight.,คืนนี้ท้องฟ้าแจ่มใส,🌌
-236,29,warm,วอร์ม,อบอุ่น,The water is warm.,น้ำอุ่น,♨️
-237,29,cool,คูล,เย็นสบาย,It is cool in December.,เดือนธันวาคมอากาศเย็นสบาย,🍃
-238,29,storm,สตอร์ม,พายุ,A storm is coming.,พายุกำลังมา,⛈️
-239,29,season,ซี-เซิ่น,ฤดู,Thailand has a rainy season.,ประเทศไทยมีฤดูฝน,🍂
-240,30,tree,ทรี,ต้นไม้,There is a big tree in our garden.,มีต้นไม้ใหญ่ในสวนของเรา,🌳
-241,30,flower,ฟลาว-เวอร์,ดอกไม้,I give my mother a flower.,ฉันให้ดอกไม้แม่,🌸
-242,30,river,ริฟ-เวอร์,แม่น้ำ,The Chao Phraya is a long river.,แม่น้ำเจ้าพระยาเป็นแม่น้ำที่ยาว,🏞️
-243,30,sea,ซี,ทะเล,We swim in the sea.,เราว่ายน้ำในทะเล,🌊
-244,30,mountain,เมา-เทิ่น,ภูเขา,Doi Inthanon is a high mountain.,ดอยอินทนนท์เป็นภูเขาสูง,⛰️
-245,30,beach,บีช,ชายหาด,Let's go to the beach.,ไปชายหาดกันเถอะ,🏖️
-246,30,island,ไอ-แลนด์,เกาะ,Phuket is a famous island.,ภูเก็ตเป็นเกาะที่มีชื่อเสียง,🏝️
-247,30,moon,มูน,ดวงจันทร์,The moon is bright tonight.,คืนนี้ดวงจันทร์สว่าง,🌕
-248,30,star,สตาร์,ดาว,I can see many stars.,ฉันเห็นดาวเยอะมาก,⭐
-249,30,forest,ฟอ-เรสท์,ป่า,Many animals live in the forest.,สัตว์หลายชนิดอาศัยอยู่ในป่า,🌲
-250,31,play,เพลย์,เล่น,Let's play football after school.,เล่นฟุตบอลกันหลังเลิกเรียนเถอะ,🧸
-251,31,sing,ซิง,ร้องเพลง,We sing a song together.,เราร้องเพลงด้วยกัน,🎶
-252,31,dance,แดนซ์,เต้นรำ,She likes to dance.,เธอชอบเต้นรำ,💃
-253,31,swim,สวิม,ว่ายน้ำ,I can swim very well.,ฉันว่ายน้ำเก่งมาก,🏊
-254,31,watch,ว็อทช์,ดู (ทีวี / หนัง),We watch a movie on Friday night.,เราดูหนังคืนวันศุกร์,👀
-255,31,movie,มู-วี่,ภาพยนตร์ / หนัง,This movie is very funny.,หนังเรื่องนี้ตลกมาก,🎬
-256,31,music,มิว-สิค,ดนตรี / เพลง,I listen to music every day.,ฉันฟังเพลงทุกวัน,🎵
-257,31,game,เกม,เกม,Let's play a game.,มาเล่นเกมกัน,🎮
-258,31,photo,โฟ-โต้,รูปถ่าย,Can you take a photo of us?,ช่วยถ่ายรูปให้เราหน่อยได้ไหม,📷
-259,31,travel,แทรฟ-เวิ่ล,เดินทาง / ท่องเที่ยว,I love to travel.,ฉันชอบท่องเที่ยว,🧳
-260,32,give,กิฟว์,ให้,Please give me the book.,ช่วยส่งหนังสือให้ฉันหน่อย,🎁
-261,32,take,เทค,เอา / หยิบ / ใช้เวลา,Take an umbrella with you.,เอาร่มไปด้วย,🤲
-262,32,make,เมค,ทำ / สร้าง,I make breakfast for my family.,ฉันทำอาหารเช้าให้ครอบครัว,🛠️
-263,32,help,เฮลพ์,ช่วย,Can you help me?,คุณช่วยฉันได้ไหม,🆘
-264,32,want,ว็อนท์,ต้องการ / อยาก,I want some water.,ฉันอยากได้น้ำ,🙋
-265,32,need,นีด,จำเป็น / ต้องมี,I need a new phone.,ฉันต้องการโทรศัพท์เครื่องใหม่,❗
-266,32,like,ไลค์,ชอบ,I like Thai food.,ฉันชอบอาหารไทย,👍
-267,32,know,โน,รู้ / รู้จัก,I know the answer.,ฉันรู้คำตอบ,💡
-268,32,think,ธิงค์,คิด,I think it will rain.,ฉันคิดว่าฝนจะตก,🤔
-269,32,wait,เวท,รอ,Please wait here.,กรุณารอตรงนี้,⏳
-270,33,what,ว็อท,อะไร,What is your name?,คุณชื่ออะไร,❓
-271,33,where,แวร์,ที่ไหน,Where do you live?,คุณอาศัยอยู่ที่ไหน,📍
-272,33,when,เว็น,เมื่อไร,When is your birthday?,วันเกิดคุณคือเมื่อไร,📅
-273,33,who,ฮู,ใคร,Who is that man?,ผู้ชายคนนั้นคือใคร,🧑
-274,33,why,วาย,ทำไม,Why are you late?,ทำไมคุณมาสาย,🤷
-275,33,how,ฮาว,อย่างไร,How do you go to school?,คุณไปโรงเรียนอย่างไร,🙂
-276,33,which,วิช,อันไหน,Which color do you like?,คุณชอบสีไหน,👉
-277,33,how much,ฮาว-มัช,เท่าไร (ราคา / ปริมาณ),How much is this?,อันนี้ราคาเท่าไร,💲
-278,33,how many,ฮาว-เม-นี่,กี่ (จำนวน),How many brothers do you have?,คุณมีพี่น้องผู้ชายกี่คน,🔢
-279,33,question,เควส-ชั่น,คำถาม,Can I ask a question?,ขอถามคำถามได้ไหม,🙋
-280,34,left,เลฟท์,ซ้าย,Turn left at the corner.,เลี้ยวซ้ายที่หัวมุม,⬅️
-281,34,right,ไรท์,ขวา / ถูกต้อง,The bank is on the right.,ธนาคารอยู่ทางขวา,➡️
-282,34,up,อัพ,ขึ้น / ข้างบน,Look up at the sky.,มองขึ้นไปบนท้องฟ้า,⬆️
-283,34,down,ดาวน์,ลง / ข้างล่าง,Please sit down.,เชิญนั่งลง,⬇️
-284,34,near,เนียร์,ใกล้,The station is near my house.,สถานีอยู่ใกล้บ้านฉัน,📌
-285,34,far,ฟาร์,ไกล,Is it far from here?,ไกลจากที่นี่ไหม,🛣️
-286,34,here,เฮียร์,ที่นี่,"Come here, please.",มาที่นี่หน่อย,👇
-287,34,there,แธร์,ที่นั่น,The shop is over there.,ร้านอยู่ตรงโน้น,👉
-288,34,inside,อิน-ไซด์,ข้างใน,Let's wait inside.,รอข้างในกันเถอะ,📦
-289,34,outside,เอาท์-ไซด์,ข้างนอก,The children play outside.,เด็กๆ เล่นข้างนอก,🌳
-290,35,beautiful,บิว-ทิ-ฟูล,สวย / งดงาม,What a beautiful day!,วันนี้ช่างสวยงาม,🌺
-291,35,easy,อี-ซี่,ง่าย,This test is easy.,ข้อสอบนี้ง่าย,🙆
-292,35,difficult,ดิฟ-ฟิ-คัลท์,ยาก,English is not difficult.,ภาษาอังกฤษไม่ยาก,🧗
-293,35,fast,ฟาสท์,เร็ว,The train is very fast.,รถไฟเร็วมาก,⚡
-294,35,slow,สโลว์,ช้า,The turtle is slow.,เต่าเดินช้า,🐢
-295,35,long,ลอง,ยาว / นาน,The river is very long.,แม่น้ำสายนี้ยาวมาก,📏
-296,35,short,ชอร์ท,สั้น / เตี้ย,My hair is short.,ผมของฉันสั้น,✂️
-297,35,clean,คลีน,สะอาด,Keep your room clean.,รักษาห้องให้สะอาด,🧼
-298,35,dirty,เดอร์-ตี้,สกปรก,My shoes are dirty.,รองเท้าของฉันสกปรก,🪣
-299,35,important,อิม-พอร์-แทนท์,สำคัญ,Family is important.,ครอบครัวเป็นสิ่งสำคัญ,🔑
-300,36,office,ออฟ-ฟิส,สำนักงาน / ออฟฟิศ,I work in a small office.,ฉันทำงานในออฟฟิศเล็กๆ,🏢
-301,36,boss,บอส,หัวหน้า / เจ้านาย,My boss is very kind.,หัวหน้าของฉันใจดีมาก,👔
-302,36,meeting,มี-ติง,การประชุม,We have a meeting at ten.,เรามีประชุมตอนสิบโมง,👥
-303,36,salary,แซล-ลา-รี่,เงินเดือน,My salary comes on the last day of the month.,เงินเดือนของฉันออกวันสุดท้ายของเดือน,💵
-304,36,job,จ็อบ,งาน / อาชีพ,I am looking for a new job.,ฉันกำลังหางานใหม่,💼
-305,36,colleague,คอล-ลีก,เพื่อนร่วมงาน,My colleagues are friendly.,เพื่อนร่วมงานของฉันเป็นกันเอง,🤝
-306,36,customer,คัส-เทอ-เมอร์,ลูกค้า,The customer is waiting outside.,ลูกค้ากำลังรออยู่ข้างนอก,🛍️
-307,36,email,อี-เมล,อีเมล,I will send you an email.,ฉันจะส่งอีเมลให้คุณ,📧
-308,36,deadline,เดด-ไลน์,กำหนดส่ง,The deadline is on Friday.,กำหนดส่งคือวันศุกร์,⏰
-309,36,interview,อิน-เทอ-วิว,การสัมภาษณ์,I have a job interview tomorrow.,พรุ่งนี้ฉันมีสัมภาษณ์งาน,🎤
-310,37,account,อะ-เคานท์,บัญชี,I opened a bank account.,ฉันเปิดบัญชีธนาคาร,🏦
-311,37,cash,แคช,เงินสด,Do you accept cash?,คุณรับเงินสดไหม,💰
-312,37,card,คาร์ด,บัตร,I pay by card.,ฉันจ่ายด้วยบัตร,💳
-313,37,save,เซฟ,เก็บออม / ประหยัด,I save money every month.,ฉันเก็บเงินทุกเดือน,🐷
-314,37,spend,สเปนด์,ใช้จ่าย / ใช้เงิน,I spend too much on coffee.,ฉันใช้เงินกับกาแฟมากเกินไป,💸
-315,37,borrow,บอร์-โร่,ยืม,Can I borrow your pen?,ขอยืมปากกาของคุณได้ไหม,🤲
-316,37,lend,เลนด์,ให้ยืม,I can lend you some money.,ฉันให้คุณยืมเงินได้บ้าง,👐
-317,37,bill,บิล,บิล / ค่าใช้จ่าย,The electricity bill is high this month.,ค่าไฟเดือนนี้สูง,🧾
-318,37,receipt,รี-ซีท,ใบเสร็จ,Please keep the receipt.,กรุณาเก็บใบเสร็จไว้,📄
-319,37,discount,ดิส-เคานท์,ส่วนลด,Is there a discount today?,วันนี้มีส่วนลดไหม,🏷️
-320,38,passport,พาส-พอร์ต,หนังสือเดินทาง,Please show your passport.,กรุณาแสดงหนังสือเดินทาง,🛂
-321,38,luggage,ลัก-เกจ,กระเป๋าเดินทาง / สัมภาระ,My luggage is very heavy.,กระเป๋าเดินทางของฉันหนักมาก,🛄
-322,38,airport,แอร์-พอร์ต,สนามบิน,The airport is far from the city.,สนามบินอยู่ไกลจากตัวเมือง,🛫
-323,38,flight,ไฟลท์,เที่ยวบิน,My flight leaves at noon.,เที่ยวบินของฉันออกตอนเที่ยง,✈️
-324,38,arrive,อะ-ไรฟว์,มาถึง,We arrive in Chiang Mai tonight.,คืนนี้เราไปถึงเชียงใหม่,🛬
-325,38,reservation,เร-เซอ-เว-ชั่น,การจอง,I have a reservation for two people.,ฉันจองโต๊ะไว้สองที่,📝
-326,38,tourist,ทัวร์-ริสต์,นักท่องเที่ยว,Many tourists visit Phuket.,นักท่องเที่ยวหลายคนไปเที่ยวภูเก็ต,📸
-327,38,map,แมพ,แผนที่,Do you have a map of the city?,คุณมีแผนที่เมืองไหม,🗺️
-328,38,guide,ไกด์,ไกด์ / คนนำเที่ยว,Our guide speaks English.,ไกด์ของเราพูดภาษาอังกฤษได้,🚩
-329,38,check in,เช็ก-อิน,เช็กอิน / เข้าที่พัก,We check in at two o'clock.,เราเช็กอินตอนบ่ายสองโมง,🛎️
-330,39,computer,คอม-พิว-เตอร์,คอมพิวเตอร์,I use a computer at work.,ฉันใช้คอมพิวเตอร์ที่ทำงาน,💻
-331,39,phone,โฟน,โทรศัพท์,My phone is on the table.,โทรศัพท์ของฉันอยู่บนโต๊ะ,📱
-332,39,internet,อิน-เทอร์-เน็ต,อินเทอร์เน็ต,The internet is slow today.,วันนี้อินเทอร์เน็ตช้า,🌐
-333,39,wifi,ไว-ไฟ,ไวไฟ,What is the wifi password?,รหัสไวไฟคืออะไร,📶
-334,39,password,แพส-เวิร์ด,รหัสผ่าน,Do not share your password.,อย่าบอกรหัสผ่านของคุณให้ใคร,🔑
-335,39,download,ดาวน์-โหลด,ดาวน์โหลด,I download the app for free.,ฉันดาวน์โหลดแอปฟรี,⬇️
-336,39,battery,แบท-เท-รี่,แบตเตอรี่,My battery is almost empty.,แบตเตอรี่ของฉันเกือบหมด,🔋
-337,39,charge,ชาร์จ,ชาร์จ (แบต),I charge my phone every night.,ฉันชาร์จโทรศัพท์ทุกคืน,🔌
-338,39,screen,สครีน,หน้าจอ,The screen is broken.,หน้าจอแตก,🖥️
-339,39,app,แอ็พ,แอป,This app is very useful.,แอปนี้มีประโยชน์มาก,📲
-340,40,message,เมส-เสจ,ข้อความ,I sent you a message.,ฉันส่งข้อความหาคุณแล้ว,💬
-341,40,post,โพสต์,โพสต์,She posts a photo every day.,เธอโพสต์รูปทุกวัน,📤
-342,40,share,แชร์,แชร์ / แบ่งปัน,Please share this video.,ช่วยแชร์วิดีโอนี้หน่อย,🔄
-343,40,follow,ฟอล-โล่,ติดตาม / ตาม,I follow her on social media.,ฉันติดตามเธอในโซเชียลมีเดีย,👣
-344,40,video,วิ-ดี-โอ,วิดีโอ,This video is only one minute long.,วิดีโอนี้ยาวแค่หนึ่งนาที,🎥
-345,40,comment,คอม-เมนท์,คอมเมนต์,Thank you for your comment.,ขอบคุณสำหรับคอมเมนต์ของคุณ,🗨️
-346,40,online,ออน-ไลน์,ออนไลน์,I study English online.,ฉันเรียนภาษาอังกฤษออนไลน์,🟢
-347,40,link,ลิงก์,ลิงก์,I will send you the link.,ฉันจะส่งลิงก์ให้,🔗
-348,40,search,เสิร์ช,ค้นหา,I search for the word on my phone.,ฉันค้นหาคำนี้ในโทรศัพท์,🔍
-349,40,famous,เฟ-เมิส,มีชื่อเสียง / ดัง,This singer is very famous.,นักร้องคนนี้ดังมาก,🌟
-350,41,kind,ไคนด์,ใจดี,My teacher is very kind.,ครูของฉันใจดีมาก,💖
-351,41,polite,โพ-ไลท์,สุภาพ,He is always polite.,เขาสุภาพเสมอ,🙏
-352,41,lazy,เล-ซี่,ขี้เกียจ,I feel lazy on Sunday.,ฉันรู้สึกขี้เกียจวันอาทิตย์,🦥
-353,41,brave,เบรฟ,กล้าหาญ,The soldier is brave.,ทหารคนนั้นกล้าหาญ,🦁
-354,41,shy,ชาย,ขี้อาย,She is shy with new people.,เธอขี้อายเวลาเจอคนใหม่,🙈
-355,41,funny,ฟัน-นี่,ตลก,My brother is very funny.,พี่ชายของฉันตลกมาก,😂
-356,41,honest,ออน-เนสท์,ซื่อสัตย์,Please be honest with me.,กรุณาซื่อสัตย์กับฉัน,🤞
-357,41,patient,เพ-เชิ่นท์,อดทน / ใจเย็น,"Be patient, it takes time.",ใจเย็นๆ นะ ต้องใช้เวลา,🧘
-358,41,smart,สมาร์ท,ฉลาด,She is a smart student.,เธอเป็นนักเรียนที่ฉลาด,🧠
-359,41,careful,แคร์-ฟุล,ระมัดระวัง,Be careful on the road.,ระวังบนถนนด้วยนะ,⚠️
-360,42,agree,อะ-กรี,เห็นด้วย,I agree with you.,ฉันเห็นด้วยกับคุณ,🤝
-361,42,disagree,ดิส-อะ-กรี,ไม่เห็นด้วย,I disagree with that idea.,ฉันไม่เห็นด้วยกับความคิดนั้น,🙅
-362,42,believe,บิ-ลีฟ,เชื่อ,I believe you.,ฉันเชื่อคุณ,✨
-363,42,prefer,พริ-เฟอร์,ชอบมากกว่า,I prefer tea to coffee.,ฉันชอบชามากกว่ากาแฟ,⚖️
-364,42,idea,ไอ-เดีย,ความคิด / ไอเดีย,That is a good idea.,นั่นเป็นความคิดที่ดี,🧩
-365,42,opinion,โอ-พิน-เนี่ยน,ความคิดเห็น,What is your opinion?,คุณคิดเห็นอย่างไร,🗳️
-366,42,maybe,เมย์-บี,บางที / อาจจะ,Maybe we can go tomorrow.,บางทีพรุ่งนี้เราไปได้,🤷
-367,42,probably,พร็อบ-บะ-บลี่,น่าจะ,It will probably rain tonight.,คืนนี้น่าจะฝนตก,🌧️
-368,42,sure,ชัวร์,แน่ใจ,Are you sure?,คุณแน่ใจไหม,✅
-369,42,true,ทรู,จริง / ถูกต้อง,Is that true?,นั่นเรื่องจริงไหม,☑️
-370,43,rent,เรนท์,เช่า / ค่าเช่า,I rent a small room.,ฉันเช่าห้องเล็กๆ,🔑
-371,43,apartment,อะ-พาร์ท-เมนท์,อพาร์ตเมนต์,My apartment is on the fifth floor.,อพาร์ตเมนต์ของฉันอยู่ชั้นห้า,🏬
-372,43,floor,ฟลอร์,พื้น / ชั้น,The kitchen floor is wet.,พื้นห้องครัวเปียก,🟫
-373,43,garden,การ์-เด้น,สวน,We have a small garden.,เรามีสวนเล็กๆ,🌷
-374,43,furniture,เฟอร์-นิ-เจอร์,เฟอร์นิเจอร์,We need new furniture.,เราต้องการเฟอร์นิเจอร์ใหม่,🛋️
-375,43,elevator,เอล-ลิ-เว-เตอร์,ลิฟต์,The elevator is broken.,ลิฟต์เสีย,🛗
-376,43,address,แอด-เดรส,ที่อยู่,What is your address?,ที่อยู่ของคุณคืออะไร,📮
-377,43,move,มูฟ,ย้าย,We move to a new house next month.,เดือนหน้าเราย้ายไปบ้านหลังใหม่,📦
-378,43,noisy,นอย-ซี่,เสียงดัง,The street is very noisy.,ถนนเสียงดังมาก,📢
-379,43,quiet,ไควท์,เงียบ,Please be quiet in the library.,กรุณาเงียบในห้องสมุด,🤫
-380,44,decide,ดิ-ไซด์,ตัดสินใจ,I decide to study every day.,ฉันตัดสินใจเรียนทุกวัน,🎯
-381,44,try,ไทร,ลอง / พยายาม,Please try this dish.,ลองจานนี้ดูนะ,💪
-382,44,learn,เลิร์น,เรียนรู้,I learn ten new words a day.,ฉันเรียนรู้คำใหม่สิบคำต่อวัน,🎓
-383,44,remember,ริ-เมม-เบอร์,จำได้ / จำ,Do you remember my name?,คุณจำชื่อฉันได้ไหม,💭
-384,44,forget,ฟอร์-เกท,ลืม,I forget my keys every morning.,ฉันลืมกุญแจทุกเช้า,❌
-385,44,choose,ชูส,เลือก,Choose one color.,เลือกหนึ่งสี,👆
-386,44,start,สตาร์ท,เริ่ม,The class starts at nine.,คลาสเริ่มตอนเก้าโมง,▶️
-387,44,finish,ฟิน-นิช,เสร็จ / จบ,I finish work at six.,ฉันเลิกงานตอนหกโมง,🏁
-388,44,change,เชนจ์,เปลี่ยน,I want to change my plan.,ฉันอยากเปลี่ยนแผน,🔀
-389,44,invite,อิน-ไวท์,เชิญ / ชวน,I invite my friends to dinner.,ฉันชวนเพื่อนมากินข้าวเย็น,💌
-390,45,always,ออล-เวย์ส,เสมอ,I always drink water in the morning.,ฉันดื่มน้ำทุกเช้าเสมอ,♾️
-391,45,usually,ยู-ฌู-อะ-ลี่,ปกติ / มักจะ,I usually wake up at six.,ฉันมักจะตื่นหกโมง,🕕
-392,45,often,ออฟ-เฟิน,บ่อยๆ,We often eat noodles.,เรากินก๋วยเตี๋ยวบ่อยๆ,🔁
-393,45,sometimes,ซัม-ไทมส์,บางครั้ง,Sometimes I walk to work.,บางครั้งฉันเดินไปทำงาน,🌗
-394,45,never,เนฟ-เวอร์,ไม่เคย,I never drink coffee at night.,ฉันไม่เคยดื่มกาแฟตอนกลางคืน,🚫
-395,45,because,บี-คอส,เพราะ,I am happy because it is Friday.,ฉันมีความสุขเพราะวันนี้วันศุกร์,👉
-396,45,but,บัท,แต่,"I like tea, but I do not like coffee.",ฉันชอบชา แต่ไม่ชอบกาแฟ,↔️
-397,45,so,โซ,ดังนั้น / เลย,"It is late, so I go home.",ดึกแล้ว ฉันเลยกลับบ้าน,➡️
-398,45,also,ออล-โซ,ด้วย / ก็เช่นกัน,She also speaks Chinese.,เธอพูดภาษาจีนได้ด้วย,➕
-399,45,again,อะ-เกน,อีกครั้ง,Please say it again.,กรุณาพูดอีกครั้ง,↩️
+110,18,car,คาร์,รถยนต์,My father has a white car.,พ่อของฉันมีรถสีขาว,🚗
+111,18,bus,บัส,รถบัส / รถเมล์,The bus is late again.,รถเมล์มาสายอีกแล้ว,🚌
+112,18,train,เทรน,รถไฟ,We take the train to Chiang Mai.,เรานั่งรถไฟไปเชียงใหม่,🚆
+113,18,taxi,แท็ก-ซี่,แท็กซี่,Let's take a taxi.,นั่งแท็กซี่กันเถอะ,🚕
+114,18,motorcycle,โม-เตอร์-ไซ-เคิ่ล,รถมอเตอร์ไซค์,He rides a motorcycle to work.,เขาขี่มอเตอร์ไซค์ไปทำงาน,🏍️
+115,18,bicycle,ไบ-ซิ-เคิ่ล,จักรยาน,I ride my bicycle in the park.,ฉันปั่นจักรยานในสวนสาธารณะ,🚲
+116,18,plane,เพลน,เครื่องบิน,The plane leaves at noon.,เครื่องบินออกตอนเที่ยง,✈️
+117,18,boat,โบท,เรือ,We go to the island by boat.,เราไปเกาะด้วยเรือ,⛵
+118,18,road,โรด,ถนน,This road is very busy.,ถนนสายนี้รถติดมาก,🛣️
+119,18,ticket,ทิค-เก็ท,ตั๋ว,"One ticket to Bangkok, please.",ขอตั๋วไปกรุงเทพฯ หนึ่งใบครับ,🎫
+120,20,market,มาร์-เก็ต,ตลาด,Mom buys fish at the market.,แม่ซื้อปลาที่ตลาด,🏪
+121,20,hospital,ฮอส-พิ-ทัล,โรงพยาบาล,She works at the hospital.,เธอทำงานที่โรงพยาบาล,🏥
+122,20,bank,แบงค์,ธนาคาร,The bank opens at eight thirty.,ธนาคารเปิดแปดโมงครึ่ง,🏦
+123,20,shop,ช็อป,ร้านค้า,This shop sells shoes.,ร้านนี้ขายรองเท้า,🏬
+124,20,restaurant,เรส-เทอ-รองท์,ร้านอาหาร,This restaurant has good noodles.,ร้านอาหารนี้มีก๋วยเตี๋ยวอร่อย,🍽️
+125,20,temple,เทม-เพิ่ล,วัด,We go to the temple on Sunday.,เราไปวัดวันอาทิตย์,🛕
+126,20,park,พาร์ค,สวนสาธารณะ,Children play in the park.,เด็กๆ เล่นในสวนสาธารณะ,🏞️
+127,20,hotel,โฮ-เทล,โรงแรม,Our hotel is near the beach.,โรงแรมของเราอยู่ใกล้ชายหาด,🏨
+128,20,street,สตรีท,ถนน (ในเมือง),There are many shops on this street.,ถนนนี้มีร้านค้าเยอะ,🛤️
+129,20,city,ซิ-ตี้,เมือง,Bangkok is a big city.,กรุงเทพฯ เป็นเมืองใหญ่,🏙️
+130,21,buy,บาย,ซื้อ,I want to buy a new bag.,ฉันอยากซื้อกระเป๋าใบใหม่,🛍️
+131,21,sell,เซล,ขาย,They sell fruit at the market.,พวกเขาขายผลไม้ที่ตลาด,🏷️
+132,21,money,มัน-นี่,เงิน,I don't have much money.,ฉันมีเงินไม่มาก,💰
+133,21,price,ไพรซ์,ราคา,What is the price of this shirt?,เสื้อตัวนี้ราคาเท่าไร,💲
+134,21,cheap,ชีพ,ถูก (ราคา),Street food is cheap.,อาหารริมทางราคาถูก,🪙
+135,21,expensive,เอ็กซ์-เพน-ซิฟ,แพง,This phone is expensive.,โทรศัพท์เครื่องนี้แพง,💎
+136,21,baht,บาท,บาท,It costs fifty baht.,ราคาห้าสิบบาท,💵
+137,21,pay,เพ,จ่าย,Can I pay by card?,จ่ายด้วยบัตรได้ไหม,💳
+138,21,open,โอ-เพ่น,เปิด,The shop is open now.,ร้านเปิดแล้ว,🔓
+139,21,close,โคลส,ปิด,The market closes at six.,ตลาดปิดหกโมงเย็น,🔒
+140,23,today,ทู-เดย์,วันนี้,Today is my birthday.,วันนี้วันเกิดของฉัน,📍
+141,23,tomorrow,ทู-มอร์-โร่ว์,พรุ่งนี้,See you tomorrow.,เจอกันพรุ่งนี้,⏭️
+142,23,yesterday,เยส-เตอร์-เดย์,เมื่อวาน,I was sick yesterday.,เมื่อวานฉันป่วย,⏮️
+143,23,week,วีค,สัปดาห์,I go swimming once a week.,ฉันไปว่ายน้ำสัปดาห์ละครั้ง,🗓️
+144,23,month,มันธ์,เดือน,My birthday is next month.,วันเกิดของฉันคือเดือนหน้า,📆
+145,23,year,เยียร์,ปี,I am ten years old.,ฉันอายุสิบปี,🎉
+146,23,hour,เอา-เออร์,ชั่วโมง,The trip takes one hour.,การเดินทางใช้เวลาหนึ่งชั่วโมง,⌛
+147,23,minute,มิน-นิท,นาที,The bus comes in five minutes.,รถเมล์จะมาในอีกห้านาที,⏱️
+148,23,night,ไนท์,กลางคืน,"Good night, sleep well.",ราตรีสวัสดิ์ หลับฝันดี,🌙
+149,23,afternoon,อาฟ-เตอร์-นูน,ตอนบ่าย,"Good afternoon, everyone.",สวัสดีตอนบ่ายทุกคน,🌇
+150,24,Monday,มัน-เดย์,วันจันทร์,School starts on Monday.,โรงเรียนเปิดวันจันทร์,🟡
+151,24,Tuesday,ทิวส์-เดย์,วันอังคาร,I have a test on Tuesday.,ฉันมีสอบวันอังคาร,🩷
+152,24,Wednesday,เวนส์-เดย์,วันพุธ,Wednesday is in the middle of the week.,วันพุธอยู่กลางสัปดาห์,🟢
+153,24,Thursday,เธิร์ส-เดย์,วันพฤหัสบดี,We play football on Thursday.,เราเล่นฟุตบอลวันพฤหัสบดี,🟠
+154,24,Friday,ฟราย-เดย์,วันศุกร์,Friday is my favorite day.,วันศุกร์เป็นวันที่ฉันชอบที่สุด,🔵
+155,24,Saturday,แซท-เทอร์-เดย์,วันเสาร์,I get up late on Saturday.,ฉันตื่นสายวันเสาร์,🟣
+156,24,Sunday,ซัน-เดย์,วันอาทิตย์,On Sunday we visit Grandma.,วันอาทิตย์เราไปเยี่ยมยาย,🔴
+157,24,weekend,วีค-เอนด์,วันหยุดสุดสัปดาห์,What do you do on the weekend?,คุณทำอะไรวันเสาร์อาทิตย์,🏖️
+158,24,day,เดย์,วัน,Have a nice day!,ขอให้เป็นวันที่ดี,🌞
+159,24,holiday,ฮอล-ลิ-เดย์,วันหยุด,Songkran is a long holiday.,สงกรานต์เป็นวันหยุดยาว,🎊
+160,25,noodles,นู-เดิ้ลส์,ก๋วยเตี๋ยว / เส้น,I eat noodles for lunch.,ฉันกินก๋วยเตี๋ยวเป็นมื้อกลางวัน,🍜
+161,25,soup,ซุป,ซุป / แกงจืด,This soup is too hot.,ซุปนี้ร้อนเกินไป,🥣
+162,25,bread,เบรด,ขนมปัง,I have bread and eggs for breakfast.,ฉันกินขนมปังกับไข่เป็นอาหารเช้า,🍞
+163,25,milk,มิลค์,นม,Children drink milk every day.,เด็กๆ ดื่มนมทุกวัน,🥛
+164,25,coffee,คอฟ-ฟี่,กาแฟ,My father drinks coffee in the morning.,พ่อดื่มกาแฟตอนเช้า,☕
+165,25,tea,ที,ชา,Would you like some tea?,รับชาไหมคะ,🍵
+166,25,juice,จูส,น้ำผลไม้,"I'd like orange juice, please.",ขอน้ำส้มครับ,🧃
+167,25,ice,ไอซ์,น้ำแข็ง,"No ice, please.",ไม่ใส่น้ำแข็งครับ,🧊
+168,25,sugar,ชู-การ์,น้ำตาล,"Coffee with no sugar, please.",กาแฟไม่ใส่น้ำตาลครับ,🍬
+169,25,salt,ซอลท์,เกลือ,Add a little salt.,ใส่เกลือนิดหน่อย,🧂
+170,27,cook,คุ๊ก,ทำอาหาร,My mother cooks dinner every day.,แม่ทำอาหารเย็นทุกวัน,🍲
+171,27,cup,คัพ,ถ้วย,"A cup of coffee, please.",ขอกาแฟหนึ่งแก้ว,☕
+172,27,plate,เพลท,จาน,Put the rice on a plate.,ตักข้าวใส่จาน,🍽️
+173,27,bowl,โบวล์,ชาม,A bowl of noodles costs forty baht.,ก๋วยเตี๋ยวชามละสี่สิบบาท,🥣
+174,27,spoon,สปูน,ช้อน,Thai people eat with a spoon and fork.,คนไทยกินข้าวด้วยช้อนส้อม,🥄
+175,27,fork,ฟอร์ค,ส้อม,Can I have a fork?,ขอส้อมหน่อยได้ไหม,🍴
+176,27,knife,ไนฟ์,มีด,Be careful with the knife.,ระวังมีดด้วย,🔪
+177,27,glass,กลาส,แก้ว,"A glass of water, please.",ขอน้ำหนึ่งแก้ว,🥃
+178,27,bottle,บ็อท-เทิ่ล,ขวด,I buy a bottle of water.,ฉันซื้อน้ำหนึ่งขวด,🍾
+179,27,refrigerator,รี-ฟริจ-จะ-เร-เตอร์,ตู้เย็น,The milk is in the refrigerator.,นมอยู่ในตู้เย็น,❄️
+180,28,go,โก,ไป,I go to the market every morning.,ฉันไปตลาดทุกเช้า,➡️
+181,28,come,คัม,มา,Come to my house on Sunday.,มาบ้านฉันวันอาทิตย์นะ,⬅️
+182,28,see,ซี,เห็น,I can see a bird in the tree.,ฉันเห็นนกบนต้นไม้,👀
+183,28,look,ลุค,มอง / ดู,Look at the board.,มองที่กระดาน,🔍
+184,28,listen,ลิส-เซิ่น,ฟัง,Listen to the teacher.,ฟังครูนะ,🎧
+185,28,speak,สปีค,พูด,Can you speak English?,คุณพูดภาษาอังกฤษได้ไหม,🗣️
+186,28,write,ไรท์,เขียน,Write your name here.,เขียนชื่อของคุณตรงนี้,✍️
+187,28,sit,ซิท,นั่ง,Please sit here.,เชิญนั่งตรงนี้,🧘
+188,28,stand,สแตนด์,ยืน,"Stand up, please.",ลุกขึ้นยืนด้วย,🧍
+189,28,run,รัน,วิ่ง,I run in the park every evening.,ฉันวิ่งในสวนทุกเย็น,🏃
+190,29,man,แมน,ผู้ชาย,That man is my teacher.,ผู้ชายคนนั้นเป็นครูของฉัน,👨
+191,29,woman,วู-เมิ่น,ผู้หญิง,The woman sells flowers.,ผู้หญิงคนนั้นขายดอกไม้,👩
+192,29,boy,บอย,เด็กผู้ชาย,The boy is playing football.,เด็กผู้ชายกำลังเล่นฟุตบอล,👦
+193,29,girl,เกิร์ล,เด็กผู้หญิง,The girl is reading a book.,เด็กผู้หญิงกำลังอ่านหนังสือ,👧
+194,29,child,ไชลด์,เด็ก,Every child needs love.,เด็กทุกคนต้องการความรัก,🧒
+195,29,son,ซัน,ลูกชาย,Their son is five years old.,ลูกชายของพวกเขาอายุห้าขวบ,👨‍👦
+196,29,daughter,ดอ-เทอร์,ลูกสาว,My daughter likes to draw.,ลูกสาวของฉันชอบวาดรูป,👧
+197,29,husband,ฮัส-แบนด์,สามี,Her husband is a doctor.,สามีของเธอเป็นหมอ,🤵
+198,29,wife,ไวฟ์,ภรรยา,His wife is a teacher.,ภรรยาของเขาเป็นครู,👰
+199,29,neighbor,เน-เบอร์,เพื่อนบ้าน,Our neighbor has a big dog.,เพื่อนบ้านของเรามีสุนัขตัวใหญ่,🏘️
+200,31,happy,แฮป-ปี้,มีความสุข / ดีใจ,I am happy to see you.,ฉันดีใจที่ได้เจอคุณ,😊
+201,31,sad,แซด,เศร้า,She is sad today.,วันนี้เธอเศร้า,😢
+202,31,angry,แอง-กรี้,โกรธ,Don't be angry.,อย่าโกรธนะ,😠
+203,31,tired,ไท-เอิร์ด,เหนื่อย,I am tired after work.,ฉันเหนื่อยหลังเลิกงาน,😩
+204,31,scared,สแกร์ด,กลัว,My sister is scared of dogs.,น้องสาวของฉันกลัวสุนัข,😨
+205,31,excited,เอ็ก-ไซ-ทิด,ตื่นเต้น,The children are excited about the trip.,เด็กๆ ตื่นเต้นกับการไปเที่ยว,🤩
+206,31,bored,บอร์ด,เบื่อ,I am bored. Let's go out.,ฉันเบื่อ ออกไปข้างนอกกันเถอะ,🥱
+207,31,sick,ซิค,ป่วย,He is sick and stays at home.,เขาป่วยเลยอยู่บ้าน,🤒
+208,31,fine,ไฟน์,สบายดี,"I'm fine, thank you.",ฉันสบายดี ขอบคุณ,🙆
+209,31,love,เลิฟ,รัก,I love my family.,ฉันรักครอบครัวของฉัน,❤️
+210,32,doctor,ด็อค-เตอร์,หมอ / แพทย์,The doctor is very kind.,คุณหมอใจดีมาก,👨‍⚕️
+211,32,nurse,เนิร์ส,พยาบาล,The nurse helps the patients.,พยาบาลช่วยดูแลผู้ป่วย,👩‍⚕️
+212,32,police,พะ-ลีส,ตำรวจ,Call the police!,โทรเรียกตำรวจ,👮
+213,32,farmer,ฟาร์-เมอร์,ชาวนา / เกษตรกร,The farmer grows rice.,ชาวนาปลูกข้าว,👨‍🌾
+214,32,driver,ไดร-เวอร์,คนขับรถ,The bus driver is friendly.,คนขับรถเมล์เป็นมิตร,🚖
+215,32,chef,เชฟ,พ่อครัว / เชฟ,The chef makes great curry.,เชฟทำแกงอร่อยมาก,👨‍🍳
+216,32,engineer,เอน-จิ-เนียร์,วิศวกร,My brother is an engineer.,พี่ชายของฉันเป็นวิศวกร,👷
+217,32,soldier,โซล-เจอร์,ทหาร,The soldier is brave.,ทหารคนนั้นกล้าหาญ,🪖
+218,32,singer,ซิง-เงอร์,นักร้อง,She wants to be a singer.,เธออยากเป็นนักร้อง,🎤
+219,32,lawyer,ลอ-เยอร์,ทนายความ,He asks a lawyer for help.,เขาขอความช่วยเหลือจากทนายความ,⚖️
+220,34,headache,เฮด-เอค,ปวดหัว,I have a headache.,ฉันปวดหัว,🤕
+221,34,fever,ฟี-เวอร์,ไข้,My son has a fever.,ลูกชายของฉันเป็นไข้,🌡️
+222,34,cough,คอฟ,ไอ,I have a bad cough.,ฉันไอหนักมาก,😷
+223,34,medicine,เมด-ดิ-ซิน,ยา,Take this medicine after meals.,กินยานี้หลังอาหาร,💊
+224,34,pain,เพน,ความเจ็บปวด,I have a pain in my back.,ฉันปวดหลัง,🩹
+225,34,flu,ฟลู,ไข้หวัดใหญ่,Many students have the flu.,นักเรียนหลายคนเป็นไข้หวัดใหญ่,🤧
+226,34,rest,เรสท์,พักผ่อน,You need to rest.,คุณต้องพักผ่อน,🛌
+227,34,exercise,เอ็ก-เซอร์-ไซซ์,ออกกำลังกาย,I exercise every morning.,ฉันออกกำลังกายทุกเช้า,🏋️
+228,34,healthy,เฮล-ธี่,สุขภาพดี,Vegetables keep you healthy.,ผักทำให้สุขภาพดี,💪
+229,34,dentist,เดน-ทิสท์,หมอฟัน,I see the dentist twice a year.,ฉันไปหาหมอฟันปีละสองครั้ง,🦷
+230,36,weather,เวท-เธอร์,อากาศ / สภาพอากาศ,How is the weather today?,วันนี้อากาศเป็นอย่างไร,🌤️
+231,36,sun,ซัน,ดวงอาทิตย์ / แดด,The sun is very strong today.,วันนี้แดดแรงมาก,☀️
+232,36,rain,เรน,ฝน,It rains a lot in September.,เดือนกันยายนฝนตกบ่อย,🌧️
+233,36,wind,วินด์,ลม,The wind is strong at the beach.,ลมที่ชายหาดแรง,🌬️
+234,36,cloud,คลาวด์,เมฆ,There are dark clouds in the sky.,มีเมฆดำบนท้องฟ้า,☁️
+235,36,sky,สกาย,ท้องฟ้า,The sky is clear tonight.,คืนนี้ท้องฟ้าแจ่มใส,🌌
+236,36,warm,วอร์ม,อบอุ่น,The water is warm.,น้ำอุ่น,♨️
+237,36,cool,คูล,เย็นสบาย,It is cool in December.,เดือนธันวาคมอากาศเย็นสบาย,🍃
+238,36,storm,สตอร์ม,พายุ,A storm is coming.,พายุกำลังมา,⛈️
+239,36,season,ซี-เซิ่น,ฤดู,Thailand has a rainy season.,ประเทศไทยมีฤดูฝน,🍂
+240,37,tree,ทรี,ต้นไม้,There is a big tree in our garden.,มีต้นไม้ใหญ่ในสวนของเรา,🌳
+241,37,flower,ฟลาว-เวอร์,ดอกไม้,I give my mother a flower.,ฉันให้ดอกไม้แม่,🌸
+242,37,river,ริฟ-เวอร์,แม่น้ำ,The Chao Phraya is a long river.,แม่น้ำเจ้าพระยาเป็นแม่น้ำที่ยาว,🏞️
+243,37,sea,ซี,ทะเล,We swim in the sea.,เราว่ายน้ำในทะเล,🌊
+244,37,mountain,เมา-เทิ่น,ภูเขา,Doi Inthanon is a high mountain.,ดอยอินทนนท์เป็นภูเขาสูง,⛰️
+245,37,beach,บีช,ชายหาด,Let's go to the beach.,ไปชายหาดกันเถอะ,🏖️
+246,37,island,ไอ-แลนด์,เกาะ,Phuket is a famous island.,ภูเก็ตเป็นเกาะที่มีชื่อเสียง,🏝️
+247,37,moon,มูน,ดวงจันทร์,The moon is bright tonight.,คืนนี้ดวงจันทร์สว่าง,🌕
+248,37,star,สตาร์,ดาว,I can see many stars.,ฉันเห็นดาวเยอะมาก,⭐
+249,37,forest,ฟอ-เรสท์,ป่า,Many animals live in the forest.,สัตว์หลายชนิดอาศัยอยู่ในป่า,🌲
+250,39,play,เพลย์,เล่น,Let's play football after school.,เล่นฟุตบอลกันหลังเลิกเรียนเถอะ,🧸
+251,39,sing,ซิง,ร้องเพลง,We sing a song together.,เราร้องเพลงด้วยกัน,🎶
+252,39,dance,แดนซ์,เต้นรำ,She likes to dance.,เธอชอบเต้นรำ,💃
+253,39,swim,สวิม,ว่ายน้ำ,I can swim very well.,ฉันว่ายน้ำเก่งมาก,🏊
+254,39,watch,ว็อทช์,ดู (ทีวี / หนัง),We watch a movie on Friday night.,เราดูหนังคืนวันศุกร์,👀
+255,39,movie,มู-วี่,ภาพยนตร์ / หนัง,This movie is very funny.,หนังเรื่องนี้ตลกมาก,🎬
+256,39,music,มิว-สิค,ดนตรี / เพลง,I listen to music every day.,ฉันฟังเพลงทุกวัน,🎵
+257,39,game,เกม,เกม,Let's play a game.,มาเล่นเกมกัน,🎮
+258,39,photo,โฟ-โต้,รูปถ่าย,Can you take a photo of us?,ช่วยถ่ายรูปให้เราหน่อยได้ไหม,📷
+259,39,travel,แทรฟ-เวิ่ล,เดินทาง / ท่องเที่ยว,I love to travel.,ฉันชอบท่องเที่ยว,🧳
+260,41,give,กิฟว์,ให้,Please give me the book.,ช่วยส่งหนังสือให้ฉันหน่อย,🎁
+261,41,take,เทค,เอา / หยิบ / ใช้เวลา,Take an umbrella with you.,เอาร่มไปด้วย,🤲
+262,41,make,เมค,ทำ / สร้าง,I make breakfast for my family.,ฉันทำอาหารเช้าให้ครอบครัว,🛠️
+263,41,help,เฮลพ์,ช่วย,Can you help me?,คุณช่วยฉันได้ไหม,🆘
+264,41,want,ว็อนท์,ต้องการ / อยาก,I want some water.,ฉันอยากได้น้ำ,🙋
+265,41,need,นีด,จำเป็น / ต้องมี,I need a new phone.,ฉันต้องการโทรศัพท์เครื่องใหม่,❗
+266,41,like,ไลค์,ชอบ,I like Thai food.,ฉันชอบอาหารไทย,👍
+267,41,know,โน,รู้ / รู้จัก,I know the answer.,ฉันรู้คำตอบ,💡
+268,41,think,ธิงค์,คิด,I think it will rain.,ฉันคิดว่าฝนจะตก,🤔
+269,41,wait,เวท,รอ,Please wait here.,กรุณารอตรงนี้,⏳
+270,42,what,ว็อท,อะไร,What is your name?,คุณชื่ออะไร,❓
+271,42,where,แวร์,ที่ไหน,Where do you live?,คุณอาศัยอยู่ที่ไหน,📍
+272,42,when,เว็น,เมื่อไร,When is your birthday?,วันเกิดคุณคือเมื่อไร,📅
+273,42,who,ฮู,ใคร,Who is that man?,ผู้ชายคนนั้นคือใคร,🧑
+274,42,why,วาย,ทำไม,Why are you late?,ทำไมคุณมาสาย,🤷
+275,42,how,ฮาว,อย่างไร,How do you go to school?,คุณไปโรงเรียนอย่างไร,🙂
+276,42,which,วิช,อันไหน,Which color do you like?,คุณชอบสีไหน,👉
+277,42,how much,ฮาว-มัช,เท่าไร (ราคา / ปริมาณ),How much is this?,อันนี้ราคาเท่าไร,💲
+278,42,how many,ฮาว-เม-นี่,กี่ (จำนวน),How many brothers do you have?,คุณมีพี่น้องผู้ชายกี่คน,🔢
+279,42,question,เควส-ชั่น,คำถาม,Can I ask a question?,ขอถามคำถามได้ไหม,🙋
+280,43,left,เลฟท์,ซ้าย,Turn left at the corner.,เลี้ยวซ้ายที่หัวมุม,⬅️
+281,43,right,ไรท์,ขวา / ถูกต้อง,The bank is on the right.,ธนาคารอยู่ทางขวา,➡️
+282,43,up,อัพ,ขึ้น / ข้างบน,Look up at the sky.,มองขึ้นไปบนท้องฟ้า,⬆️
+283,43,down,ดาวน์,ลง / ข้างล่าง,Please sit down.,เชิญนั่งลง,⬇️
+284,43,near,เนียร์,ใกล้,The station is near my house.,สถานีอยู่ใกล้บ้านฉัน,📌
+285,43,far,ฟาร์,ไกล,Is it far from here?,ไกลจากที่นี่ไหม,🛣️
+286,43,here,เฮียร์,ที่นี่,"Come here, please.",มาที่นี่หน่อย,👇
+287,43,there,แธร์,ที่นั่น,The shop is over there.,ร้านอยู่ตรงโน้น,👉
+288,43,inside,อิน-ไซด์,ข้างใน,Let's wait inside.,รอข้างในกันเถอะ,📦
+289,43,outside,เอาท์-ไซด์,ข้างนอก,The children play outside.,เด็กๆ เล่นข้างนอก,🌳
+290,44,beautiful,บิว-ทิ-ฟูล,สวย / งดงาม,What a beautiful day!,วันนี้ช่างสวยงาม,🌺
+291,44,easy,อี-ซี่,ง่าย,This test is easy.,ข้อสอบนี้ง่าย,🙆
+292,44,difficult,ดิฟ-ฟิ-คัลท์,ยาก,English is not difficult.,ภาษาอังกฤษไม่ยาก,🧗
+293,44,fast,ฟาสท์,เร็ว,The train is very fast.,รถไฟเร็วมาก,⚡
+294,44,slow,สโลว์,ช้า,The turtle is slow.,เต่าเดินช้า,🐢
+295,44,long,ลอง,ยาว / นาน,The river is very long.,แม่น้ำสายนี้ยาวมาก,📏
+296,44,short,ชอร์ท,สั้น / เตี้ย,My hair is short.,ผมของฉันสั้น,✂️
+297,44,clean,คลีน,สะอาด,Keep your room clean.,รักษาห้องให้สะอาด,🧼
+298,44,dirty,เดอร์-ตี้,สกปรก,My shoes are dirty.,รองเท้าของฉันสกปรก,🪣
+299,44,important,อิม-พอร์-แทนท์,สำคัญ,Family is important.,ครอบครัวเป็นสิ่งสำคัญ,🔑
+300,46,office,ออฟ-ฟิส,สำนักงาน / ออฟฟิศ,I work in a small office.,ฉันทำงานในออฟฟิศเล็กๆ,🏢
+301,46,boss,บอส,หัวหน้า / เจ้านาย,My boss is very kind.,หัวหน้าของฉันใจดีมาก,👔
+302,46,meeting,มี-ติง,การประชุม,We have a meeting at ten.,เรามีประชุมตอนสิบโมง,👥
+303,46,salary,แซล-ลา-รี่,เงินเดือน,My salary comes on the last day of the month.,เงินเดือนของฉันออกวันสุดท้ายของเดือน,💵
+304,46,job,จ็อบ,งานประจำ / อาชีพ,I am looking for a new job.,ฉันกำลังหางานใหม่,💼
+305,46,colleague,คอล-ลีก,เพื่อนร่วมงาน,My colleagues are friendly.,เพื่อนร่วมงานของฉันเป็นกันเอง,🤝
+306,46,customer,คัส-เทอ-เมอร์,ลูกค้า,The customer is waiting outside.,ลูกค้ากำลังรออยู่ข้างนอก,🛍️
+307,46,email,อี-เมล,อีเมล,I will send you an email.,ฉันจะส่งอีเมลให้คุณ,📧
+308,46,deadline,เดด-ไลน์,กำหนดส่ง,The deadline is on Friday.,กำหนดส่งคือวันศุกร์,⏰
+309,46,interview,อิน-เทอ-วิว,การสัมภาษณ์,I have a job interview tomorrow.,พรุ่งนี้ฉันมีสัมภาษณ์งาน,🎤
+310,48,account,อะ-เคานท์,บัญชี,I opened a bank account.,ฉันเปิดบัญชีธนาคาร,🏦
+311,48,cash,แคช,เงินสด,Do you accept cash?,คุณรับเงินสดไหม,💰
+312,48,card,คาร์ด,บัตร,I pay by card.,ฉันจ่ายด้วยบัตร,💳
+313,48,save,เซฟ,เก็บออม / ประหยัด,I save money every month.,ฉันเก็บเงินทุกเดือน,🐷
+314,48,spend,สเปนด์,ใช้จ่าย / ใช้เงิน,I spend too much on coffee.,ฉันใช้เงินกับกาแฟมากเกินไป,💸
+315,48,borrow,บอร์-โร่,ยืม,Can I borrow your pen?,ขอยืมปากกาของคุณได้ไหม,🤲
+316,48,lend,เลนด์,ให้ยืม,I can lend you some money.,ฉันให้คุณยืมเงินได้บ้าง,👐
+317,48,bill,บิล,บิล / ค่าใช้จ่าย,The electricity bill is high this month.,ค่าไฟเดือนนี้สูง,🧾
+318,48,receipt,รี-ซีท,ใบเสร็จ,Please keep the receipt.,กรุณาเก็บใบเสร็จไว้,📄
+319,48,discount,ดิส-เคานท์,ส่วนลด,Is there a discount today?,วันนี้มีส่วนลดไหม,🏷️
+320,50,passport,พาส-พอร์ต,หนังสือเดินทาง,Please show your passport.,กรุณาแสดงหนังสือเดินทาง,🛂
+321,50,luggage,ลัก-เกจ,กระเป๋าเดินทาง / สัมภาระ,My luggage is very heavy.,กระเป๋าเดินทางของฉันหนักมาก,🛄
+322,50,airport,แอร์-พอร์ต,สนามบิน,The airport is far from the city.,สนามบินอยู่ไกลจากตัวเมือง,🛫
+323,50,flight,ไฟลท์,เที่ยวบิน,My flight leaves at noon.,เที่ยวบินของฉันออกตอนเที่ยง,✈️
+324,50,arrive,อะ-ไรฟว์,มาถึง,We arrive in Chiang Mai tonight.,คืนนี้เราไปถึงเชียงใหม่,🛬
+325,50,reservation,เร-เซอ-เว-ชั่น,การจอง,I have a reservation for two people.,ฉันจองโต๊ะไว้สองที่,📝
+326,50,tourist,ทัวร์-ริสต์,นักท่องเที่ยว,Many tourists visit Phuket.,นักท่องเที่ยวหลายคนไปเที่ยวภูเก็ต,📸
+327,50,map,แมพ,แผนที่,Do you have a map of the city?,คุณมีแผนที่เมืองไหม,🗺️
+328,50,guide,ไกด์,ไกด์ / คนนำเที่ยว,Our guide speaks English.,ไกด์ของเราพูดภาษาอังกฤษได้,🚩
+329,50,check in,เช็ก-อิน,เช็กอิน / เข้าที่พัก,We check in at two o'clock.,เราเช็กอินตอนบ่ายสองโมง,🛎️
+330,52,computer,คอม-พิว-เตอร์,คอมพิวเตอร์,I use a computer at work.,ฉันใช้คอมพิวเตอร์ที่ทำงาน,💻
+331,52,phone,โฟน,โทรศัพท์,My phone is on the table.,โทรศัพท์ของฉันอยู่บนโต๊ะ,📱
+332,52,internet,อิน-เทอร์-เน็ต,อินเทอร์เน็ต,The internet is slow today.,วันนี้อินเทอร์เน็ตช้า,🌐
+333,52,wifi,ไว-ไฟ,ไวไฟ,What is the wifi password?,รหัสไวไฟคืออะไร,📶
+334,52,password,แพส-เวิร์ด,รหัสผ่าน,Do not share your password.,อย่าบอกรหัสผ่านของคุณให้ใคร,🔑
+335,52,download,ดาวน์-โหลด,ดาวน์โหลด,I download the app for free.,ฉันดาวน์โหลดแอปฟรี,⬇️
+336,52,battery,แบท-เท-รี่,แบตเตอรี่,My battery is almost empty.,แบตเตอรี่ของฉันเกือบหมด,🔋
+337,52,charge,ชาร์จ,ชาร์จ (แบต),I charge my phone every night.,ฉันชาร์จโทรศัพท์ทุกคืน,🔌
+338,52,screen,สครีน,หน้าจอ,The screen is broken.,หน้าจอแตก,🖥️
+339,52,app,แอ็พ,แอป,This app is very useful.,แอปนี้มีประโยชน์มาก,📲
+340,53,message,เมส-เสจ,ข้อความ,I sent you a message.,ฉันส่งข้อความหาคุณแล้ว,💬
+341,53,post,โพสต์,โพสต์,She posts a photo every day.,เธอโพสต์รูปทุกวัน,📤
+342,53,share,แชร์,แชร์ / แบ่งปัน,Please share this video.,ช่วยแชร์วิดีโอนี้หน่อย,🔄
+343,53,follow,ฟอล-โล่,ติดตาม / ตาม,I follow her on social media.,ฉันติดตามเธอในโซเชียลมีเดีย,👣
+344,53,video,วิ-ดี-โอ,วิดีโอ,This video is only one minute long.,วิดีโอนี้ยาวแค่หนึ่งนาที,🎥
+345,53,comment,คอม-เมนท์,คอมเมนต์,Thank you for your comment.,ขอบคุณสำหรับคอมเมนต์ของคุณ,🗨️
+346,53,online,ออน-ไลน์,ออนไลน์,I study English online.,ฉันเรียนภาษาอังกฤษออนไลน์,🟢
+347,53,link,ลิงก์,ลิงก์,I will send you the link.,ฉันจะส่งลิงก์ให้,🔗
+348,53,search,เสิร์ช,ค้นหา,I search for the word on my phone.,ฉันค้นหาคำนี้ในโทรศัพท์,🔍
+349,53,famous,เฟ-เมิส,มีชื่อเสียง / ดัง,This singer is very famous.,นักร้องคนนี้ดังมาก,🌟
+350,54,kind,ไคนด์,ใจดี,My teacher is very kind.,ครูของฉันใจดีมาก,💖
+351,54,polite,โพ-ไลท์,สุภาพ,He is always polite.,เขาสุภาพเสมอ,🙏
+352,54,lazy,เล-ซี่,ขี้เกียจ,I feel lazy on Sunday.,ฉันรู้สึกขี้เกียจวันอาทิตย์,🦥
+353,54,brave,เบรฟ,กล้าหาญ,The soldier is brave.,ทหารคนนั้นกล้าหาญ,🦁
+354,54,shy,ชาย,ขี้อาย,She is shy with new people.,เธอขี้อายเวลาเจอคนใหม่,🙈
+355,54,funny,ฟัน-นี่,ตลก,My brother is very funny.,พี่ชายของฉันตลกมาก,😂
+356,54,honest,ออน-เนสท์,ซื่อสัตย์,Please be honest with me.,กรุณาซื่อสัตย์กับฉัน,🤞
+357,54,patient,เพ-เชิ่นท์,อดทน / ใจเย็น,"Be patient, it takes time.",ใจเย็นๆ นะ ต้องใช้เวลา,🧘
+358,54,smart,สมาร์ท,ฉลาด,She is a smart student.,เธอเป็นนักเรียนที่ฉลาด,🧠
+359,54,careful,แคร์-ฟุล,ระมัดระวัง,Be careful on the road.,ระวังบนถนนด้วยนะ,⚠️
+360,55,agree,อะ-กรี,เห็นด้วย,I agree with you.,ฉันเห็นด้วยกับคุณ,🤝
+361,55,disagree,ดิส-อะ-กรี,ไม่เห็นด้วย,I disagree with that idea.,ฉันไม่เห็นด้วยกับความคิดนั้น,🙅
+362,55,believe,บิ-ลีฟ,เชื่อ,I believe you.,ฉันเชื่อคุณ,✨
+363,55,prefer,พริ-เฟอร์,ชอบมากกว่า,I prefer tea to coffee.,ฉันชอบชามากกว่ากาแฟ,⚖️
+364,55,idea,ไอ-เดีย,ความคิด / ไอเดีย,That is a good idea.,นั่นเป็นความคิดที่ดี,🧩
+365,55,opinion,โอ-พิน-เนี่ยน,ความคิดเห็น,What is your opinion?,คุณคิดเห็นอย่างไร,🗳️
+366,55,maybe,เมย์-บี,บางที / อาจจะ,Maybe we can go tomorrow.,บางทีพรุ่งนี้เราไปได้,🤷
+367,55,probably,พร็อบ-บะ-บลี่,น่าจะ,It will probably rain tonight.,คืนนี้น่าจะฝนตก,🌧️
+368,55,sure,ชัวร์,แน่ใจ,Are you sure?,คุณแน่ใจไหม,✅
+369,55,true,ทรู,จริง / เป็นความจริง,Is that true?,นั่นเรื่องจริงไหม,☑️
+370,56,rent,เรนท์,เช่า / ค่าเช่า,I rent a small room.,ฉันเช่าห้องเล็กๆ,🔑
+371,56,apartment,อะ-พาร์ท-เมนท์,อพาร์ตเมนต์,My apartment is on the fifth floor.,อพาร์ตเมนต์ของฉันอยู่ชั้นห้า,🏬
+372,56,floor,ฟลอร์,พื้น / ชั้น,The kitchen floor is wet.,พื้นห้องครัวเปียก,🟫
+373,56,garden,การ์-เด้น,สวน,We have a small garden.,เรามีสวนเล็กๆ,🌷
+374,56,furniture,เฟอร์-นิ-เจอร์,เฟอร์นิเจอร์,We need new furniture.,เราต้องการเฟอร์นิเจอร์ใหม่,🛋️
+375,56,elevator,เอล-ลิ-เว-เตอร์,ลิฟต์,The elevator is broken.,ลิฟต์เสีย,🛗
+376,56,address,แอด-เดรส,ที่อยู่,What is your address?,ที่อยู่ของคุณคืออะไร,📮
+377,56,move,มูฟ,ย้าย,We move to a new house next month.,เดือนหน้าเราย้ายไปบ้านหลังใหม่,📦
+378,56,noisy,นอย-ซี่,เสียงดัง,The street is very noisy.,ถนนเสียงดังมาก,📢
+379,56,quiet,ไควท์,เงียบ,Please be quiet in the library.,กรุณาเงียบในห้องสมุด,🤫
+380,58,decide,ดิ-ไซด์,ตัดสินใจ,I decide to study every day.,ฉันตัดสินใจเรียนทุกวัน,🎯
+381,58,try,ไทร,ลอง / พยายาม,Please try this dish.,ลองจานนี้ดูนะ,💪
+382,58,learn,เลิร์น,เรียนรู้,I learn ten new words a day.,ฉันเรียนรู้คำใหม่สิบคำต่อวัน,🎓
+383,58,remember,ริ-เมม-เบอร์,จำได้ / จำ,Do you remember my name?,คุณจำชื่อฉันได้ไหม,💭
+384,58,forget,ฟอร์-เกท,ลืม,I forget my keys every morning.,ฉันลืมกุญแจทุกเช้า,❌
+385,58,choose,ชูส,เลือก,Choose one color.,เลือกหนึ่งสี,👆
+386,58,start,สตาร์ท,เริ่ม,The class starts at nine.,คลาสเริ่มตอนเก้าโมง,▶️
+387,58,finish,ฟิน-นิช,เสร็จ / จบ,I finish work at six.,ฉันเลิกงานตอนหกโมง,🏁
+388,58,change,เชนจ์,เปลี่ยน,I want to change my plan.,ฉันอยากเปลี่ยนแผน,🔀
+389,58,invite,อิน-ไวท์,เชิญ / ชวน,I invite my friends to dinner.,ฉันชวนเพื่อนมากินข้าวเย็น,💌
+390,59,always,ออล-เวย์ส,เสมอ,I always drink water in the morning.,ฉันดื่มน้ำทุกเช้าเสมอ,♾️
+391,59,usually,ยู-ฌู-อะ-ลี่,ปกติ / มักจะ,I usually wake up at six.,ฉันมักจะตื่นหกโมง,🕕
+392,59,often,ออฟ-เฟิน,บ่อยๆ,We often eat noodles.,เรากินก๋วยเตี๋ยวบ่อยๆ,🔁
+393,59,sometimes,ซัม-ไทมส์,บางครั้ง,Sometimes I walk to work.,บางครั้งฉันเดินไปทำงาน,🌗
+394,59,never,เนฟ-เวอร์,ไม่เคย,I never drink coffee at night.,ฉันไม่เคยดื่มกาแฟตอนกลางคืน,🚫
+395,59,because,บี-คอส,เพราะ,I am happy because it is Friday.,ฉันมีความสุขเพราะวันนี้วันศุกร์,👉
+396,59,but,บัท,แต่,"I like tea, but I do not like coffee.",ฉันชอบชา แต่ไม่ชอบกาแฟ,↔️
+397,59,so,โซ,ดังนั้น / เลย,"It is late, so I go home.",ดึกแล้ว ฉันเลยกลับบ้าน,➡️
+398,59,also,ออล-โซ,ด้วย / ก็เช่นกัน,She also speaks Chinese.,เธอพูดภาษาจีนได้ด้วย,➕
+399,59,again,อะ-เกน,อีกครั้ง,Please say it again.,กรุณาพูดอีกครั้ง,↩️
 400,4,grandfather,แกรนด์-ฟา-เธอร์,คุณตา / คุณปู่,My grandfather lives in the countryside.,คุณตาของฉันอยู่ต่างจังหวัด,👴
 401,4,uncle,อัน-เคิ่ล,ลุง / อา (ผู้ชาย),My uncle has a small shop.,ลุงของฉันมีร้านเล็กๆ,👨
 402,4,aunt,อานท์,ป้า / อา (ผู้หญิง),My aunt cooks very well.,ป้าของฉันทำอาหารเก่งมาก,👩
@@ -422,13 +422,13 @@
 420,7,wash,วอช,ล้าง / ซัก,I wash my hands before lunch.,ฉันล้างมือก่อนกินข้าวกลางวัน,🧼
 421,7,brush,บรัช,แปรง,I brush my teeth twice a day.,ฉันแปรงฟันวันละสองครั้ง,🪥
 422,7,drink,ดริงค์,ดื่ม,I drink water every morning.,ฉันดื่มน้ำทุกเช้า,🥤
-423,7,get up,เก็ท-อัพ,ลุกขึ้น / ตื่นนอน,I get up at six.,ฉันตื่นตอนหกโมง,🛏️
+423,7,get up,เก็ท-อัพ,ลุกขึ้น / ลุกจากเตียง,I get up at six.,ฉันตื่นตอนหกโมง,🛏️
 424,7,leave,ลีฟ,ออกไป / จากไป,I leave home at seven.,ฉันออกจากบ้านตอนเจ็ดโมง,🚪
-425,7,early,เออ-ลี่,เช้า / เร็ว,I am early today.,วันนี้ฉันมาเร็ว,🌅
-426,7,late,เลท,สาย / ช้า,"Sorry, I am late.",ขอโทษ ฉันมาสาย,🐢
+425,7,early,เออ-ลี่,เช้า / ก่อนเวลา,I am early today.,วันนี้ฉันมาเร็ว,🌅
+426,7,late,เลท,สาย / เลยเวลา,"Sorry, I am late.",ขอโทษ ฉันมาสาย,🐢
 427,7,busy,บิส-ซี่,ยุ่ง,I am busy now.,ตอนนี้ฉันยุ่ง,📋
 428,7,ready,เร-ดี้,พร้อม,Are you ready?,คุณพร้อมไหม,🟢
-429,7,relax,ริ-แลกซ์,พักผ่อน / ผ่อนคลาย,I relax on the sofa.,ฉันพักผ่อนบนโซฟา,😌
+429,7,relax,ริ-แลกซ์,ผ่อนคลาย,I relax on the sofa.,ฉันพักผ่อนบนโซฟา,😌
 430,9,arm,อาร์ม,แขน,My arm hurts.,แขนของฉันเจ็บ,💪
 431,9,leg,เลก,ขา,He has a long leg.,เขามีขายาว,🦵
 432,9,finger,ฟิง-เกอร์,นิ้วมือ,I cut my finger.,ฉันทำนิ้วมือบาด,☝️
@@ -449,3 +449,253 @@
 447,12,wall,วอล,ผนัง / กำแพง,The wall is white.,ผนังเป็นสีขาว,🧱
 448,12,stairs,สแตร์ส,บันได,Take the stairs to the second floor.,ขึ้นบันไดไปชั้นสอง,🪜
 449,12,bedroom,เบด-รูม,ห้องนอน,My bedroom is small.,ห้องนอนของฉันเล็ก,🛌
+450,17,subject,ซับ-เจ็คท์,วิชา,Math is my favorite subject.,คณิตศาสตร์เป็นวิชาโปรดของฉัน,📚
+451,17,math,แมธ,คณิตศาสตร์,I am good at math.,ฉันเก่งคณิตศาสตร์,➗
+452,17,science,ไซ-เอ็นซ์,วิทยาศาสตร์,We have science on Monday.,เรามีเรียนวิทยาศาสตร์วันจันทร์,🔬
+453,17,history,ฮิส-ทะ-รี่,ประวัติศาสตร์,I like history class.,ฉันชอบคาบประวัติศาสตร์,🏛️
+454,17,exam,อิก-แซม,การสอบ / ข้อสอบ,The exam is next week.,การสอบอยู่สัปดาห์หน้า,📝
+455,17,library,ไล-เบร-รี่,ห้องสมุด,I read in the library.,ฉันอ่านหนังสือในห้องสมุด,📖
+456,17,uniform,ยู-นิ-ฟอร์ม,เครื่องแบบ,I wear a uniform to school.,ฉันใส่เครื่องแบบไปโรงเรียน,🎽
+457,17,lesson,เลส-ซั่น,บทเรียน,Today's lesson is easy.,บทเรียนวันนี้ง่าย,📘
+458,17,answer,แอน-เซอร์,คำตอบ,Please write your answer here.,กรุณาเขียนคำตอบตรงนี้,✍️
+459,17,notebook,โนท-บุ๊ค,สมุด,I write words in my notebook.,ฉันจดคำศัพท์ลงในสมุด,📓
+460,19,drive,ไดรฟ์,ขับรถ,I drive to work.,ฉันขับรถไปทำงาน,🚗
+461,19,traffic,แทร็ฟ-ฟิค,การจราจร / รถติด,The traffic is bad today.,วันนี้รถติดมาก,🚦
+462,19,parking,พาร์ค-คิ่ง,ที่จอดรถ,Is there parking here?,ที่นี่มีที่จอดรถไหม,🅿️
+463,19,station,สเต-ชั่น,สถานี,The station is near my house.,สถานีอยู่ใกล้บ้านฉัน,🚉
+464,19,bridge,บริดจ์,สะพาน,We cross the bridge.,เราข้ามสะพาน,🌉
+465,19,corner,คอร์-เนอร์,หัวมุม,The shop is on the corner.,ร้านอยู่ตรงหัวมุม,📐
+466,19,turn,เทิร์น,เลี้ยว,Turn left at the corner.,เลี้ยวซ้ายตรงหัวมุม,↪️
+467,19,straight,สเตรท,ตรงไป,Go straight for two minutes.,เดินตรงไปสองนาที,⬆️
+468,19,passenger,แพส-เซน-เจอร์,ผู้โดยสาร,The bus has many passengers.,รถบัสมีผู้โดยสารหลายคน,🚏
+469,19,helmet,เฮล-เม็ท,หมวกกันน็อก,Please wear a helmet.,กรุณาสวมหมวกกันน็อก,⛑️
+470,22,size,ไซส์,ขนาด / ไซซ์,Do you have a bigger size?,มีไซซ์ใหญ่กว่านี้ไหม,📏
+471,22,brand,แบรนด์,ยี่ห้อ,This brand is very popular.,ยี่ห้อนี้ได้รับความนิยมมาก,🔖
+472,22,gift,กิฟท์,ของขวัญ,I buy a gift for my mother.,ฉันซื้อของขวัญให้แม่,🎀
+473,22,supermarket,ซู-เปอร์-มาร์-เก็ท,ซูเปอร์มาร์เก็ต,I go to the supermarket on Sunday.,ฉันไปซูเปอร์มาร์เก็ตวันอาทิตย์,🛒
+474,22,basket,บาส-เก็ท,ตะกร้า,Put the eggs in the basket.,ใส่ไข่ลงในตะกร้า,🧺
+475,22,wallet,วอล-เล็ท,กระเป๋าสตางค์,My wallet is in my bag.,กระเป๋าสตางค์ของฉันอยู่ในกระเป๋า,👛
+476,22,sale,เซล,ลดราคา / การลดราคา,The shoes are on sale.,รองเท้าลดราคา,💥
+477,22,free,ฟรี,ฟรี,The coffee is free today.,วันนี้กาแฟฟรี,🆓
+478,22,coin,คอยน์,เหรียญ,I have a ten baht coin.,ฉันมีเหรียญสิบบาท,🪙
+479,22,shopping,ช็อป-ปิ้ง,การซื้อของ / ช้อปปิ้ง,I love shopping.,ฉันชอบช้อปปิ้ง,🛍️
+480,26,menu,เมน-นู,เมนู / รายการอาหาร,Can I see the menu?,ขอดูเมนูหน่อยได้ไหม,📜
+481,26,order,ออร์-เดอร์,สั่ง / คำสั่งซื้อ,I want to order now.,ฉันอยากสั่งตอนนี้,🗒️
+482,26,waiter,เวท-เตอร์,พนักงานเสิร์ฟ,The waiter is very polite.,พนักงานเสิร์ฟสุภาพมาก,🤵
+483,26,spicy,สไป-ซี่,เผ็ด,I like spicy food.,ฉันชอบอาหารเผ็ด,🌶️
+484,26,sweet,สวีท,หวาน,This tea is too sweet.,ชานี้หวานเกินไป,🍬
+485,26,sour,เซาร์,เปรี้ยว,The mango is sour.,มะม่วงเปรี้ยว,🍋
+486,26,bitter,บิท-เทอร์,ขม,Coffee is bitter.,กาแฟมีรสขม,😖
+487,26,fresh,เฟรช,สด,The fish is fresh.,ปลาสด,🥬
+488,26,thirsty,เธิร์ส-ตี้,หิวน้ำ / กระหายน้ำ,I am very thirsty.,ฉันหิวน้ำมาก,💧
+489,26,full,ฟูล,อิ่ม / เต็ม,I am full.,ฉันอิ่มแล้ว,😋
+490,30,country,คัน-ทรี่,ประเทศ,Thailand is a beautiful country.,ประเทศไทยเป็นประเทศที่สวยงาม,🌏
+491,30,language,แลง-เกวจ,ภาษา,English is a useful language.,ภาษาอังกฤษเป็นภาษาที่มีประโยชน์,🗣️
+492,30,Thai,ไท,ภาษาไทย / คนไทย,I speak Thai.,ฉันพูดภาษาไทย,🇹🇭
+493,30,English,อิง-กลิช,ภาษาอังกฤษ,I study English every day.,ฉันเรียนภาษาอังกฤษทุกวัน,🔤
+494,30,Chinese,ไช-นีส,ภาษาจีน / คนจีน,My neighbor speaks Chinese.,เพื่อนบ้านของฉันพูดภาษาจีนได้,🇨🇳
+495,30,Japanese,แจ๊ป-พะ-นีส,ภาษาญี่ปุ่น / คนญี่ปุ่น,He studies Japanese.,เขาเรียนภาษาญี่ปุ่น,🇯🇵
+496,30,foreigner,ฟอร์-เร-เนอร์,ชาวต่างชาติ,Many foreigners visit Thailand.,ชาวต่างชาติหลายคนมาเที่ยวประเทศไทย,🌍
+497,30,world,เวิร์ลด์,โลก,The world is big.,โลกกว้างใหญ่,🌎
+498,30,flag,แฟลก,ธง,The Thai flag has three colors.,ธงชาติไทยมีสามสี,🏴
+499,30,culture,คัล-เจอร์,วัฒนธรรม,I like Thai culture.,ฉันชอบวัฒนธรรมไทย,🎭
+500,33,artist,อาร์-ทิสท์,ศิลปิน,My friend is an artist.,เพื่อนของฉันเป็นศิลปิน,🎨
+501,33,pilot,ไพ-ล็อท,นักบิน,The pilot speaks English.,นักบินพูดภาษาอังกฤษได้,👨‍✈️
+502,33,mechanic,มะ-แคน-นิค,ช่างซ่อมรถ,The mechanic fixes my car.,ช่างซ่อมรถซ่อมรถให้ฉัน,🔧
+503,33,firefighter,ไฟร์-ไฟ-เตอร์,พนักงานดับเพลิง,The firefighter is very brave.,พนักงานดับเพลิงกล้าหาญมาก,🧑‍🚒
+504,33,cashier,แคช-เชียร์,แคชเชียร์,The cashier says hello.,แคชเชียร์ทักทาย,🏪
+505,33,designer,ดิ-ไซ-เนอร์,นักออกแบบ,She is a fashion designer.,เธอเป็นนักออกแบบแฟชั่น,✏️
+506,33,reporter,รี-พอร์-เตอร์,นักข่าว,The reporter asks a question.,นักข่าวถามคำถาม,📰
+507,33,scientist,ไซ-เอน-ทิสท์,นักวิทยาศาสตร์,The scientist works in a lab.,นักวิทยาศาสตร์ทำงานในห้องแล็บ,🧪
+508,33,builder,บิล-เดอร์,ช่างก่อสร้าง,The builder is making a house.,ช่างก่อสร้างกำลังสร้างบ้าน,👷
+509,33,musician,มิว-ซิช-ชั่น,นักดนตรี,My uncle is a musician.,ลุงของฉันเป็นนักดนตรี,🎸
+510,35,allergy,แอล-เลอร์-จี้,ภูมิแพ้,I have an allergy to shrimp.,ฉันแพ้กุ้ง,🤧
+511,35,bandage,แบน-เดจ,ผ้าพันแผล,I need a bandage.,ฉันต้องการผ้าพันแผล,🩹
+512,35,blood,บลัด,เลือด,There is blood on my finger.,มีเลือดที่นิ้วของฉัน,🩸
+513,35,bone,โบน,กระดูก,He broke a bone in his leg.,เขากระดูกขาหัก,🦴
+514,35,injury,อิน-จะ-รี่,การบาดเจ็บ,The injury is not serious.,การบาดเจ็บนี้ไม่ร้ายแรง,🤕
+515,35,vitamin,ไว-ทะ-มิน,วิตามิน,I take a vitamin every morning.,ฉันกินวิตามินทุกเช้า,🍊
+516,35,pill,พิล,ยาเม็ด,Take one pill after lunch.,กินยาหนึ่งเม็ดหลังอาหารกลางวัน,💊
+517,35,ambulance,แอม-บิว-แลนซ์,รถพยาบาล,Call an ambulance!,เรียกรถพยาบาลด่วน,🚑
+518,35,pharmacy,ฟาร์-มะ-ซี่,ร้านขายยา,The pharmacy is open now.,ร้านขายยาเปิดอยู่ตอนนี้,🏪
+519,35,health,เฮลธ์,สุขภาพ,Health is more important than money.,สุขภาพสำคัญกว่าเงิน,💚
+520,38,lake,เลค,ทะเลสาบ,We swim in the lake.,เราว่ายน้ำในทะเลสาบ,🏞️
+521,38,grass,กราส,หญ้า,The grass is green.,หญ้าเป็นสีเขียว,🌱
+522,38,leaf,ลีฟ,ใบไม้,A leaf falls from the tree.,ใบไม้ร่วงจากต้นไม้,🍃
+523,38,stone,สโตน,หิน,The stone is very heavy.,หินก้อนนี้หนักมาก,🪨
+524,38,sand,แซนด์,ทราย,The sand is hot.,ทรายร้อน,🟡
+525,38,hill,ฮิลล์,เนินเขา,We walk up the hill.,เราเดินขึ้นเนินเขา,⛰️
+526,38,field,ฟีลด์,ทุ่ง / สนาม,The farmer works in the field.,ชาวนาทำงานในทุ่ง,🌾
+527,38,waterfall,วอ-เตอร์-ฟอลล์,น้ำตก,The waterfall is beautiful.,น้ำตกสวยมาก,💦
+528,38,soil,ซอยล์,ดิน,The soil is good for rice.,ดินดีสำหรับปลูกข้าว,🟤
+529,38,fire,ไฟร์,ไฟ,Do not play with fire.,อย่าเล่นกับไฟ,🔥
+530,40,football,ฟุต-บอล,ฟุตบอล,I play football with my friends.,ฉันเล่นฟุตบอลกับเพื่อน,⚽
+531,40,tennis,เท็น-นิส,เทนนิส,She plays tennis on Saturday.,เธอเล่นเทนนิสวันเสาร์,🎾
+532,40,badminton,แบด-มิน-ตั้น,แบดมินตัน,We play badminton after work.,เราเล่นแบดมินตันหลังเลิกงาน,🏸
+533,40,hobby,ฮอบ-บี้,งานอดิเรก,My hobby is cooking.,งานอดิเรกของฉันคือการทำอาหาร,🧶
+534,40,paint,เพนท์,วาดภาพสี / ทาสี,I paint flowers.,ฉันวาดดอกไม้,🖼️
+535,40,draw,ดรอว์,วาด,Can you draw a cat?,คุณวาดแมวได้ไหม,✏️
+536,40,guitar,กี-ตาร์,กีตาร์,He plays the guitar well.,เขาเล่นกีตาร์เก่ง,🎸
+537,40,piano,เปีย-โน่,เปียโน,She plays the piano every evening.,เธอเล่นเปียโนทุกเย็น,🎹
+538,40,gym,จิม,ยิม / ฟิตเนส,I go to the gym on Sunday.,ฉันไปยิมวันอาทิตย์,🏋️
+539,40,sport,สปอร์ต,กีฬา,Football is my favorite sport.,ฟุตบอลคือกีฬาโปรดของฉัน,🏅
+540,45,heavy,เฮฟ-วี่,หนัก,This bag is heavy.,กระเป๋าใบนี้หนัก,⚓
+541,45,light,ไลท์,เบา / สว่าง,The box is light.,กล่องใบนี้เบา,🪶
+542,45,strong,สตรอง,แข็งแรง,He is very strong.,เขาแข็งแรงมาก,💪
+543,45,weak,วีค,อ่อนแอ,I feel weak today.,วันนี้ฉันรู้สึกอ่อนแอ,🥀
+544,45,soft,ซอฟท์,นุ่ม,The bed is soft.,เตียงนุ่ม,☁️
+545,45,hard,ฮาร์ด,แข็ง,The bread is hard.,ขนมปังแข็ง,🪵
+546,45,tall,ทอล,สูง,My brother is tall.,พี่ชายของฉันตัวสูง,🗼
+547,45,wet,เว็ท,เปียก,My shoes are wet.,รองเท้าของฉันเปียก,🌊
+548,45,dry,ดราย,แห้ง,The towel is dry.,ผ้าเช็ดตัวแห้ง,🏜️
+549,45,empty,เอมพ์-ที้,ว่างเปล่า / หมด,The bottle is empty.,ขวดหมดแล้ว,🕳️
+550,47,manager,แมน-นิ-เจอร์,ผู้จัดการ,The manager is in a meeting.,ผู้จัดการอยู่ในที่ประชุม,🧑‍💼
+551,47,project,พร็อจ-เจ็คท์,โครงการ,We start a new project today.,วันนี้เราเริ่มโครงการใหม่,🏗️
+552,47,report,รี-พอร์ต,รายงาน,I write a report every week.,ฉันเขียนรายงานทุกสัปดาห์,📊
+553,47,schedule,เสะ-เก็จ-จูล,ตารางเวลา / กำหนดการ,What is your schedule tomorrow?,พรุ่งนี้คุณมีตารางงานอะไรบ้าง,🗓️
+554,47,task,ทาสก์,งานชิ้น / ภารกิจ,This task is not easy.,งานชิ้นนี้ไม่ง่าย,✔️
+555,47,team,ทีม,ทีม,Our team is very strong.,ทีมของเราแข็งแกร่งมาก,🧑‍🤝‍🧑
+556,47,company,คัม-พะ-นี่,บริษัท,My company is in Bangkok.,บริษัทของฉันอยู่ที่กรุงเทพ,🏭
+557,47,staff,สตาฟ,พนักงาน,The staff are very helpful.,พนักงานช่วยเหลือดีมาก,🙋‍♀️
+558,47,contract,คอน-แทรคท์,สัญญา,Please sign the contract.,กรุณาเซ็นสัญญา,📃
+559,47,promotion,โพร-โม-ชั่น,การเลื่อนตำแหน่ง / โปรโมชัน,She got a promotion.,เธอได้เลื่อนตำแหน่ง,📈
+560,49,tax,แท็กซ์,ภาษี,We pay tax every year.,เราจ่ายภาษีทุกปี,🧮
+561,49,income,อิน-คัม,รายได้,My income is not high.,รายได้ของฉันไม่สูง,💹
+562,49,budget,บัด-เจ็ท,งบประมาณ,We have a small budget.,เรามีงบประมาณน้อย,📒
+563,49,loan,โลน,เงินกู้,He takes a loan from the bank.,เขากู้เงินจากธนาคาร,🏦
+564,49,debt,เด็บท์,หนี้,I want to pay my debt.,ฉันอยากชำระหนี้,⛓️
+565,49,profit,พร็อฟ-ฟิท,กำไร,The shop makes a good profit.,ร้านทำกำไรได้ดี,💲
+566,49,insurance,อิน-ชัวร์-เรินซ์,ประกัน,I have health insurance.,ฉันมีประกันสุขภาพ,☂️
+567,49,rich,ริช,รวย,He is a rich man.,เขาเป็นคนรวย,🤑
+568,49,poor,พัวร์,จน,They are poor but happy.,พวกเขายากจนแต่มีความสุข,🥺
+569,49,afford,อะ-ฟอร์ด,มีปัญญาซื้อ / จ่ายไหว,I cannot afford a new car.,ฉันซื้อรถคันใหม่ไม่ไหว,🙁
+570,51,visa,วี-ซ่า,วีซ่า,I need a visa for Japan.,ฉันต้องมีวีซ่าไปญี่ปุ่น,🛃
+571,51,customs,คัส-ทัมส์,ศุลกากร,We go through customs.,เราผ่านด่านศุลกากร,🧐
+572,51,tour,ทัวร์,ทัวร์ / การท่องเที่ยวเป็นหมู่คณะ,We join a tour of the old city.,เราไปทัวร์เมืองเก่า,🚌
+573,51,destination,เดส-ติ-เน-ชั่น,จุดหมายปลายทาง,Our next destination is Krabi.,จุดหมายต่อไปของเราคือกระบี่,🧭
+574,51,souvenir,ซู-เว-เนียร์,ของที่ระลึก,I buy a souvenir for my friend.,ฉันซื้อของที่ระลึกให้เพื่อน,🧸
+575,51,adventure,แอด-เวน-เจอร์,การผจญภัย,The trip is a big adventure.,ทริปนี้เป็นการผจญภัยครั้งใหญ่,🧗
+576,51,view,วิว,วิว / ทิวทัศน์,The room has a nice view.,ห้องนี้มีวิวสวย,🌄
+577,51,resort,รี-ซอร์ท,รีสอร์ต,We stay at a beach resort.,เราพักที่รีสอร์ตริมทะเล,🏝️
+578,51,delay,ดิ-เลย์,ล่าช้า / ความล่าช้า,My flight has a delay.,เที่ยวบินของฉันล่าช้า,⏱️
+579,51,cancel,แคน-เซิล,ยกเลิก,I want to cancel my reservation.,ฉันอยากยกเลิกการจองของฉัน,✖️
+580,57,neighborhood,เนเบอร์-ฮู้ด,ย่านที่อยู่อาศัย / ละแวกบ้าน,My neighborhood is very quiet.,ละแวกบ้านของฉันเงียบมาก,🏘️
+581,57,community,คอม-มิว-นิ-ตี้,ชุมชน,Our community is friendly.,ชุมชนของเราเป็นกันเอง,🫂
+582,57,service,เซอร์-วิส,บริการ,The service is excellent.,บริการดีเยี่ยม,🛎️
+583,57,repair,รี-แพร์,ซ่อม,Can you repair my phone?,คุณซ่อมโทรศัพท์ของฉันได้ไหม,🪛
+584,57,electricity,อิ-เล็ค-ทริส-ซิ-ตี้,ไฟฟ้า,We use a lot of electricity.,เราใช้ไฟฟ้าเยอะ,⚡
+585,57,garbage,การ์-เบจ,ขยะ,Please put the garbage in the bin.,กรุณาใส่ขยะลงในถัง,🗑️
+586,57,recycle,รี-ไซ-เคิล,รีไซเคิล / นำกลับมาใช้ใหม่,We recycle paper and bottles.,เรารีไซเคิลกระดาษและขวด,♻️
+587,57,mailbox,เมล-บ็อกซ์,ตู้จดหมาย,The mailbox is empty.,ตู้จดหมายว่างเปล่า,📬
+588,57,delivery,ดิ-ลิ-เว-รี่,การส่งของ / เดลิเวอรี,The delivery arrives at noon.,ของจะมาส่งตอนเที่ยง,🛵
+589,57,appointment,อะ-พอยท์-เมนท์,นัดหมาย,I have an appointment at three.,ฉันมีนัดตอนบ่ายสาม,🗒️
+590,60,however,ฮาว-เอฟ-เวอร์,อย่างไรก็ตาม,"I like the room. However, it is expensive.",ฉันชอบห้องนี้ แต่ราคาแพง,🔃
+591,60,although,ออล-โธ่,ถึงแม้ว่า,"Although it rains, we go out.",ถึงแม้ฝนตก เราก็ออกไป,☔
+592,60,while,ไวล์,ขณะที่ / ในขณะที่,I listen to music while I cook.,ฉันฟังเพลงขณะทำอาหาร,⏳
+593,60,until,อัน-ทิล,จนถึง / จนกว่า,Wait here until I come back.,รอที่นี่จนกว่าฉันจะกลับมา,⌛
+594,60,instead,อิน-สเตด,แทน / แทนที่จะ,Take the bus instead.,นั่งรถบัสแทนสิ,🔂
+595,60,already,ออล-เร-ดี้,แล้ว / เรียบร้อยแล้ว,I already ate lunch.,ฉันกินข้าวกลางวันแล้ว,🆗
+596,60,almost,ออล-โมสท์,เกือบ,I am almost ready.,ฉันเกือบพร้อมแล้ว,🤏
+597,60,enough,อิ-นัฟ,พอ / เพียงพอ,I have enough money.,ฉันมีเงินพอ,🙆
+598,60,before,บิ-ฟอร์,ก่อน,Wash your hands before lunch.,ล้างมือก่อนกินข้าวกลางวัน,⏪
+599,60,after,อาฟ-เตอร์,หลังจาก,Call me after work.,โทรหาฉันหลังเลิกงาน,⏩
+600,61,education,เอด-ดิว-เค-ชั่น,การศึกษา,Education is very important.,การศึกษามีความสำคัญมาก,🎓
+601,61,university,ยู-นิ-เวอร์-ซิ-ตี้,มหาวิทยาลัย,She studies at a university in Bangkok.,เธอเรียนที่มหาวิทยาลัยในกรุงเทพ,🏫
+602,61,degree,ดิ-กรี,ปริญญา,He has a degree in engineering.,เขามีปริญญาด้านวิศวกรรม,🧑‍🎓
+603,61,scholarship,สกอล-เลอร์-ชิพ,ทุนการศึกษา,She won a scholarship to study abroad.,เธอได้ทุนไปเรียนต่อต่างประเทศ,🏆
+604,61,research,รี-เสิร์ช,การวิจัย,The team does research on health.,ทีมนี้ทำวิจัยเรื่องสุขภาพ,🔎
+605,61,knowledge,นอล-เลจ,ความรู้,Knowledge is power.,ความรู้คือพลัง,🧠
+606,61,skill,สกิล,ทักษะ,Speaking is an important skill.,การพูดเป็นทักษะที่สำคัญ,🛠️
+607,61,experience,อิก-สเปียร์-เรียนซ์,ประสบการณ์,I have two years of experience.,ฉันมีประสบการณ์สองปี,🧭
+608,61,graduate,แกรด-จู-เอท,จบการศึกษา,She will graduate next year.,เธอจะจบการศึกษาปีหน้า,👨‍🎓
+609,61,training,เทรน-นิ่ง,การฝึกอบรม,We have training on Monday.,เรามีการฝึกอบรมวันจันทร์,📋
+610,62,environment,เอน-ไว-รอน-เมนท์,สิ่งแวดล้อม,We must protect the environment.,เราต้องปกป้องสิ่งแวดล้อม,🌳
+611,62,pollution,พอ-ลู-ชั่น,มลพิษ,Air pollution is a big problem.,มลพิษทางอากาศเป็นปัญหาใหญ่,🌫️
+612,62,climate,ไคล-เม็ท,สภาพภูมิอากาศ,The climate is changing.,สภาพภูมิอากาศกำลังเปลี่ยนไป,🌡️
+613,62,energy,เอน-เนอร์-จี้,พลังงาน,Solar energy is clean.,พลังงานแสงอาทิตย์สะอาด,☀️
+614,62,waste,เวสท์,ของเสีย / สิ้นเปลือง,We waste too much food.,เราทิ้งอาหารมากเกินไป,🚯
+615,62,protect,โพร-เท็คท์,ปกป้อง,We protect the forest.,เราปกป้องป่า,🛡️
+616,62,plastic,แพล-สติก,พลาสติก,Please do not use plastic bags.,กรุณาอย่าใช้ถุงพลาสติก,🧃
+617,62,resource,รี-ซอร์ส,ทรัพยากร,Water is a natural resource.,น้ำเป็นทรัพยากรธรรมชาติ,🛢️
+618,62,damage,แดม-เมจ,ความเสียหาย,The storm caused damage.,พายุทำให้เกิดความเสียหาย,🌪️
+619,62,disaster,ดิ-แซส-เตอร์,ภัยพิบัติ,The flood was a disaster.,น้ำท่วมครั้งนั้นเป็นภัยพิบัติ,🌊
+620,63,economy,อิ-คอน-โน-มี่,เศรษฐกิจ,The economy is growing.,เศรษฐกิจกำลังเติบโต,📉
+621,63,business,บิส-ซิ-เนส,ธุรกิจ,He has a small business.,เขามีธุรกิจเล็กๆ,💼
+622,63,industry,อิน-ดัส-ทรี,อุตสาหกรรม,Tourism is a big industry.,การท่องเที่ยวเป็นอุตสาหกรรมใหญ่,🏭
+623,63,export,เอ็ก-สปอร์ท,ส่งออก,Thailand exports rice.,ไทยส่งออกข้าว,🚢
+624,63,import,อิม-พอร์ท,นำเข้า,We import oil from other countries.,เรานำเข้าน้ำมันจากประเทศอื่น,📥
+625,63,growth,โกรธ,การเติบโต,The company has strong growth.,บริษัทมีการเติบโตที่แข็งแกร่ง,🌿
+626,63,trade,เทรด,การค้า,Trade between countries is important.,การค้าระหว่างประเทศสำคัญ,🤝
+627,63,invest,อิน-เวสท์,ลงทุน,She invests in the stock market.,เธอลงทุนในตลาดหุ้น,💰
+628,63,increase,อิน-ครีส,เพิ่มขึ้น,Prices increase every year.,ราคาเพิ่มขึ้นทุกปี,🔼
+629,63,decrease,ดี-ครีส,ลดลง,The number of tourists decreases.,จำนวนนักท่องเที่ยวลดลง,🔽
+630,64,society,โซ-ไซ-เอ-ที้,สังคม,Society is changing fast.,สังคมกำลังเปลี่ยนแปลงเร็ว,🏙️
+631,64,tradition,ทรา-ดิ-ชั่น,ประเพณี,Songkran is a Thai tradition.,สงกรานต์เป็นประเพณีไทย,🎎
+632,64,festival,เฟส-ติ-เวิล,เทศกาล,We go to the festival every year.,เราไปงานเทศกาลทุกปี,🎆
+633,64,religion,รี-ลิ-เจิ่น,ศาสนา,Buddhism is a religion.,พุทธเป็นศาสนาหนึ่ง,🛐
+634,64,population,ป๊อป-ปิว-เล-ชั่น,ประชากร,The population is growing.,ประชากรกำลังเพิ่มขึ้น,👥
+635,64,generation,เจน-เนอ-เร-ชั่น,คนรุ่น / รุ่น,The young generation uses phones.,คนรุ่นใหม่ใช้โทรศัพท์,🧓
+636,64,citizen,ซิท-ติ-เซ่น,พลเมือง,Every citizen can vote.,พลเมืองทุกคนลงคะแนนเสียงได้,🪪
+637,64,law,ลอว์,กฎหมาย,We must follow the law.,เราต้องทำตามกฎหมาย,📕
+638,64,freedom,ฟรี-ดั่ม,เสรีภาพ,Freedom is important to everyone.,เสรีภาพสำคัญต่อทุกคน,🕊️
+639,64,behavior,บี-เฮฟ-เวียร์,พฤติกรรม,His behavior is polite.,พฤติกรรมของเขาสุภาพ,🧍
+640,65,news,นิวส์,ข่าว,I read the news every morning.,ฉันอ่านข่าวทุกเช้า,🗞️
+641,65,newspaper,นิวส์-เปเปอร์,หนังสือพิมพ์,My father reads a newspaper.,พ่อของฉันอ่านหนังสือพิมพ์,📰
+642,65,article,อาร์-ติ-เคิล,บทความ,This article is very interesting.,บทความนี้น่าสนใจมาก,📄
+643,65,headline,เฮด-ไลน์,พาดหัวข่าว,The headline is surprising.,พาดหัวข่าวน่าตกใจ,🔠
+644,65,media,มี-เดีย,สื่อ,Social media is everywhere.,โซเชียลมีเดียมีอยู่ทุกที่,📺
+645,65,announce,อะ-เนานซ์,ประกาศ,The school announces the result.,โรงเรียนประกาศผล,📣
+646,65,broadcast,บรอด-คาสท์,ออกอากาศ / ถ่ายทอด,The match is broadcast live.,การแข่งขันถ่ายทอดสด,📡
+647,65,rumor,รู-เมอร์,ข่าวลือ,It is only a rumor.,นั่นเป็นแค่ข่าวลือ,🗯️
+648,65,fact,แฟคท์,ข้อเท็จจริง,That is a fact.,นั่นคือข้อเท็จจริง,📎
+649,65,source,ซอร์ส,แหล่งที่มา,What is your source?,แหล่งที่มาของคุณคืออะไร,🔗
+650,66,government,กัฟ-เวิร์น-เมนท์,รัฐบาล,The government makes new rules.,รัฐบาลออกกฎใหม่,🏛️
+651,66,president,เพร-ซิ-เดนท์,ประธานาธิบดี / ประธาน,The president speaks on television.,ประธานาธิบดีพูดทางโทรทัศน์,🎖️
+652,66,election,อิ-เล็ค-ชั่น,การเลือกตั้ง,The election is next month.,การเลือกตั้งจะมีเดือนหน้า,🗳️
+653,66,vote,โวท,ลงคะแนน / โหวต,Everyone can vote.,ทุกคนลงคะแนนเสียงได้,✋
+654,66,policy,พอล-ลิ-ซี่,นโยบาย,The new policy helps students.,นโยบายใหม่ช่วยนักเรียน,📋
+655,66,minister,มิน-นิ-สเตอร์,รัฐมนตรี,The minister visits the school.,รัฐมนตรีไปเยี่ยมโรงเรียน,🧑‍⚖️
+656,66,leader,ลี-เดอร์,ผู้นำ,A good leader listens.,ผู้นำที่ดีรับฟัง,🦸
+657,66,power,พาว-เออร์,อำนาจ / พลัง,Knowledge gives you power.,ความรู้ให้พลังแก่คุณ,⚡
+658,66,public,พับ-ลิค,สาธารณะ / ประชาชน,The park is open to the public.,สวนสาธารณะเปิดให้ประชาชนเข้า,🏟️
+659,66,parliament,พาร์-ละ-เมนท์,รัฐสภา,The parliament meets on Tuesday.,รัฐสภาประชุมวันอังคาร,🏢
+660,67,technology,เทค-นอล-โล-จี้,เทคโนโลยี,Technology changes our lives.,เทคโนโลยีเปลี่ยนชีวิตเรา,🛰️
+661,67,invention,อิน-เวน-ชั่น,สิ่งประดิษฐ์,The phone is a great invention.,โทรศัพท์เป็นสิ่งประดิษฐ์ที่ยอดเยี่ยม,💡
+662,67,experiment,อิก-สะ-เพอ-ริ-เมนท์,การทดลอง,We do an experiment in class.,เราทำการทดลองในห้องเรียน,⚗️
+663,67,discover,ดิส-คัฟ-เวอร์,ค้นพบ,Scientists discover new planets.,นักวิทยาศาสตร์ค้นพบดาวเคราะห์ดวงใหม่,🔭
+664,67,develop,ดิ-เวล-ลอพ,พัฒนา,They develop a new app.,พวกเขาพัฒนาแอปใหม่,🚀
+665,67,robot,โร-บ็อท,หุ่นยนต์,The robot cleans the floor.,หุ่นยนต์ทำความสะอาดพื้น,🤖
+666,67,system,ซิส-เท็ม,ระบบ,The system is down.,ระบบใช้งานไม่ได้,⚙️
+667,67,data,เด-ต้า,ข้อมูล,We collect data from users.,เรารวบรวมข้อมูลจากผู้ใช้,🗂️
+668,67,machine,มะ-ชีน,เครื่องจักร,The machine makes noise.,เครื่องจักรส่งเสียงดัง,🧰
+669,67,future,ฟิว-เชอร์,อนาคต,I think about my future.,ฉันคิดถึงอนาคตของฉัน,🔮
+670,68,confident,คอน-ฟิ-เดนท์,มั่นใจ,I feel confident today.,วันนี้ฉันรู้สึกมั่นใจ,😎
+671,68,nervous,เนอร์-วัส,ประหม่า,I am nervous before the exam.,ฉันประหม่าก่อนสอบ,😬
+672,68,jealous,เจล-ลัส,อิจฉา,She is jealous of her friend.,เธออิจฉาเพื่อน,😒
+673,68,proud,พราวด์,ภูมิใจ,I am proud of you.,ฉันภูมิใจในตัวคุณ,🦚
+674,68,grateful,เกรท-ฟุล,ซาบซึ้งใจ,I am grateful for your help.,ฉันซาบซึ้งใจในความช่วยเหลือของคุณ,🙏
+675,68,lonely,โลน-ลี่,เหงา,I feel lonely at night.,ตอนกลางคืนฉันรู้สึกเหงา,🌙
+676,68,curious,คิว-เรียส,อยากรู้อยากเห็น,Children are curious.,เด็กๆ อยากรู้อยากเห็น,🤨
+677,68,disappointed,ดิส-ซะ-พอยท์-เท็ด,ผิดหวัง,I am disappointed with the result.,ฉันผิดหวังกับผลลัพธ์,😞
+678,68,embarrassed,เอ็ม-แบร์-เริสท์,เขินอาย,I am embarrassed.,ฉันรู้สึกเขินอาย,😳
+679,68,worried,เวอร์-ริด,กังวล,She is worried about her exam.,เธอกังวลเรื่องการสอบ,😟
+680,69,success,ซัค-เซส,ความสำเร็จ,Hard work leads to success.,ความพยายามนำไปสู่ความสำเร็จ,🥇
+681,69,failure,เฟล-เยอร์,ความล้มเหลว,Failure is part of learning.,ความล้มเหลวเป็นส่วนหนึ่งของการเรียนรู้,💔
+682,69,chance,ชานซ์,โอกาส,This is a good chance.,นี่คือโอกาสที่ดี,🎲
+683,69,risk,ริสก์,ความเสี่ยง,There is a risk of rain.,มีความเสี่ยงที่ฝนจะตก,🚧
+684,69,reason,รี-ซั่น,เหตุผล,What is the reason?,เหตุผลคืออะไร,🧩
+685,69,result,ริ-ซัลท์,ผลลัพธ์ / ผล,The result is good.,ผลออกมาดี,📊
+686,69,effect,อิ-เฟคท์,ผลกระทบ,Sleep has an effect on health.,การนอนมีผลต่อสุขภาพ,🌀
+687,69,cause,คอส,สาเหตุ,Rain was the cause of the delay.,ฝนเป็นสาเหตุของความล่าช้า,🌧️
+688,69,purpose,เพอร์-เพิส,จุดประสงค์,What is the purpose of this trip?,จุดประสงค์ของทริปนี้คืออะไร,🎯
+689,69,goal,โกล,เป้าหมาย,My goal is to speak English well.,เป้าหมายของฉันคือพูดภาษาอังกฤษให้เก่ง,🥅
+690,70,therefore,แธร์-ฟอร์,ด้วยเหตุนี้ / ฉะนั้น,"It rained. Therefore, we stayed home.",ฝนตก ด้วยเหตุนี้เราจึงอยู่บ้าน,➡️
+691,70,moreover,มอร์-โอ-เวอร์,นอกจากนี้,"The room is clean. Moreover, it is cheap.",ห้องสะอาด นอกจากนี้ยังราคาถูก,➕
+692,70,otherwise,อัธ-เออ-ไวซ์,มิฉะนั้น / ไม่เช่นนั้น,"Hurry up, otherwise we will be late.",รีบหน่อย ไม่อย่างนั้นเราจะสาย,🚨
+693,70,despite,ดิ-สไปท์,แม้จะ / ทั้งที่,"Despite the rain, we went out.",แม้จะฝนตก เราก็ออกไป,🌦️
+694,70,whether,เว็ธ-เธอร์,ไม่ว่าจะ / หรือไม่,I do not know whether he is at home.,ฉันไม่รู้ว่าเขาอยู่บ้านหรือเปล่า,🤔
+695,70,meanwhile,มีน-ไวล์,ในขณะเดียวกัน,"I cook. Meanwhile, he cleans.",ฉันทำอาหาร ในขณะเดียวกันเขาทำความสะอาด,🔛
+696,70,besides,บิ-ไซดส์,อีกอย่าง / ยิ่งกว่านั้น,"It is late. Besides, I am tired.",ดึกแล้ว อีกอย่างฉันก็เหนื่อย,🆕
+697,70,unlike,อัน-ไลค์,ไม่เหมือน / ต่างจาก,"Unlike me, he likes spicy food.",ต่างจากฉัน เขาชอบอาหารเผ็ด,↕️
+698,70,overall,โอ-เวอร์-ออล,โดยรวม,"Overall, it was a good trip.",โดยรวมแล้วเป็นทริปที่ดี,🌐
+699,70,rather,รา-เธอร์,ค่อนข้าง / ดีกว่า,The soup is rather salty.,ซุปค่อนข้างเค็ม,🧂
