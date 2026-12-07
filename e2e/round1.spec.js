@@ -127,3 +127,21 @@ test("welcome is a named dialog; Escape keeps it, skip closes it", async ({ page
   await expect(page.locator("#welcome")).toBeHidden();
   await expect(page.locator("main")).not.toHaveAttribute("inert", /.*/);
 });
+
+test("reduced motion: mic and welcome dots keep their state without animating", async ({ page }) => {
+  // playwright.config sets reducedMotion: "reduce"
+  await fakeMic(page);
+  const { openFresh } = require("./helpers");
+  await openFresh(page);
+  const dotT = await page.evaluate(() => getComputedStyle(document.querySelector("#welcome .dots i")).transitionDuration);
+  expect(dotT).toBe("0s");
+  await page.locator("#welSkip").click();
+  await page.getByRole("tab", { name: "ฟัง-พูด" }).click();
+  await page.locator("#spMic").click();
+  await expect(page.locator("#spMicLabel")).toHaveText("กำลังฟัง… พูดเลย");
+  await expect(page.locator("#spMic")).toHaveClass(/live/);
+  expect(await page.evaluate(() => getComputedStyle(document.querySelector("#spMic")).animationName)).toBe("none");
+  // the climb timer bar is drawn without easing
+  const qt = await page.evaluate(() => { const i = document.createElement("i"); const d = document.createElement("div"); d.className = "qtimer"; d.append(i); document.body.append(d); const t = getComputedStyle(i).transitionDuration; d.remove(); return t; });
+  expect(qt).toBe("0s");
+});
