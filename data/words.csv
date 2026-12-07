@@ -10,12 +10,12 @@
 8,3,water,วอ-เทอร์,น้ำ,Can I have some water?,ขอน้ำหน่อยได้ไหม,💧
 9,3,egg,เอ้ก,ไข่,I like fried eggs.,ฉันชอบไข่ดาว,🥚
 10,3,chicken,ชิค-เคิ่น,ไก่,This chicken is spicy.,ไก่นี้เผ็ด,🍗
-11,3,fruit,ฟรุต,ผลไม้,Mango is my favorite fruit.,มะม่วงเป็นผลไม้ที่ฉันชอบที่สุด,🍎
+11,3,fruit,ฟรูท,ผลไม้,Mango is my favorite fruit.,มะม่วงเป็นผลไม้ที่ฉันชอบที่สุด,🍎
 12,6,hungry,ฮัง-กรี้,หิว,I am very hungry.,ฉันหิวมาก,🤤
 13,6,delicious,ดิ-ลิช-เชิส,อร่อย,The noodles are delicious.,ก๋วยเตี๋ยวอร่อยมาก,😋
 14,3,mother,มัด-เธอร์,แม่,My mother is a nurse.,แม่ของฉันเป็นพยาบาล,👩
 15,3,father,ฟา-เธอร์,พ่อ,My father drives a taxi.,พ่อของฉันขับแท็กซี่,👨
-16,3,brother,บรา-เธอร์,พี่ชาย / น้องชาย,My brother plays football.,พี่ชายของฉันเล่นฟุตบอล,👦
+16,3,brother,บรัด-เธอร์,พี่ชาย / น้องชาย,My brother plays football.,พี่ชายของฉันเล่นฟุตบอล,👦
 17,3,sister,ซิส-เตอร์,พี่สาว / น้องสาว,I have one sister.,ฉันมีพี่สาวหนึ่งคน,👧
 18,2,baby,เบ-บี้,ทารก,The baby is sleeping.,ทารกกำลังนอนหลับ,👶
 19,3,grandmother,แกรนด์-มัด-เธอร์,ยาย / ย่า,My grandmother cooks well.,ยายของฉันทำอาหารเก่ง,👵
@@ -28,9 +28,9 @@
 26,1,one,วัน,หนึ่ง,I have one pen.,ฉันมีปากกาหนึ่งด้าม,1️⃣
 27,1,three,ธรี,สาม,There are three dogs.,มีสุนัขสามตัว,3️⃣
 28,1,five,ไฟว์,ห้า,Wait five minutes.,รอห้านาที,5️⃣
-29,2,ten,เท็น,สิบ,I sleep at ten.,ฉันนอนตอนสี่ทุ่ม,🔟
+29,2,ten,เท็น,สิบ,I have ten fingers.,ฉันมีนิ้วมือสิบนิ้ว,🔟
 30,2,twenty,ทเวน-ตี้,ยี่สิบ,This costs twenty baht.,อันนี้ราคายี่สิบบาท,🔢
-31,2,hundred,ฮัน-เดรด,ร้อย,One hundred people came.,มีคนมาหนึ่งร้อยคน,💯
+31,2,hundred,ฮัน-เดริด,ร้อย,One hundred people came.,มีคนมาหนึ่งร้อยคน,💯
 32,6,wake up,เวค-อัพ,ตื่นนอน,I wake up at six.,ฉันตื่นนอนตอนหกโมง,⏰
 33,6,eat,อีท,กิน,We eat lunch at noon.,เรากินข้าวกลางวันตอนเที่ยง,🍽️
 34,6,sleep,สลีพ,นอนหลับ,I sleep eight hours.,ฉันนอนแปดชั่วโมง,😴
@@ -39,7 +39,7 @@
 37,6,read,รีด,อ่าน,I read a book before bed.,ฉันอ่านหนังสือก่อนนอน,📖
 38,6,walk,วอล์ค,เดิน,I walk to school.,ฉันเดินไปโรงเรียน,🚶
 39,6,shower,ชาว-เวอร์,อาบน้ำ,I take a shower in the morning.,ฉันอาบน้ำตอนเช้า,🚿
-40,8,head,เฮด,หัว / ศีรษะ,My head hurts.,ฉันปวดหัว,🧑
+40,8,head,เฮด,หัว / ศีรษะ,He hit his head on the door.,เขาเอาหัวชนประตู,🧑
 41,8,eye,อาย,ตา,She has big eyes.,เธอมีตาโต,👁️
 42,8,ear,เอียร์,หู,The rabbit has long ears.,กระต่ายมีหูยาว,👂
 43,8,nose,โนส,จมูก,Touch your nose.,จับจมูกของคุณ,👃
@@ -67,7 +67,7 @@
 65,11,chair,แชร์,เก้าอี้,Sit on the chair.,นั่งบนเก้าอี้,🪑
 66,11,bed,เบด,เตียง,I go to bed at ten.,ฉันเข้านอนตอนสี่ทุ่ม,🛏️
 67,11,kitchen,คิท-เช่น,ห้องครัว,Mom is in the kitchen.,แม่อยู่ในห้องครัว,🧑‍🍳
-68,11,bathroom,บาธ-รูม,ห้องน้ำ,Where is the bathroom?,ห้องน้ำอยู่ที่ไหน,🚽
+68,11,bathroom,แบธ-รูม,ห้องน้ำ,Where is the bathroom?,ห้องน้ำอยู่ที่ไหน,🚽
 69,11,television,เท-ละ-วิ-ชั่น,โทรทัศน์,We watch television after dinner.,เราดูโทรทัศน์หลังมื้อเย็น,📺
 70,13,shirt,เชิ้ต,เสื้อเชิ้ต / เสื้อ,This shirt is too big.,เสื้อตัวนี้ใหญ่เกินไป,👕
 71,13,pants,แพนท์ส,กางเกง,I need new pants.,ฉันต้องการกางเกงตัวใหม่,👖
@@ -78,17 +78,17 @@
 76,13,bag,แบ็ก,กระเป๋า,My bag is heavy.,กระเป๋าของฉันหนัก,👜
 77,13,glasses,แกลส-ซิส,แว่นตา,Grandpa wears glasses.,คุณตาใส่แว่นตา,👓
 78,13,skirt,สเกิร์ต,กระโปรง,Her school skirt is blue.,กระโปรงนักเรียนของเธอสีน้ำเงิน,👗
-79,13,jacket,แจ็ค-เก็ต,เสื้อแจ็กเก็ต,Bring a jacket. It is cold.,เอาเสื้อแจ็กเก็ตไปด้วย อากาศหนาว,🧥
+79,13,jacket,แจ็ค-คิท,เสื้อแจ็กเก็ต,Bring a jacket. It is cold.,เอาเสื้อแจ็กเก็ตไปด้วย อากาศหนาว,🧥
 80,14,banana,บะ-แน-น่า,กล้วย,Monkeys love bananas.,ลิงชอบกล้วย,🍌
 81,14,mango,แมง-โก้,มะม่วง,Mango with sticky rice is delicious.,ข้าวเหนียวมะม่วงอร่อยมาก,🥭
 82,14,apple,แอป-เปิ้ล,แอปเปิล,I eat an apple every day.,ฉันกินแอปเปิลทุกวัน,🍏
-83,14,orange,ออ-เรนจ์,ส้ม,This orange is sweet.,ส้มลูกนี้หวาน,🍊
+83,14,orange,ออ-รินจ์,ส้ม,This orange is sweet.,ส้มลูกนี้หวาน,🍊
 84,14,watermelon,วอ-เทอร์-เมล-เลิ่น,แตงโม,Watermelon is good on a hot day.,แตงโมดีมากในวันที่อากาศร้อน,🍉
-85,14,coconut,โค-โค-นัท,มะพร้าว,I drink coconut water at the beach.,ฉันดื่มน้ำมะพร้าวที่ชายหาด,🥥
-86,14,vegetable,เว็จ-เท-เบิ้ล,ผัก,Eat your vegetables.,กินผักด้วยนะ,🥬
-87,14,tomato,โท-เม-โท่,มะเขือเทศ,Put a tomato in the salad.,ใส่มะเขือเทศในสลัด,🍅
-88,14,carrot,แคร์-รอท,แครอท,Rabbits like carrots.,กระต่ายชอบแครอท,🥕
-89,14,potato,โพ-เท-โท่,มันฝรั่ง,I like fried potatoes.,ฉันชอบมันฝรั่งทอด,🥔
+85,14,coconut,โค-คะ-นัท,มะพร้าว,I drink coconut water at the beach.,ฉันดื่มน้ำมะพร้าวที่ชายหาด,🥥
+86,14,vegetable,เว็จ-ทะ-เบิ้ล,ผัก,Eat your vegetables.,กินผักด้วยนะ,🥬
+87,14,tomato,ทะ-เม-โท่,มะเขือเทศ,Put a tomato in the salad.,ใส่มะเขือเทศในสลัด,🍅
+88,14,carrot,แค-เริท,แครอท,Rabbits like carrots.,กระต่ายชอบแครอท,🥕
+89,14,potato,พะ-เท-โท่,มันฝรั่ง,I like fried potatoes.,ฉันชอบมันฝรั่งทอด,🥔
 90,15,yes,เยส,ใช่,"Yes, I am a student.",ใช่ ฉันเป็นนักเรียน,✅
 91,15,no,โน,ไม่ / ไม่ใช่,"No, thank you.",ไม่ ขอบคุณ,❌
 92,15,big,บิ๊ก,ใหญ่,That is a big house.,นั่นเป็นบ้านหลังใหญ่,🏔️
@@ -399,13 +399,13 @@
 397,59,so,โซ,ดังนั้น / เลย,"It was late, so I went home.",ดึกแล้ว ฉันเลยกลับบ้าน,➡️
 398,59,also,ออล-โซ,ด้วย / ก็เช่นกัน,She also speaks Chinese.,เธอพูดภาษาจีนได้ด้วย,➕
 399,59,again,อะ-เกน,อีกครั้ง,Please say it again.,กรุณาพูดอีกครั้ง,↩️
-400,4,grandfather,แกรนด์-ฟา-เธอร์,คุณตา / คุณปู่,My grandfather lives in the countryside.,คุณตาของฉันอยู่ต่างจังหวัด,👴
+400,4,grandfather,แกรนด์-ฟา-เธอร์,ตา / ปู่,My grandfather lives in the countryside.,คุณตาของฉันอยู่ต่างจังหวัด,👴
 401,4,uncle,อัน-เคิ่ล,ลุง / อา (ผู้ชาย),My uncle has a small shop.,ลุงของฉันมีร้านเล็กๆ,👨
-402,4,aunt,อานท์,ป้า / อา (ผู้หญิง),My aunt cooks very well.,ป้าของฉันทำอาหารเก่งมาก,👩
+402,4,aunt,แอนท์,ป้า / อา (ผู้หญิง),My aunt cooks very well.,ป้าของฉันทำอาหารเก่งมาก,👩
 403,4,cousin,คัซ-ซิ่น,ลูกพี่ลูกน้อง,My cousin is ten years old.,ลูกพี่ลูกน้องของฉันอายุสิบขวบ,🧒
-404,4,parents,แพ-เร้นท์ส,พ่อแม่,My parents work in Bangkok.,พ่อแม่ของฉันทำงานที่กรุงเทพ,👪
+404,4,parents,แพ-เรินท์ส,พ่อแม่,My parents work in Bangkok.,พ่อแม่ของฉันทำงานที่กรุงเทพ,👪
 405,4,family,แฟม-มิ-ลี่,ครอบครัว,I have a big family.,ฉันมีครอบครัวใหญ่,🏡
-406,4,relative,เรล-ละ-ทีฟ,ญาติ,Many of my relatives live in Chiang Mai.,ญาติของฉันหลายคนอาศัยอยู่ที่เชียงใหม่,🧬
+406,4,relative,เรล-ละ-ทิฟ,ญาติ,Many of my relatives live in Chiang Mai.,ญาติของฉันหลายคนอาศัยอยู่ที่เชียงใหม่,🧬
 407,4,twin,ทวิน,ฝาแฝด,She has a twin sister.,เธอมีน้องสาวฝาแฝด,👯
 408,4,adult,แอด-ดัลท์,ผู้ใหญ่,This ticket is for one adult.,ตั๋วใบนี้สำหรับผู้ใหญ่หนึ่งคน,🧑
 409,4,teenager,ทีน-เอ-เจอร์,วัยรุ่น,My brother is a teenager.,พี่ชายของฉันเป็นวัยรุ่น,🧑‍🎤
@@ -413,7 +413,7 @@
 411,5,pork,พอร์ค,เนื้อหมู,We have pork for dinner.,เรากินหมูเป็นมื้อเย็น,🥓
 412,5,beef,บีฟ,เนื้อวัว,This soup has beef.,ซุปนี้มีเนื้อวัว,🐂
 413,5,shrimp,ชริมพ์,กุ้ง,I like fried shrimp.,ฉันชอบกุ้งทอด,🦐
-414,5,breakfast,เบรค-ฟัสท์,อาหารเช้า,I eat breakfast at seven.,ฉันกินอาหารเช้าตอนเจ็ดโมง,🍳
+414,5,breakfast,เบรค-เฟิสท์,อาหารเช้า,I eat breakfast at seven.,ฉันกินอาหารเช้าตอนเจ็ดโมง,🍳
 415,5,lunch,ลันช์,อาหารกลางวัน,We have lunch at noon.,เรากินอาหารกลางวันตอนเที่ยง,🍱
 416,5,dinner,ดิน-เนอร์,อาหารเย็น,Dinner is ready.,อาหารเย็นพร้อมแล้ว,🍽️
 417,5,snack,สแนค,ขนม / ของว่าง,I eat a snack after school.,ฉันกินขนมหลังเลิกเรียน,🍪
@@ -422,19 +422,19 @@
 420,7,wash,วอช,ล้าง / ซัก,I wash my hands before lunch.,ฉันล้างมือก่อนกินข้าวกลางวัน,🧼
 421,7,brush,บรัช,แปรง,I brush my teeth twice a day.,ฉันแปรงฟันวันละสองครั้ง,🪥
 422,7,drink,ดริงค์,ดื่ม,I drink water every morning.,ฉันดื่มน้ำทุกเช้า,🥤
-423,7,get up,เก็ท-อัพ,ลุกขึ้น / ลุกจากเตียง,I get up at six.,ฉันตื่นตอนหกโมง,🛏️
+423,7,get up,เก็ท-อัพ,ลุกขึ้น / ลุกจากเตียง,Get up! It's late.,ลุกขึ้นได้แล้ว สายแล้ว,🛏️
 424,7,leave,ลีฟ,ออกไป / จากไป,I leave home at seven.,ฉันออกจากบ้านตอนเจ็ดโมง,🚪
 425,7,early,เออ-ลี่,เช้า / ก่อนเวลา,I am early today.,วันนี้ฉันมาเร็ว,🌅
 426,7,late,เลท,สาย / เลยเวลา,"Sorry, I am late.",ขอโทษ ฉันมาสาย,🐢
 427,7,busy,บิส-ซี่,ยุ่ง,I am busy now.,ตอนนี้ฉันยุ่ง,📋
 428,7,ready,เร-ดี้,พร้อม,Are you ready?,คุณพร้อมไหม,🟢
-429,7,relax,ริ-แลกซ์,ผ่อนคลาย,I relax on the sofa.,ฉันพักผ่อนบนโซฟา,😌
+429,7,relax,ริ-แลกซ์,ผ่อนคลาย,I relax on the sofa.,ฉันนั่งผ่อนคลายบนโซฟา,😌
 430,9,arm,อาร์ม,แขน,My arm hurts.,แขนของฉันเจ็บ,💪
-431,9,leg,เลก,ขา,He has a long leg.,เขามีขายาว,🦵
+431,9,leg,เลก,ขา,He has long legs.,เขามีขายาว,🦵
 432,9,finger,ฟิง-เกอร์,นิ้วมือ,I cut my finger.,ฉันทำนิ้วมือบาด,☝️
 433,9,neck,เน็ค,คอ,My neck is stiff.,คอของฉันเมื่อย,🦒
-434,9,back,แบ็ค,หลัง,My back hurts.,หลังของฉันปวด,🔙
-435,9,stomach,สะ-ทอม-มัค,ท้อง / กระเพาะ,My stomach hurts.,ท้องของฉันปวด,🤢
+434,9,back,แบ็ค,หลัง,My back hurts.,ฉันปวดหลัง,🔙
+435,9,stomach,สตัม-เมิค,ท้อง / กระเพาะ,My stomach hurts.,ฉันปวดท้อง,🤢
 436,9,shoulder,โชล-เดอร์,ไหล่,I carry a bag on my shoulder.,ฉันสะพายกระเป๋าบนไหล่,🧍
 437,9,knee,นี,เข่า,She hurt her knee.,เธอทำเข่าเจ็บ,🦿
 438,9,skin,สกิน,ผิวหนัง,My skin is dry.,ผิวของฉันแห้ง,🧴
@@ -443,7 +443,7 @@
 441,12,lamp,แลมพ์,โคมไฟ,Please turn on the lamp.,ช่วยเปิดโคมไฟหน่อย,🪔
 442,12,fan,แฟน,พัดลม,I need a fan. It is hot.,ฉันต้องการพัดลม อากาศร้อน,🌀
 443,12,key,คี,กุญแจ,Where is my key?,กุญแจของฉันอยู่ไหน,🗝️
-444,12,mirror,มิร์-เรอร์,กระจก,There is a mirror in the bathroom.,มีกระจกอยู่ในห้องน้ำ,🪞
+444,12,mirror,มิ-เรอร์,กระจก,There is a mirror in the bathroom.,มีกระจกอยู่ในห้องน้ำ,🪞
 445,12,towel,ทาว-เอิล,ผ้าเช็ดตัว,I need a clean towel.,ฉันต้องการผ้าเช็ดตัวสะอาด,🧖
 446,12,soap,โซพ,สบู่,Please use soap.,กรุณาใช้สบู่,🧼
 447,12,wall,วอล,ผนัง / กำแพง,The wall is white.,ผนังเป็นสีขาว,🧱
