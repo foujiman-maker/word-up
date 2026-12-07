@@ -134,6 +134,7 @@ let current = "home";
 let lessonCtx = null;   // the lesson being studied (guided flow), or null
 function go(view) {
   if (!D && view !== "settings") return;   // words not loaded yet (or failed): screens need data
+  if (view !== "speak" && typeof spCancel === "function") spCancel();   // leaving speaking ends a listening round
   current = view;
   $$(".view").forEach(v => v.classList.toggle("on", v.id === "v-" + view));
   $$(".tabs button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.v === TAB_OF[view])));
@@ -751,8 +752,17 @@ function climbResult(run) {
 
 /* ---------- speaking ---------- */
 let spLesson = "all", spList = [], si = 0, srBroken = false;
+// One listening round at a time: { wordId, rec }. Handlers of an old round do nothing.
+let spRound = null;
+function spCancel() {
+  const r = spRound; if (!r) return;
+  spRound = null;
+  try { r.rec.abort(); } catch (e) {}
+  $("#spMic").classList.remove("live"); $("#spMicLabel").textContent = "กดแล้วพูดคำนี้";
+}
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 function spBuild(lesson) {
+  spCancel();
   if (lesson !== undefined) spLesson = lesson;
   const open = C.lessonStatus(state, D).filter(s => s.status !== "locked").map(s => s.lesson);
   if (spLesson !== "all" && !open.includes(spLesson)) spLesson = "all";
@@ -768,6 +778,7 @@ function spBuild(lesson) {
 }
 function spDraw() {
   const w = spList[si];
+  if (spRound && spRound.wordId !== w.id) spCancel();
   $("#spEmo").textContent = w.emo;
   $("#spWord").textContent = w.en; $("#spWord").lang = "en";
   $("#spSay").textContent = "อ่านว่า " + w.say; $("#spMean").textContent = w.th;
@@ -775,8 +786,10 @@ function spDraw() {
   $("#spScore").textContent = `พูดผ่านแล้ว ${Object.keys(state.spoken).length} คำ`;
   $("#spHeard").textContent = ""; $("#spFb").textContent = ""; $("#spSelf").hidden = !!SR && !srBroken;
 }
-function passed() {
+// wordId: the word the learner was practising; a result for any other word is dropped.
+function passed(wordId = spList[si].id) {
   const w = spList[si];
+  if (!w || w.id !== wordId) return;
   const xp = practised("speak", w.id, true);
   if (xp) toastXp(xp);
   sfx("correct"); buzz(15);
@@ -786,25 +799,33 @@ $("#spPlay").onclick = () => speak(spList[si].en);
 $("#spSlow").onclick = () => speak(spList[si].en, .55);
 $("#spNext").onclick = () => { si = (si + 1) % spList.length; spDraw(); };
 $("#spPrev").onclick = () => { si = (si - 1 + spList.length) % spList.length; spDraw(); };
-$("#spOk").onclick = passed;
+$("#spOk").onclick = () => passed();
 $("#spAgain").onclick = () => { speak(spList[si].en, .7); $("#spFb").textContent = "ฟังแล้วพูดตามอีกครั้ง"; };
 $("#spNextStep").onclick = () => { if (lessonCtx) startLessonTest(lessonCtx); };
 $("#spMic").onclick = () => {
   if (!SR) { $("#spFb").textContent = "ฟังเสียงตัวอย่าง พูดตามดังๆ แล้วประเมินตัวเอง"; $("#spSelf").hidden = false; return; }
+  if (spRound) return;   // already listening
   let r; try { r = new SR(); } catch (e) { $("#spSelf").hidden = false; return; }
-  const btn = $("#spMic"), lab = $("#spMicLabel");
+  const btn = $("#spMic"), lab = $("#spMicLabel"), w = spList[si];
+  const round = spRound = { wordId: w.id, rec: r };
+  const mine = () => spRound === round;
   r.lang = "en-US"; r.maxAlternatives = 3; r.interimResults = false;
   btn.classList.add("live"); lab.textContent = "กำลังฟัง… พูดเลย";
   r.onresult = e => {
+    if (!mine()) return;
     const alts = [...e.results[0]].map(x => x.transcript);
-    const best = Math.max(...alts.map(t => C.sim(t, spList[si].en)));
+    const best = Math.max(...alts.map(t => C.sim(t, w.en)));
     $("#spHeard").textContent = "ได้ยินว่า: " + alts[0];
-    if (best >= .8) passed();
+    if (best >= .8) passed(round.wordId);
     else { sfx("wrong"); $("#spFb").innerHTML = `<span class="bad">ใกล้แล้ว (${Math.round(best * 100)}%)</span> กดฟังช้าๆ แล้วลองใหม่`; }
   };
-  r.onerror = e => { if (!e || e.error !== "no-speech") srBroken = true; $("#spFb").textContent = "ใช้ไมโครโฟนไม่ได้ ลองพูดตามแล้วประเมินตัวเองแทน"; $("#spSelf").hidden = false; };
-  r.onend = () => { btn.classList.remove("live"); lab.textContent = "กดแล้วพูดคำนี้"; };
-  try { r.start(); } catch (e) { r.onerror(); }
+  r.onerror = e => {
+    if (!mine()) return;
+    if (!e || e.error !== "no-speech") srBroken = true;
+    $("#spFb").textContent = "ใช้ไมโครโฟนไม่ได้ ลองพูดตามแล้วประเมินตัวเองแทน"; $("#spSelf").hidden = false;
+  };
+  r.onend = () => { if (!mine()) return; spRound = null; btn.classList.remove("live"); lab.textContent = "กดแล้วพูดคำนี้"; };
+  try { r.start(); } catch (e) { r.onerror(); r.onend(); }
 };
 $("#spNote").textContent = SR
   ? "ระบบตรวจเสียงใช้ไมโครโฟนของเบราว์เซอร์ (แนะนำ Chrome) ถ้าใช้ไม่ได้จะเปลี่ยนเป็นประเมินตัวเอง"
