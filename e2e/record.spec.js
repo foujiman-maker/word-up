@@ -1,10 +1,10 @@
-// Self-record on the speaking page: record, replay, compare; the clip never outlives its word.
+// The speech-check mic also records the learner; "ฟังเสียงฉัน" replays that take. The take never outlives its word.
 const { test, expect } = require("@playwright/test");
 const { openWelcomed, readState } = require("./helpers");
 
-// Fake mic + recorder + audio player the test can inspect.
-// Like real browsers, dataavailable/stop events arrive a moment after stop(). hold: getUserMedia waits for window.__grant().
-const fakeRecorder = (page, { deny = false, noRecorder = false, hold = false } = {}) => page.addInitScript(({ deny, noRecorder, hold }) => {
+// Fake mic, recorder, recogniser and audio player the test can drive and inspect.
+// Like real browsers, recorder events arrive a moment after stop(). hold: getUserMedia waits for window.__grant().
+const fakeMic = (page, { deny = false, noRecorder = false, noSR = false, hold = false } = {}) => page.addInitScript(({ deny, noRecorder, noSR, hold }) => {
   window.__t = { gum: 0, stopped: 0, recStopped: 0, recStarts: 0, played: [], revoked: 0, sr: 0 };
   navigator.mediaDevices.getUserMedia = async () => {
     window.__t.gum++;
@@ -12,9 +12,9 @@ const fakeRecorder = (page, { deny = false, noRecorder = false, hold = false } =
     if (hold) await new Promise(r => { window.__grant = r; });
     return { getTracks: () => [{ stop() { window.__t.stopped++; } }] };
   };
-  if (noRecorder) { delete window.MediaRecorder; window.MediaRecorder = undefined; }
+  if (noRecorder) window.MediaRecorder = undefined;
   else window.MediaRecorder = class {
-    constructor(stream) { this.stream = stream; this.state = "inactive"; }
+    constructor() { this.state = "inactive"; }
     start() { this.state = "recording"; window.__t.recStarts++; }
     stop() {
       if (this.state === "inactive") return;
@@ -28,26 +28,31 @@ const fakeRecorder = (page, { deny = false, noRecorder = false, hold = false } =
   const rv = URL.revokeObjectURL.bind(URL);
   URL.revokeObjectURL = u => { window.__t.revoked++; rv(u); };
   HTMLMediaElement.prototype.play = function () { window.__t.played.push(this.src.startsWith("blob:") ? "mine" : this.src); return Promise.resolve(); };
-  window.SpeechRecognition = class { constructor() { window.__t.sr++; } start() {} stop() {} abort() {} };
-}, { deny, noRecorder, hold });
+  if (noSR) { window.SpeechRecognition = undefined; window.webkitSpeechRecognition = undefined; }
+  else window.SpeechRecognition = class {
+    constructor() { window.__t.sr++; window.__rec = this; this.stopped = false; this.aborted = false; }
+    start() {} stop() { this.stopped = true; } abort() { this.aborted = true; }
+  };
+}, { deny, noRecorder, noSR, hold });
 
 const T = page => page.evaluate(() => window.__t);
 const toSpeak = page => page.getByRole("tab", { name: "ฟัง-พูด" }).click();
+const srEnd = page => page.evaluate(() => { const r = window.__rec; r.onend && r.onend(); });
+const recording = page => expect.poll(() => page.evaluate(() => window.__t.recStarts));
 
-test("record, stop, replay: no XP, mic released", async ({ page }) => {
-  await fakeRecorder(page);
+test("the mic checks and records at once; the take plays back; no XP from recording", async ({ page }) => {
+  await fakeMic(page);
   await openWelcomed(page);
   await toSpeak(page);
+  await expect(page.locator("#spRec")).toHaveCount(0);   // no separate record button
   const before = await readState(page);
-  const rec = page.locator("#spRec");
-  await expect(rec).toHaveText(/อัดเสียงตัวเอง/);
-  await rec.click();
-  await expect(rec).toHaveAttribute("aria-pressed", "true");
-  await expect(rec).toHaveText(/หยุดอัด/);
-  await rec.click();
-  await expect(rec).toHaveAttribute("aria-pressed", "false");
-  await expect(page.locator("#spMine")).toBeVisible();
+  await page.locator("#spMic").click();
+  await recording(page).toBe(1);
+  expect((await T(page)).sr).toBe(1);
+  await srEnd(page);   // the recogniser finished without hearing the word
   expect((await T(page)).stopped).toBe(1);
+  await expect(page.locator("#spMine")).toBeVisible();
+  await expect(page.locator("#spMic")).not.toHaveClass(/live/);
   await page.locator("#spMinePlay").click();
   expect((await T(page)).played).toEqual(["mine"]);
   const after = await readState(page);
@@ -55,110 +60,121 @@ test("record, stop, replay: no XP, mic released", async ({ page }) => {
   expect(after.spoken).toEqual(before.spoken);
 });
 
-test("recording stops by itself after 5 seconds", async ({ page }) => {
-  await page.clock.install();
-  await fakeRecorder(page);
+test("a recognised word passes once and the take is still kept", async ({ page }) => {
+  await fakeMic(page);
   await openWelcomed(page);
   await toSpeak(page);
-  await page.locator("#spRec").click();
-  await page.clock.runFor(2000);
-  await expect(page.locator("#spRec")).toHaveText(/0:02/);
-  await page.clock.runFor(3500);
-  await expect(page.locator("#spRec")).toHaveAttribute("aria-pressed", "false");
+  const word = (await page.locator("#spWord").innerText()).trim();
+  await page.locator("#spMic").click();
+  await recording(page).toBe(1);
+  await page.evaluate(w => { const r = window.__rec; r.onresult({ results: [[{ transcript: w }]] }); r.onend(); }, word);
+  await expect(page.locator("#spFb")).toContainText("บันทึกแล้ว");
+  await expect(page.locator("#spMine")).toBeVisible();
+  expect(Object.keys((await readState(page)).spoken)).toHaveLength(1);
+});
+
+test("a second press stops listening and recording", async ({ page }) => {
+  await fakeMic(page);
+  await openWelcomed(page);
+  await toSpeak(page);
+  await page.locator("#spMic").click();
+  await recording(page).toBe(1);
+  await page.locator("#spMic").click();
+  const t = await T(page);
+  expect(t.sr).toBe(1);
+  expect(t.stopped).toBe(1);
+  expect(await page.evaluate(() => window.__rec.stopped || window.__rec.aborted)).toBe(true);
+  await expect(page.locator("#spMic")).not.toHaveClass(/live/);
+  await expect(page.locator("#spMine")).toBeVisible();
+});
+
+test("no speech check in this browser: the mic still records, stops after 5 s, self-check shows", async ({ page }) => {
+  await page.clock.install();
+  await fakeMic(page, { noSR: true });
+  await openWelcomed(page);
+  await toSpeak(page);
+  await page.locator("#spMic").click();
+  await recording(page).toBe(1);
+  await expect(page.locator("#spMic")).toHaveClass(/live/);
+  await expect(page.locator("#spSelf")).toBeVisible();
+  await page.clock.runFor(5500);
+  await expect(page.locator("#spMic")).not.toHaveClass(/live/);
   await expect(page.locator("#spMine")).toBeVisible();
   expect((await T(page)).stopped).toBe(1);
 });
 
-test("the clip is dropped on the next word and when leaving", async ({ page }) => {
-  await fakeRecorder(page);
+test("the take is dropped on the next word, and leaving mid-round keeps nothing", async ({ page }) => {
+  await fakeMic(page);
   await openWelcomed(page);
   await toSpeak(page);
-  await page.locator("#spRec").click(); await page.locator("#spRec").click();
+  await page.locator("#spMic").click(); await recording(page).toBe(1); await srEnd(page);
   await expect(page.locator("#spMine")).toBeVisible();
   await page.locator("#spNext").click();
   await expect(page.locator("#spMine")).toBeHidden();
   expect((await T(page)).revoked).toBe(1);
 
-  // leaving mid-recording stops the mic and keeps nothing
-  await page.locator("#spRec").click();
+  await page.locator("#spMic").click(); await recording(page).toBe(2);
   await page.getByRole("tab", { name: "สถิติ" }).click();
   expect((await T(page)).stopped).toBe(2);
+  await page.waitForTimeout(400);
   await toSpeak(page);
   await expect(page.locator("#spMine")).toBeHidden();
-  await expect(page.locator("#spRec")).toHaveAttribute("aria-pressed", "false");
+  await expect(page.locator("#spMic")).not.toHaveClass(/live/);
 });
 
-test("denied mic permission explains what to do", async ({ page }) => {
-  await fakeRecorder(page, { deny: true });
+test("stopping while the mic permission is pending: the late stream is released", async ({ page }) => {
+  await fakeMic(page, { hold: true });
   await openWelcomed(page);
   await toSpeak(page);
-  await page.locator("#spRec").click();
-  await expect(page.locator("#spFb")).toContainText("ยังไม่ได้อนุญาตไมโครโฟน");
-  await expect(page.locator("#spRec")).toHaveAttribute("aria-pressed", "false");
-});
-
-test("the speech-check mic stops a recording first", async ({ page }) => {
-  await fakeRecorder(page);
-  await openWelcomed(page);
-  await toSpeak(page);
-  await page.locator("#spRec").click();
-  await expect(page.locator("#spRec")).toHaveAttribute("aria-pressed", "true");
   await page.locator("#spMic").click();
-  const t = await T(page);
-  expect(t.recStopped).toBe(1);
-  expect(t.stopped).toBe(1);
-  expect(t.sr).toBe(1);
-  await expect(page.locator("#spRec")).toHaveAttribute("aria-pressed", "false");
-});
-
-test("compare plays the model voice, then the learner's clip", async ({ page }) => {
-  await fakeRecorder(page);
-  await openWelcomed(page);
-  await toSpeak(page);
-  await page.locator("#spRec").click(); await page.locator("#spRec").click();
-  await expect(page.locator("#spMine")).toBeVisible();
-  // model voice ends right away
-  await page.evaluate(() => { window.__said = 0; speechSynthesis.speak = u => { window.__said++; setTimeout(() => u.onend && u.onend(), 10); }; });
-  await page.locator("#spCompare").click();
-  await expect.poll(() => page.evaluate(() => window.__t.played)).toEqual(["mine"]);
-  expect(await page.evaluate(() => window.__said)).toBe(1);
-});
-
-test("speech-check mic while the mic permission is pending: no recording starts", async ({ page }) => {
-  await fakeRecorder(page, { hold: true });
-  await openWelcomed(page);
-  await toSpeak(page);
-  await page.locator("#spRec").click();
   await expect.poll(() => page.evaluate(() => typeof window.__grant)).toBe("function");
   await page.locator("#spMic").click();
   await page.evaluate(() => window.__grant());
   await page.waitForTimeout(100);
   const t = await T(page);
   expect(t.recStarts).toBe(0);
-  expect(t.stopped).toBe(1);   // the late stream is released
-  await expect(page.locator("#spRec")).toHaveAttribute("aria-pressed", "false");
+  expect(t.stopped).toBe(1);
 });
 
-test("recording again hides the previous take", async ({ page }) => {
-  await fakeRecorder(page);
+test("recording refused: the speech check still runs and no take is offered", async ({ page }) => {
+  await fakeMic(page, { deny: true });
   await openWelcomed(page);
   await toSpeak(page);
-  await page.locator("#spRec").click(); await page.locator("#spRec").click();
-  await page.locator("#spRec").click();   // before the old take's stop event arrives
-  await page.waitForTimeout(400);
-  await expect(page.locator("#spRec")).toHaveAttribute("aria-pressed", "true");
+  await page.locator("#spMic").click();
+  expect((await T(page)).sr).toBe(1);
+  await srEnd(page);
   await expect(page.locator("#spMine")).toBeHidden();
 });
 
-test("another sound interrupts compare: the learner's clip does not play over it", async ({ page }) => {
-  await page.clock.install();
-  await fakeRecorder(page);
+test("recording refused and no speech check: explains the mic permission", async ({ page }) => {
+  await fakeMic(page, { deny: true, noSR: true });
   await openWelcomed(page);
   await toSpeak(page);
-  await page.locator("#spRec").click(); await page.locator("#spRec").click();
+  await page.locator("#spMic").click();
+  await expect(page.locator("#spFb")).toContainText("ยังไม่ได้อนุญาตไมโครโฟน");
+  await expect(page.locator("#spMic")).not.toHaveClass(/live/);
+});
+
+test("compare plays the model voice, then the learner's take", async ({ page }) => {
+  await fakeMic(page);
+  await openWelcomed(page);
+  await toSpeak(page);
+  await page.locator("#spMic").click(); await recording(page).toBe(1); await srEnd(page);
+  await expect(page.locator("#spMine")).toBeVisible();
+  await page.evaluate(() => { window.__said = 0; speechSynthesis.speak = u => { window.__said++; setTimeout(() => u.onend && u.onend(), 10); }; });
+  await page.locator("#spCompare").click();
+  await expect.poll(() => page.evaluate(() => window.__t.played)).toEqual(["mine"]);
+  expect(await page.evaluate(() => window.__said)).toBe(1);
+});
+
+test("another sound interrupts compare: the take does not play over it", async ({ page }) => {
+  await page.clock.install();
+  await fakeMic(page);
+  await openWelcomed(page);
+  await toSpeak(page);
+  await page.locator("#spMic").click(); await recording(page).toBe(1); await srEnd(page);
   await page.clock.runFor(300);
   await expect(page.locator("#spMine")).toBeVisible();
-  // cancel() interrupts the current voice, as real engines do
   await page.evaluate(() => { let cur = null; speechSynthesis.speak = u => { cur = u; }; speechSynthesis.cancel = () => { if (cur) { const c = cur; cur = null; c.onerror && c.onerror({ error: "interrupted" }); } }; });
   await page.locator("#spCompare").click();
   await page.locator("#spPlay").click();
@@ -166,21 +182,38 @@ test("another sound interrupts compare: the learner's clip does not play over it
   expect((await T(page)).played).toEqual([]);
 });
 
-test("switching away from the app while recording turns the mic off", async ({ page }) => {
-  await fakeRecorder(page);
+test("switching away from the app mid-round turns the mic off", async ({ page }) => {
+  await fakeMic(page);
   await openWelcomed(page);
   await toSpeak(page);
-  await page.locator("#spRec").click();
-  await expect(page.locator("#spRec")).toHaveAttribute("aria-pressed", "true");
+  await page.locator("#spMic").click(); await recording(page).toBe(1);
   await page.evaluate(() => { Object.defineProperty(document, "hidden", { value: true, configurable: true }); document.dispatchEvent(new Event("visibilitychange")); });
   expect((await T(page)).stopped).toBe(1);
-  await expect(page.locator("#spRec")).toHaveAttribute("aria-pressed", "false");
+  await expect(page.locator("#spMic")).not.toHaveClass(/live/);
 });
 
-test("no recorder in this browser: the controls are hidden", async ({ page }) => {
-  await fakeRecorder(page, { noRecorder: true });
+test("no recorder: the speech check works as before and no take is offered", async ({ page }) => {
+  await fakeMic(page, { noRecorder: true });
   await openWelcomed(page);
   await toSpeak(page);
-  await expect(page.locator("#spWord")).toBeVisible();
-  await expect(page.locator("#spRecBox")).toBeHidden();
+  await page.locator("#spMic").click();
+  expect((await T(page)).sr).toBe(1);
+  await srEnd(page);
+  await expect(page.locator("#spMine")).toBeHidden();
+  expect((await T(page)).gum).toBe(0);
+});
+
+test("speech check blocked but recording works: the round keeps recording and offers the take", async ({ page }) => {
+  await page.clock.install();
+  await fakeMic(page);
+  await openWelcomed(page);
+  await toSpeak(page);
+  await page.locator("#spMic").click();
+  await recording(page).toBe(1);
+  await page.evaluate(() => { const r = window.__rec; r.onerror({ error: "not-allowed" }); r.onend(); });
+  await expect(page.locator("#spMic")).toHaveClass(/live/);
+  await expect(page.locator("#spSelf")).toBeVisible();
+  await page.clock.runFor(5500);
+  await expect(page.locator("#spMic")).not.toHaveClass(/live/);
+  await expect(page.locator("#spMine")).toBeVisible();
 });

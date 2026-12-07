@@ -137,8 +137,7 @@ main{flex:1;padding:0 16px}
 .mic{width:96px;height:96px;border-radius:50%;margin:18px auto 6px;display:grid;place-items:center;background:var(--blue);color:#fff;box-shadow:0 6px 0 var(--deep),0 10px 24px rgba(39,71,214,.3)}
 .mic svg{width:40px;height:40px}
 .mic.live{background:var(--bad);box-shadow:0 6px 0 #a5293f}
-.rec{margin-top:12px;display:grid;gap:8px}
-#spRec.live{background:var(--bad);color:#fff}
+.rec{margin-top:12px}
 .row2{display:flex;gap:10px;justify-content:center;margin-top:14px}
 .row2 .btn{flex:0 1 auto;padding:0 18px;min-height:46px;font-size:15px}
 .heard{text-align:center;color:var(--mute);font-size:14px;min-height:22px}
@@ -285,7 +284,7 @@ body.on-home .hd{padding-bottom:18px}
   .opts button.w{animation:shake .35s}
   .opts button.r{animation:pop .3s}
   .sheet{animation:up .25s ease both}
-  .mic.live,#spRec.live{animation:pulse 1.1s infinite}
+  .mic.live{animation:pulse 1.1s infinite}
   .toast,.update{animation:fade .2s ease both}
 }
 @media (prefers-reduced-motion:reduce){.card3d .inner,.goal i,.track i,.week .bar,.prog i,.dots i,.qtimer i{transition:none}}
@@ -405,12 +404,9 @@ body.on-home .hd{padding-bottom:18px}
         <div class="heard" id="spMicLabel">กดแล้วพูดคำนี้</div>
         <div class="heard" id="spHeard"></div>
         <div class="fb" id="spFb"></div>
-        <div class="rec" id="spRecBox" hidden>
-          <button class="btn btn-soft" id="spRec" aria-pressed="false">🎙 อัดเสียงตัวเอง</button>
-          <div class="row2" id="spMine" hidden>
-            <button class="btn btn-soft" id="spMinePlay">▶ ฟังเสียงฉัน</button>
-            <button class="btn btn-soft" id="spCompare">🔁 เทียบกับต้นแบบ</button>
-          </div>
+        <div class="row2 rec" id="spMine" hidden>
+          <button class="btn btn-soft" id="spMinePlay">▶ ฟังเสียงฉัน</button>
+          <button class="btn btn-soft" id="spCompare">🔁 เทียบกับต้นแบบ</button>
         </div>
         <div class="actions" id="spSelf" hidden>
           <button class="btn btn-ghost" id="spAgain">ลองอีกครั้ง</button>

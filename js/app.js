@@ -760,14 +760,19 @@ function climbResult(run) {
 
 /* ---------- speaking ---------- */
 let spLesson = "all", spList = [], si = 0, srBroken = false;
-// One listening round at a time: { wordId, rec }. Handlers of an old round do nothing.
+// One mic round at a time: { wordId, rec } (rec = speech check, or null when the browser has none).
+// The mic checks the word and records the learner together; handlers of an old round do nothing.
 let spRound = null;
-function spCancel() {
+function spMicIdle() { $("#spMic").classList.remove("live"); $("#spMicLabel").textContent = "กดแล้วพูดคำนี้"; }
+// keep: the recording becomes the "ฟังเสียงฉัน" take; otherwise it is thrown away
+function spEnd(keep) {
   const r = spRound; if (!r) return;
   spRound = null;
-  try { r.rec.abort(); } catch (e) {}
-  $("#spMic").classList.remove("live"); $("#spMicLabel").textContent = "กดแล้วพูดคำนี้";
+  if (r.rec) try { keep ? r.rec.stop() : r.rec.abort(); } catch (e) {}
+  recStop(keep);
+  spMicIdle();
 }
+function spCancel() { spEnd(false); }
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 function spBuild(lesson) {
   spCancel(); recCancel(); clipDrop();
@@ -787,7 +792,6 @@ function spBuild(lesson) {
 function spDraw() {
   const w = spList[si];
   if (spRound && spRound.wordId !== w.id) spCancel();
-  if (recNow && recNow.wordId !== w.id) recCancel();
   if (clip && clip.wordId !== w.id) clipDrop();
   $("#spEmo").textContent = w.emo;
   $("#spWord").textContent = w.en; $("#spWord").lang = "en";
@@ -812,57 +816,22 @@ $("#spPrev").onclick = () => { si = (si - 1 + spList.length) % spList.length; sp
 $("#spOk").onclick = () => passed();
 $("#spAgain").onclick = () => { speak(spList[si].en, .7); $("#spFb").textContent = "ฟังแล้วพูดตามอีกครั้ง"; };
 $("#spNextStep").onclick = () => { if (lessonCtx) startLessonTest(lessonCtx); };
-$("#spMic").onclick = () => {
-  if (!SR) { $("#spFb").textContent = "ฟังเสียงตัวอย่าง พูดตามดังๆ แล้วประเมินตัวเอง"; $("#spSelf").hidden = false; return; }
-  if (recNow) recStop(true); else recToken++;   // one mic user at a time: finish (or call off a pending) recording first
-  if (spRound) return;   // already listening
-  let r; try { r = new SR(); } catch (e) { $("#spSelf").hidden = false; return; }
-  const btn = $("#spMic"), lab = $("#spMicLabel"), w = spList[si];
-  const round = spRound = { wordId: w.id, rec: r };
-  const mine = () => spRound === round;
-  r.lang = "en-US"; r.maxAlternatives = 3; r.interimResults = false;
-  btn.classList.add("live"); lab.textContent = "กำลังฟัง… พูดเลย";
-  r.onresult = e => {
-    if (!mine()) return;
-    const alts = [...e.results[0]].map(x => x.transcript);
-    const best = Math.max(...alts.map(t => C.sim(t, w.en)));
-    $("#spHeard").textContent = "ได้ยินว่า: " + alts[0];
-    if (best >= .8) passed(round.wordId);
-    else { sfx("wrong"); $("#spFb").innerHTML = `<span class="bad">ใกล้แล้ว (${Math.round(best * 100)}%)</span> กดฟังช้าๆ แล้วลองใหม่`; }
-  };
-  r.onerror = e => {
-    if (!mine()) return;
-    if (!e || e.error !== "no-speech") srBroken = true;
-    $("#spFb").textContent = "ใช้ไมโครโฟนไม่ได้ ลองพูดตามแล้วประเมินตัวเองแทน"; $("#spSelf").hidden = false;
-  };
-  r.onend = () => { if (!mine()) return; spRound = null; btn.classList.remove("live"); lab.textContent = "กดแล้วพูดคำนี้"; };
-  try { r.start(); } catch (e) { r.onerror(); r.onend(); }
-};
-
-/* ---------- self-record: hear your own voice (kept in memory only, never saved or sent) ---------- */
+/* ---------- the learner's own voice: recorded during the mic round, kept in memory only (never saved or sent) ---------- */
 const canRecord = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
 const REC_MAX = 5;   // seconds
-let recNow = null;   // { wordId, mr, stream, timer, secs, keep, chunks }
+let recNow = null;   // { round, mr, stream, timer, secs, keep, chunks }
 let recToken = 0;    // bumps on every start/stop; a late getUserMedia result for an old token is released
 let clip = null;     // { wordId, url }
 let clipAudio = null;   // one reused player: iOS only lets a player that a tap started play again later
 const REC_DENIED = "ยังไม่ได้อนุญาตไมโครโฟน — เปิดสิทธิ์ไมค์ในการตั้งค่าเบราว์เซอร์แล้วลองใหม่", REC_FAIL = "อัดเสียงในเครื่องนี้ไม่ได้";
-function recLabel() {
-  const b = $("#spRec"), on = !!recNow;
-  b.classList.toggle("live", on); b.setAttribute("aria-pressed", String(on));
-  b.textContent = on ? `■ หยุดอัด 0:0${recNow.secs}` : "🎙 อัดเสียงตัวเอง";
-}
 function recRelease(stream) { try { stream.getTracks().forEach(t => t.stop()); } catch (e) {} }
-// keep: the clip becomes playable; otherwise it is thrown away
+// keep: the take becomes playable; otherwise it is thrown away
 function recStop(keep = true) {
   recToken++;
-  const r = recNow;
-  if (r) {
-    recNow = null; clearInterval(r.timer); r.keep = keep; r.endToken = recToken;
-    try { if (r.mr.state !== "inactive") r.mr.stop(); } catch (e) {}
-    recRelease(r.stream);
-  }
-  recLabel();
+  const r = recNow; if (!r) return;
+  recNow = null; clearInterval(r.timer); r.keep = keep; r.endToken = recToken;
+  try { if (r.mr.state !== "inactive") r.mr.stop(); } catch (e) {}
+  recRelease(r.stream);
 }
 function recCancel() { recStop(false); }
 function clipDrop() {
@@ -876,7 +845,7 @@ function clipSet(wordId, url) {
   if (!w || w.id !== wordId || current !== "speak") { URL.revokeObjectURL(url); return; }
   clip = { wordId, url }; $("#spMine").hidden = false;
 }
-// Load the clip into the player; call from a tap so iOS allows a later play().
+// Load the take into the player; call from a tap so iOS allows a later play().
 function primeMine() {
   if (!clip) return null;
   if (!clipAudio) clipAudio = new Audio();
@@ -888,36 +857,74 @@ function playMine() {
   try { a.pause(); a.currentTime = 0; } catch (e) {}
   a.play().catch(() => {});
 }
-async function recStart() {
-  spCancel(); clipDrop();
-  try { speechSynthesis.cancel(); } catch (e) {}
-  const w = spList[si], token = ++recToken;
+async function recStart(round) {
+  const token = ++recToken;
   let stream;
   try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
   catch (e) {
-    if (token !== recToken) return;
-    $("#spFb").textContent = e && (e.name === "NotAllowedError" || e.name === "SecurityError") ? REC_DENIED : REC_FAIL;
-    recLabel(); return;
+    round.recFailed = true;
+    if (token !== recToken || spRound !== round) return;
+    if (!round.rec) {   // nothing else is listening: tell the learner why and end the round
+      spEnd(false);
+      $("#spFb").textContent = e && (e.name === "NotAllowedError" || e.name === "SecurityError") ? REC_DENIED : REC_FAIL;
+    }
+    return;
   }
-  // the learner moved on (or pressed again) while the browser was asking for the mic
-  if (token !== recToken || current !== "speak" || spList[si] !== w || spRound) { recRelease(stream); return; }
+  // the learner stopped, moved on or left while the browser was asking for the mic
+  if (token !== recToken || spRound !== round) { recRelease(stream); return; }
   let mr;
-  try { mr = new MediaRecorder(stream); } catch (e) { recRelease(stream); $("#spFb").textContent = REC_FAIL; return; }
-  const r = recNow = { wordId: w.id, mr, stream, secs: 0, keep: true, chunks: [] };
+  try { mr = new MediaRecorder(stream); } catch (e) { recRelease(stream); return; }
+  const r = recNow = { round, mr, stream, secs: 0, keep: true, chunks: [] };
   mr.ondataavailable = e => { if (e.data && e.data.size) r.chunks.push(e.data); };
-  // only the latest take may become the clip (a new recording may have started since)
-  mr.onstop = () => { if (r.keep && r.chunks.length && r.endToken === recToken && !recNow) clipSet(r.wordId, URL.createObjectURL(new Blob(r.chunks, { type: mr.mimeType || r.chunks[0].type }))); };
-  r.timer = setInterval(() => { r.secs++; if (r.secs >= REC_MAX) recStop(true); else recLabel(); }, 1000);
-  try { mr.start(); } catch (e) { recCancel(); $("#spFb").textContent = REC_FAIL; return; }
-  $("#spFb").textContent = ""; recLabel();
+  // only the latest take may become the clip (a new round may have started since)
+  mr.onstop = () => { if (r.keep && r.chunks.length && r.endToken === recToken && !recNow) clipSet(round.wordId, URL.createObjectURL(new Blob(r.chunks, { type: mr.mimeType || r.chunks[0].type }))); };
+  // cap the take; without a speech check this also ends the round
+  r.timer = setInterval(() => { if (++r.secs >= REC_MAX) { if (round.rec) recStop(true); else spEnd(true); } }, 1000);
+  try { mr.start(); } catch (e) { recCancel(); }
 }
-$("#spRecBox").hidden = !canRecord;
-$("#spRec").onclick = () => { if (recNow) recStop(true); else recStart(); };
+
+$("#spMic").onclick = () => {
+  if (spRound) { spEnd(true); return; }   // second press: stop listening and recording now
+  if (!SR && !canRecord) { $("#spFb").textContent = "ฟังเสียงตัวอย่าง พูดตามดังๆ แล้วประเมินตัวเอง"; $("#spSelf").hidden = false; return; }
+  clipDrop();
+  speakSeq++; try { speechSynthesis.cancel(); } catch (e) {}   // the model voice would end up in the take
+  const btn = $("#spMic"), lab = $("#spMicLabel"), w = spList[si];
+  let r = null;
+  if (SR) try { r = new SR(); } catch (e) { r = null; }
+  const round = spRound = { wordId: w.id, rec: r };
+  const mine = () => spRound === round;
+  btn.classList.add("live"); lab.textContent = r ? "กำลังฟัง… พูดเลย (กดอีกครั้งเพื่อหยุด)" : "กำลังอัด… พูดเลย (กดอีกครั้งเพื่อหยุด)";
+  if (!r) { $("#spFb").textContent = "พูดตามดังๆ แล้วกด ▶ ฟังเสียงฉัน เพื่อเทียบ จากนั้นประเมินตัวเอง"; $("#spSelf").hidden = false; }
+  else {
+    r.lang = "en-US"; r.maxAlternatives = 3; r.interimResults = false;
+    r.onresult = e => {
+      if (!mine()) return;
+      const alts = [...e.results[0]].map(x => x.transcript);
+      const best = Math.max(...alts.map(t => C.sim(t, w.en)));
+      $("#spHeard").textContent = "ได้ยินว่า: " + alts[0];
+      if (best >= .8) passed(round.wordId);
+      else { sfx("wrong"); $("#spFb").innerHTML = `<span class="bad">ใกล้แล้ว (${Math.round(best * 100)}%)</span> กดฟังช้าๆ แล้วลองใหม่`; }
+    };
+    r.onerror = e => {
+      if (!mine()) return;
+      if (!e || e.error !== "no-speech") { srBroken = true; round.srFailed = true; }
+      $("#spFb").textContent = "ตรวจเสียงไม่ได้ ลองพูดตามแล้วประเมินตัวเองแทน"; $("#spSelf").hidden = false;
+    };
+    r.onend = () => {
+      if (!mine()) return;
+      // the speech check could not run (e.g. blocked) but recording can: keep recording until stop or 5 s
+      if (round.srFailed && canRecord && !round.recFailed) { round.rec = null; lab.textContent = "กำลังอัด… พูดเลย (กดอีกครั้งเพื่อหยุด)"; return; }
+      spEnd(true);
+    };
+  }
+  if (canRecord) recStart(round);
+  if (r) try { r.start(); } catch (e) { r.onerror(); r.onend(); }
+};
 // own voice now: silence the model voice and call off a pending compare
 $("#spMinePlay").onclick = () => { speakSeq++; try { speechSynthesis.cancel(); } catch (e) {} playMine(); };
-// leaving the app mid-recording turns the mic off (timers are throttled in the background)
-document.addEventListener("visibilitychange", () => { if (document.hidden) recCancel(); });
-// model voice first, then the learner's clip (with a fallback if the voice never reports its end)
+// leaving the app mid-round turns the mic off (timers are throttled in the background)
+document.addEventListener("visibilitychange", () => { if (document.hidden) spCancel(); });
+// model voice first, then the learner's take (with a fallback if the voice never reports its end)
 $("#spCompare").onclick = () => {
   if (!primeMine()) return;
   let done = false;

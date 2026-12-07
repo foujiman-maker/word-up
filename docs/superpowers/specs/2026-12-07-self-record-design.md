@@ -19,3 +19,12 @@ Rejected (ข.): recording during the speech check. Many Android phones do not l
 
 ## Left to the builder
 Markup classes, timer implementation, the audio element.
+
+## Revision (user request, same day): the speech-check mic records too
+After trying it, the user asked to remove the separate record button: the "กดแล้วพูดคำนี้" mic records while it checks the word, and "▶ ฟังเสียงฉัน" plays that take. This supersedes approach ก. above.
+- **Mic press:** speech check (if the browser has it) and recording start together.
+- **Round end:** the round ends when the speech check ends, on a second press (which now means "stop"), or after 5 s when there is no speech check. The take then becomes the clip.
+- **No speech check (Firefox, some in-app browsers):** the mic still records, and self-assessment is shown.
+- **No recorder:** the speech check works as before, and no clip is made.
+- **Known risk the user accepted:** some Android phones may not let the speech check and the recorder share the mic. If the speech check fails, the learner still gets the clip and self-assessment.
+- Everything else above still holds: in memory only, mic released, no XP from recording, compare button, interrupt rules.
