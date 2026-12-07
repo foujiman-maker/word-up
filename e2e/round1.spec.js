@@ -70,3 +70,60 @@ test("a late speech result is not recorded for another word", async ({ page }) =
   await expect(page.locator("#spFb")).toContainText("บันทึกแล้ว");
   expect(Object.keys((await readState(page)).spoken)).toHaveLength(1);
 });
+
+const inDialog = (page, sel) => page.evaluate(s => document.querySelector(s).contains(document.activeElement), sel);
+
+test("share panel works with the keyboard", async ({ page }) => {
+  await openWelcomed(page);
+  await page.getByRole("tab", { name: "สถิติ" }).click();
+  await page.locator("#openShare").focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#shareSheet")).toBeVisible();
+  expect(await inDialog(page, "#shareSheet")).toBe(true);
+  await expect(page.locator("main")).toHaveAttribute("inert", "");
+  for (let i = 0; i < 12; i++) await page.keyboard.press("Tab");
+  expect(await inDialog(page, "#shareSheet")).toBe(true);
+  await page.keyboard.press("Shift+Tab");
+  expect(await inDialog(page, "#shareSheet")).toBe(true);
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#shareSheet")).toBeHidden();
+  await expect(page.locator("#openShare")).toBeFocused();
+  await expect(page.locator("main")).not.toHaveAttribute("inert", /.*/);
+});
+
+test("confirm sheets: skip-level and reset work by keyboard", async ({ page }) => {
+  await openWelcomed(page);
+  await page.getByRole("tab", { name: "บทเรียน" }).click();
+  const skip = page.locator("#pathBody .skip-btn").first();
+  await skip.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("dialog", { name: /สอบข้ามระดับ/ })).toBeVisible();
+  expect(await inDialog(page, "#sheet")).toBe(true);
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#sheet")).toBeHidden();
+  await expect(skip).toBeFocused();
+
+  // reset: Tab to "ยกเลิก" and press Enter — nothing is erased
+  await page.locator("#homeGo").count();
+  await page.locator("#openSettings").click();
+  await page.locator("#setReset").focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#sheet")).toBeVisible();
+  await expect(page.locator("#rsNo")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#sheet")).toBeHidden();
+  await expect(page.locator("#setReset")).toBeFocused();
+  expect((await readState(page)).welcomed).toBe(true);
+});
+
+test("welcome is a named dialog; Escape keeps it, skip closes it", async ({ page }) => {
+  const { openFresh } = require("./helpers");
+  await openFresh(page);
+  await expect(page.getByRole("dialog", { name: "ยินดีต้อนรับสู่ Word Up" })).toBeVisible();
+  await expect(page.locator("main")).toHaveAttribute("inert", "");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#welcome")).toBeVisible();
+  await page.locator("#welSkip").click();
+  await expect(page.locator("#welcome")).toBeHidden();
+  await expect(page.locator("main")).not.toHaveAttribute("inert", /.*/);
+});

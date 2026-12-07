@@ -850,9 +850,47 @@ function stats() {
   }).join("");
 }
 
+/* ---------- dialogs: focus moves in, the page behind is hidden, focus returns on close ---------- */
+const dialogs = [];   // open overlays, top last: { el, opener, cancellable }
+const FOCUSABLE = 'button:not([disabled]),[href],input:not([disabled]),select,textarea,[tabindex]:not([tabindex="-1"])';
+const pageParts = () => [$("header.hd"), $("main"), $("nav.tabs")].filter(Boolean);
+function openDialog(el, { cancellable = true } = {}) {
+  // re-opening (new content in the same sheet) keeps the first opener for the focus return
+  if (!dialogs.some(d => d.el === el)) dialogs.push({ el, opener: document.activeElement, cancellable });
+  el.hidden = false;
+  pageParts().forEach(p => { p.inert = true; p.setAttribute("aria-hidden", "true"); });
+  const f = el.querySelector(FOCUSABLE);
+  if (f) f.focus();
+}
+function closeDialog(el) {
+  el.hidden = true;
+  const i = dialogs.findIndex(d => d.el === el);
+  if (i < 0) return;
+  const [d] = dialogs.splice(i, 1);
+  if (!dialogs.length) pageParts().forEach(p => { p.inert = false; p.removeAttribute("aria-hidden"); });
+  if (d.opener && d.opener !== document.body && document.contains(d.opener)) d.opener.focus();
+}
+document.addEventListener("keydown", e => {
+  const d = dialogs[dialogs.length - 1];
+  if (!d || d.el.hidden) return;
+  if (e.key === "Escape") { if (d.cancellable) { e.preventDefault(); closeDialog(d.el); } return; }
+  if (e.key !== "Tab") return;
+  const fs = [...d.el.querySelectorAll(FOCUSABLE)].filter(x => x.offsetParent !== null);
+  if (!fs.length) { e.preventDefault(); return; }
+  const first = fs[0], last = fs[fs.length - 1], a = document.activeElement;
+  if (!d.el.contains(a)) { e.preventDefault(); first.focus(); }
+  else if (e.shiftKey && a === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus(); }
+});
+
 /* ---------- bottom sheet ---------- */
-function openSheet(html) { $("#sheetBody").innerHTML = html; $("#sheet").hidden = false; }
-function closeSheet() { $("#sheet").hidden = true; }
+function openSheet(html) {
+  const b = $("#sheetBody"); b.innerHTML = html;
+  const h = b.querySelector("h2,h3");
+  if (h) { h.id = "sheetTitle"; b.setAttribute("aria-labelledby", "sheetTitle"); } else b.removeAttribute("aria-labelledby");
+  openDialog($("#sheet"));
+}
+function closeSheet() { closeDialog($("#sheet")); }
 $("#sheet").onclick = e => { if (e.target.id === "sheet") closeSheet(); };
 
 /* ---------- settings ---------- */
@@ -1005,16 +1043,16 @@ function welcomePanels() {
 }
 function showWelcome() {
   const ps = welcomePanels(), p = ps[wi], last = wi === ps.length - 1;
-  $("#welBody").innerHTML = `<div class="wel-panel"><div class="wel-art" aria-hidden="true">${p.art}</div><h2>${p.t}</h2><p>${p.p}</p>${p.extra || ""}</div>
+  $("#welBody").innerHTML = `<div class="wel-panel"><div class="wel-art" aria-hidden="true">${p.art}</div><h2 id="welTitle">${p.t}</h2><p>${p.p}</p>${p.extra || ""}</div>
     <div class="dots" aria-hidden="true">${ps.map((_, i) => `<i class="${i === wi ? "on" : ""}"></i>`).join("")}</div>
     <button class="btn btn-main" id="welNext">${last ? "เริ่มเลย" : "ถัดไป"}</button>
     ${last ? "" : `<button class="skip" id="welSkip">ข้าม</button>`}`;
-  $("#welcome").hidden = false;
+  openDialog($("#welcome"), { cancellable: false });
   $("#welNext").onclick = () => { if (last) finishWelcome(); else { wi++; showWelcome(); } };
   if (!last) $("#welSkip").onclick = finishWelcome;
   const ib = $("#welInstall"); if (ib) ib.onclick = async () => { await promptInstall(); showWelcome(); };
 }
-function finishWelcome() { state.welcomed = true; save(); $("#welcome").hidden = true; if (D) { go("home"); openLinked(); } }
+function finishWelcome() { state.welcomed = true; save(); closeDialog($("#welcome")); if (D) { go("home"); openLinked(); } }
 
 /* ---------- direct lesson links "?lesson=N" (put under each video) ---------- */
 let linked = null;
@@ -1049,18 +1087,18 @@ async function refreshPreview() {
   await Share.draw(cv, shareData());
   $("#sharePreview").src = cv.toDataURL("image/png");
 }
-$("#openShare").onclick = () => { $("#nick").value = settings.nickname; $("#shareSheet").hidden = false; refreshPreview(); };
+$("#openShare").onclick = () => { $("#nick").value = settings.nickname; openDialog($("#shareSheet")); refreshPreview(); };
 $("#nick").oninput = () => {
   settings.nickname = $("#nick").value.trim().slice(0, 30); saveSettings();
   clearTimeout(previewTimer); previewTimer = setTimeout(refreshPreview, 250);
 };
-$("#shareClose").onclick = () => { $("#shareSheet").hidden = true; };
-$("#shareSheet").onclick = e => { if (e.target.id === "shareSheet") $("#shareSheet").hidden = true; };
+$("#shareClose").onclick = () => closeDialog($("#shareSheet"));
+$("#shareSheet").onclick = e => { if (e.target.id === "shareSheet") closeDialog($("#shareSheet")); };
 $("#shareGo").onclick = async () => {
   if (!window.Share) return;
   const r = await Share.share(shareData());
   if (r === "downloaded") toast("บันทึกรูปแล้ว ส่งต่อให้คุณครูหรือเพื่อนได้เลย");
-  else if (r === "shared") $("#shareSheet").hidden = true;
+  else if (r === "shared") closeDialog($("#shareSheet"));
 };
 
 /* ---------- service worker + update banner ---------- */
