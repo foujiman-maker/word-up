@@ -176,7 +176,7 @@ function renderHome() {
       <span class="go">เรียน →</span></button>`
       : `<button class="hero" id="homeGo"><span class="hemo">🏆</span><span><b>ผ่านครบทุกบทแล้ว!</b><small>ทบทวนต่อเพื่อให้จำได้แม่นขึ้น</small></span><span class="go">ดูบท →</span></button>`}
     <div class="quick">
-      <button id="qkReview"><span aria-hidden="true">🔁</span>ทบทวนวันนี้<small>${dueText}</small></button>
+      <button id="qkReview"${!due.length && reviewedToday ? ` class="done"` : ""}><span aria-hidden="true">🔁</span>ทบทวนวันนี้<small>${dueText}</small></button>
       <button id="qkQuiz"><span aria-hidden="true">${climber()}</span>ปีนบันได<small>${state.climb.ranked || state.climb.best ? `สถิติ ขั้น ${Math.max(state.climb.ranked, state.climb.best)}` : "เล่นเลย"}</small></button>
       <button id="qkSpeak"><span aria-hidden="true">🎤</span>ฝึกพูด<small>${Object.keys(state.spoken).length} คำแล้ว</small></button>
     </div>
@@ -303,10 +303,13 @@ function rate(ok) {
   const w = deck[ci];
   C.rateWord(state, w.id, ok);
   if (ok) { sfx("correct"); buzz(15); } else { sfx("wrong"); buzz([30, 40, 30]); }
+  if (deckDaily) C.markReviewed(state, w.id);   // before practised(), which saves
   const xp = practised("cards", w.id, ok);
-  if (deckDaily) {
-    C.markReviewed(state, w.id); save();
-    if (!C.reviewQueue(state, W).length) { deckDaily = false; toast("ทบทวนวันนี้ครบแล้ว ✓"); }
+  // today's review is finished: end the session (looping on would keep raising the memory boxes)
+  if (deckDaily && !C.reviewQueue(state, W).length) {
+    deckDaily = false; go("home");
+    toast("ทบทวนวันนี้ครบแล้ว ✓" + (xp ? ` +${xp} XP` : ""));
+    return;
   }
   if (xp) toastXp(xp);
   if (!ok) deck.splice(Math.min(deck.length, ci + 4), 0, w);
