@@ -73,15 +73,18 @@ const ttsOk = () => hasTTS && !!voice;
 function warnNoVoice() {
   if (!voiceWarned) { voiceWarned = true; toast("เครื่องนี้ไม่มีเสียงอ่านภาษาอังกฤษ ลองเปิดใน Chrome หรือเปิดเน็ต", 4000); }
 }
-function speak(text, rate) {
-  if (!ttsOk()) { if (hasTTS) pickVoice(); if (!ttsOk()) { warnNoVoice(); if (!hasTTS) return; } }
+// onend (optional) runs when the voice finishes, fails, or cannot play at all.
+function speak(text, rate, onend) {
+  const end = () => { if (onend) onend(); };
+  if (!ttsOk()) { if (hasTTS) pickVoice(); if (!ttsOk()) { warnNoVoice(); if (!hasTTS) return end(); } }
   try {
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
     u.lang = "en-US"; u.rate = rate || C.RATES[settings.rate]; if (voice) u.voice = voice;
-    u.onerror = e => { if (e && e.error !== "interrupted" && e.error !== "canceled") warnNoVoice(); };
+    u.onend = end;
+    u.onerror = e => { if (e && e.error !== "interrupted" && e.error !== "canceled") warnNoVoice(); end(); };
     speechSynthesis.speak(u);
-  } catch (e) { /* ignore */ }
+  } catch (e) { end(); }
 }
 
 /* ---------- header, XP, goal ---------- */
@@ -135,7 +138,7 @@ let current = "home";
 let lessonCtx = null;   // the lesson being studied (guided flow), or null
 function go(view) {
   if (!D && view !== "settings") return;   // words not loaded yet (or failed): screens need data
-  if (view !== "speak" && typeof spCancel === "function") spCancel();   // leaving speaking ends a listening round
+  if (view !== "speak") { spCancel(); recCancel(); clipDrop(); }   // leaving speaking ends a listening round and drops the clip
   current = view;
   $$(".view").forEach(v => v.classList.toggle("on", v.id === "v-" + view));
   $$(".tabs button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.v === TAB_OF[view])));
@@ -763,7 +766,7 @@ function spCancel() {
 }
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 function spBuild(lesson) {
-  spCancel();
+  spCancel(); recCancel(); clipDrop();
   if (lesson !== undefined) spLesson = lesson;
   const open = C.lessonStatus(state, D).filter(s => s.status !== "locked").map(s => s.lesson);
   if (spLesson !== "all" && !open.includes(spLesson)) spLesson = "all";
@@ -780,6 +783,8 @@ function spBuild(lesson) {
 function spDraw() {
   const w = spList[si];
   if (spRound && spRound.wordId !== w.id) spCancel();
+  if (recNow && recNow.wordId !== w.id) recCancel();
+  if (clip && clip.wordId !== w.id) clipDrop();
   $("#spEmo").textContent = w.emo;
   $("#spWord").textContent = w.en; $("#spWord").lang = "en";
   $("#spSay").textContent = "อ่านว่า " + w.say; $("#spMean").textContent = w.th;
@@ -805,6 +810,7 @@ $("#spAgain").onclick = () => { speak(spList[si].en, .7); $("#spFb").textContent
 $("#spNextStep").onclick = () => { if (lessonCtx) startLessonTest(lessonCtx); };
 $("#spMic").onclick = () => {
   if (!SR) { $("#spFb").textContent = "ฟังเสียงตัวอย่าง พูดตามดังๆ แล้วประเมินตัวเอง"; $("#spSelf").hidden = false; return; }
+  if (recNow) recStop(true);   // one mic user at a time: finish the recording first
   if (spRound) return;   // already listening
   let r; try { r = new SR(); } catch (e) { $("#spSelf").hidden = false; return; }
   const btn = $("#spMic"), lab = $("#spMicLabel"), w = spList[si];
@@ -827,6 +833,83 @@ $("#spMic").onclick = () => {
   };
   r.onend = () => { if (!mine()) return; spRound = null; btn.classList.remove("live"); lab.textContent = "กดแล้วพูดคำนี้"; };
   try { r.start(); } catch (e) { r.onerror(); r.onend(); }
+};
+
+/* ---------- self-record: hear your own voice (kept in memory only, never saved or sent) ---------- */
+const canRecord = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+const REC_MAX = 5;   // seconds
+let recNow = null;   // { wordId, mr, stream, timer, secs, keep, chunks }
+let recToken = 0;    // bumps on every start/stop; a late getUserMedia result for an old token is released
+let clip = null;     // { wordId, url }
+let clipAudio = null;
+const REC_DENIED = "ยังไม่ได้อนุญาตไมโครโฟน — เปิดสิทธิ์ไมค์ในการตั้งค่าเบราว์เซอร์แล้วลองใหม่", REC_FAIL = "อัดเสียงในเครื่องนี้ไม่ได้";
+function recLabel() {
+  const b = $("#spRec"), on = !!recNow;
+  b.classList.toggle("live", on); b.setAttribute("aria-pressed", String(on));
+  b.textContent = on ? `■ หยุดอัด 0:0${recNow.secs}` : "🎙 อัดเสียงตัวเอง";
+}
+function recRelease(stream) { try { stream.getTracks().forEach(t => t.stop()); } catch (e) {} }
+// keep: the clip becomes playable; otherwise it is thrown away
+function recStop(keep = true) {
+  recToken++;
+  const r = recNow;
+  if (r) {
+    recNow = null; clearInterval(r.timer); r.keep = keep;
+    try { if (r.mr.state !== "inactive") r.mr.stop(); } catch (e) {}
+    recRelease(r.stream);
+  }
+  recLabel();
+}
+function recCancel() { recStop(false); }
+function clipDrop() {
+  if (clipAudio) { try { clipAudio.pause(); } catch (e) {} clipAudio = null; }
+  if (clip) { URL.revokeObjectURL(clip.url); clip = null; }
+  $("#spMine").hidden = true;
+}
+function clipSet(wordId, url) {
+  clipDrop();
+  const w = spList[si];
+  if (!w || w.id !== wordId || current !== "speak") { URL.revokeObjectURL(url); return; }
+  clip = { wordId, url }; $("#spMine").hidden = false;
+}
+function playMine() {
+  if (!clip) return;
+  if (clipAudio) try { clipAudio.pause(); } catch (e) {}
+  clipAudio = new Audio(clip.url);
+  clipAudio.play().catch(() => {});
+}
+async function recStart() {
+  spCancel(); clipDrop();
+  try { speechSynthesis.cancel(); } catch (e) {}
+  const w = spList[si], token = ++recToken;
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+  catch (e) {
+    if (token !== recToken) return;
+    $("#spFb").textContent = e && (e.name === "NotAllowedError" || e.name === "SecurityError") ? REC_DENIED : REC_FAIL;
+    recLabel(); return;
+  }
+  // the learner moved on (or pressed again) while the browser was asking for the mic
+  if (token !== recToken || current !== "speak" || spList[si] !== w) { recRelease(stream); return; }
+  let mr;
+  try { mr = new MediaRecorder(stream); } catch (e) { recRelease(stream); $("#spFb").textContent = REC_FAIL; return; }
+  const r = recNow = { wordId: w.id, mr, stream, secs: 0, keep: true, chunks: [] };
+  mr.ondataavailable = e => { if (e.data && e.data.size) r.chunks.push(e.data); };
+  mr.onstop = () => { if (r.keep && r.chunks.length) clipSet(r.wordId, URL.createObjectURL(new Blob(r.chunks, { type: mr.mimeType || r.chunks[0].type }))); };
+  r.timer = setInterval(() => { r.secs++; if (r.secs >= REC_MAX) recStop(true); else recLabel(); }, 1000);
+  try { mr.start(); } catch (e) { recCancel(); $("#spFb").textContent = REC_FAIL; return; }
+  $("#spFb").textContent = ""; recLabel();
+}
+$("#spRecBox").hidden = !canRecord;
+$("#spRec").onclick = () => { if (recNow) recStop(true); else recStart(); };
+$("#spMinePlay").onclick = playMine;
+// model voice first, then the learner's clip (with a fallback if the voice never reports its end)
+$("#spCompare").onclick = () => {
+  if (!clip) return;
+  let done = false;
+  const mine = () => { if (!done) { done = true; playMine(); } };
+  speak(spList[si].en, undefined, mine);
+  setTimeout(mine, 4000);
 };
 $("#spNote").textContent = SR
   ? "ระบบตรวจเสียงใช้ไมโครโฟนของเบราว์เซอร์ (แนะนำ Chrome) ถ้าใช้ไม่ได้จะเปลี่ยนเป็นประเมินตัวเอง"
