@@ -151,8 +151,18 @@ $$(".tabs button").forEach(b => b.onclick = () => {
   if (b.dataset.v === "path" || b.dataset.v === "home") lessonCtx = null;
   go(b.dataset.v);
 });
-$("#openSettings").onclick = () => go("settings");
-$("#closeSettings").onclick = () => { if (D) go("home"); else { $$(".view").forEach(v => v.classList.remove("on")); current = ""; } };
+// Settings remembers the view it was opened from (and its scroll) so "back" returns there.
+// Lesson, cards and test views are not rebuilt by go(), so the open lesson / card / question survive.
+let settingsFrom = null;
+$("#openSettings").onclick = () => {
+  if (current !== "settings") settingsFrom = { view: current || "home", y: scrollY };
+  go("settings");
+};
+$("#closeSettings").onclick = () => {
+  if (!D) { $$(".view").forEach(v => v.classList.remove("on")); current = ""; return; }
+  const f = settingsFrom || { view: "home", y: 0 }; settingsFrom = null;
+  go(f.view); window.scrollTo({ top: f.y });
+};
 
 /* ---------- home ---------- */
 function renderHome() {
