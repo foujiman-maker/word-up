@@ -40,6 +40,9 @@ test("lesson 1 flashcards: flip to see the meaning, rate all 10 words", async ({
   await page.locator("#card").click();
   await expect(page.locator("#card")).toHaveClass(/flipped/);
   await expect(page.locator("#cardBack .mean")).toHaveText(word.th);
+  // the back face fills the card (the back-arrow button's ".back" style must not shrink it)
+  const cardBox = await page.locator("#card").boundingBox(), backBox = await page.locator("#cardBack").boundingBox();
+  expect(backBox.width).toBeGreaterThan(cardBox.width * 0.9);
 
   for (let i = 1; i <= 10; i++) {
     await expect(page.locator("#cardPos")).toHaveText(`บัตรที่ ${i} จาก 10`);
