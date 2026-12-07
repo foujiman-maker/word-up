@@ -408,9 +408,10 @@ function askQuestion(el, headerHTML, it, onAnswered, nextLabel, onNext) {
   el.querySelectorAll(".opts button").forEach(b => b.onclick = () => {
     const ok = it.opts[b.dataset.k].id === w.id;
     el.querySelectorAll(".opts button").forEach(x => { x.disabled = true; if (it.opts[x.dataset.k].id === w.id) x.classList.add("r"); });
-    C.rateWord(state, w.id, ok);
+    const learn = it.learn !== false;   // false: a word from a lesson not opened yet (climb) — no memory, no XP
+    if (learn) C.rateWord(state, w.id, ok);
     if (ok) { sfx("correct"); buzz(15); } else { b.classList.add("w"); sfx("wrong"); buzz([30, 40, 30]); }
-    const xp = practised("quiz", w.id, ok);
+    const xp = learn ? practised("quiz", w.id, ok) : 0;
     onAnswered(ok, xp, w);
     el.querySelector(".fb").innerHTML = ok ? `<span class="good">ถูกต้อง!</span> ${esc(w.en)} = ${esc(w.th)}` : `<span class="bad">ยังไม่ถูก</span> คำตอบคือ ${esc(w.en)} = ${esc(w.th)}`;
     const nx = el.querySelector(".qnext"); nx.hidden = false;
@@ -700,11 +701,13 @@ function rankedResult() {
 function drawClimb() {
   const run = climb;
   if (!run.cur) {   // the current question stays the same until it is answered (switching tabs can't skip it)
-    const pool = C.unlockedWords(state, D);
+    // same word rules as the ranked climb: the higher the step, the harder the level band
     const step = run.step + 1;
-    const w = C.climbPick(C.climbPool(pool, step, run.used), state, []);
+    const w = C.climbPick(C.climbPool(W, step, run.used), state, []);
     const t = C.climbTypeEndless(step, ttsOk());
-    run.cur = { w, t, opts: C.shuffle([w, ...C.optionsFor(w, t, [pool, W])]) };
+    const band = W.filter(x => (x.level || 1) <= C.climbBand(step));
+    const learn = C.unlockedWords(state, D).some(x => x.id === w.id);
+    run.cur = { w, t, learn, opts: C.shuffle([w, ...C.optionsFor(w, t, [band, W])]) };
   }
   const item = run.cur, w = item.w;
   const header = `<div class="climb-bar"><span>${heartsHTML(run.hearts)}</span><b>ขั้น ${run.step + 1} · ฝึก</b><span>${run.combo >= 2 ? `🔥 x${run.combo}` : ""}</span></div>${stairsHTML(run.step)}`;

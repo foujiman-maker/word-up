@@ -143,6 +143,21 @@ test("practice climb: right answers climb a step, three misses end the run", asy
   await expect(quiz.locator(".climb-meta")).toContainText("ขั้น 3");
 });
 
+test("practice climb draws from the whole level-1 band, but only opened words earn memory", async ({ page }) => {
+  await openWelcomed(page);
+  await page.getByRole("tab", { name: "แบบทดสอบ" }).click();
+  await page.locator("#climbGo").click();
+  const quiz = page.locator("#quiz"), next = quiz.locator(".qnext button");
+  const l1 = lesson(1).words.map(id => D.W.find(w => w.id === id));
+  const inL1 = label => l1.some(w => w.en === label || w.th === label);
+  const labels = [];
+  for (let i = 0; i < 8; i++) { labels.push(await answerCorrectly(page, quiz)); await next.click(); }
+  // a new learner has only lesson 1 open (10 words); 8 answers all from it would mean the old 10-word loop
+  expect(labels.filter(l => !inL1(l)).length).toBeGreaterThan(0);
+  const st = await readState(page);
+  expect(Object.keys(st.box).every(id => lesson(1).words.includes(Number(id)))).toBe(true);
+});
+
 test("theme setting switches dark/light/system and survives a reload", async ({ page }) => {
   await openWelcomed(page);
   const html = page.locator("html");
