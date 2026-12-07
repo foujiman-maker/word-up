@@ -613,18 +613,18 @@
 611,62,pollution,พอ-ลู-ชั่น,มลพิษ,Air pollution is a big problem.,มลพิษทางอากาศเป็นปัญหาใหญ่,🌫️
 612,62,climate,ไคล-เม็ท,สภาพภูมิอากาศ,The climate is changing.,สภาพภูมิอากาศกำลังเปลี่ยนไป,🌡️
 613,62,energy,เอน-เนอร์-จี้,พลังงาน,Solar energy is clean.,พลังงานแสงอาทิตย์สะอาด,☀️
-614,62,waste,เวสท์,ของเสีย / สิ้นเปลือง,We waste too much food.,เราทิ้งอาหารมากเกินไป,🚯
+614,62,waste,เวสท์,สิ้นเปลือง / ของเสีย,We waste too much food.,เราทิ้งขว้างอาหารมากเกินไป,🚯
 615,62,protect,โพร-เท็คท์,ปกป้อง,We protect the forest.,เราปกป้องป่า,🛡️
 616,62,plastic,แพล-สติก,พลาสติก,Please do not use plastic bags.,กรุณาอย่าใช้ถุงพลาสติก,🧃
 617,62,resource,รี-ซอร์ส,ทรัพยากร,Water is a natural resource.,น้ำเป็นทรัพยากรธรรมชาติ,🛢️
 618,62,damage,แดม-เมจ,ความเสียหาย,The storm caused damage.,พายุทำให้เกิดความเสียหาย,🌪️
 619,62,disaster,ดิ-แซส-เตอร์,ภัยพิบัติ,The flood was a disaster.,น้ำท่วมครั้งนั้นเป็นภัยพิบัติ,🌊
 620,63,economy,อิ-คอน-โน-มี่,เศรษฐกิจ,The economy is growing.,เศรษฐกิจกำลังเติบโต,📉
-621,63,business,บิส-ซิ-เนส,ธุรกิจ,He has a small business.,เขามีธุรกิจเล็กๆ,💼
+621,63,business,บิส-เนส,ธุรกิจ,He has a small business.,เขามีธุรกิจเล็กๆ,💼
 622,63,industry,อิน-ดัส-ทรี,อุตสาหกรรม,Tourism is a big industry.,การท่องเที่ยวเป็นอุตสาหกรรมใหญ่,🏭
 623,63,export,เอ็ก-สปอร์ท,ส่งออก,Thailand exports rice.,ไทยส่งออกข้าว,🚢
 624,63,import,อิม-พอร์ท,นำเข้า,We import oil from other countries.,เรานำเข้าน้ำมันจากประเทศอื่น,📥
-625,63,growth,โกรธ,การเติบโต,The company has strong growth.,บริษัทมีการเติบโตที่แข็งแกร่ง,🌿
+625,63,growth,โกรว์ธ,การเติบโต,The company has strong growth.,บริษัทมีการเติบโตที่แข็งแกร่ง,🌿
 626,63,trade,เทรด,การค้า,Trade between countries is important.,การค้าระหว่างประเทศสำคัญ,🤝
 627,63,invest,อิน-เวสท์,ลงทุน,She invests in the stock market.,เธอลงทุนในตลาดหุ้น,💰
 628,63,increase,อิน-ครีส,เพิ่มขึ้น,Prices increase every year.,ราคาเพิ่มขึ้นทุกปี,🔼
@@ -632,13 +632,13 @@
 630,64,society,โซ-ไซ-เอ-ที้,สังคม,Society is changing fast.,สังคมกำลังเปลี่ยนแปลงเร็ว,🏙️
 631,64,tradition,ทรา-ดิ-ชั่น,ประเพณี,Songkran is a Thai tradition.,สงกรานต์เป็นประเพณีไทย,🎎
 632,64,festival,เฟส-ติ-เวิล,เทศกาล,We go to the festival every year.,เราไปงานเทศกาลทุกปี,🎆
-633,64,religion,รี-ลิ-เจิ่น,ศาสนา,Buddhism is a religion.,พุทธเป็นศาสนาหนึ่ง,🛐
+633,64,religion,ริ-ลิ-เจิ่น,ศาสนา,Buddhism is a religion.,พุทธเป็นศาสนาหนึ่ง,🛐
 634,64,population,ป๊อป-ปิว-เล-ชั่น,ประชากร,The population is growing.,ประชากรกำลังเพิ่มขึ้น,👥
 635,64,generation,เจน-เนอ-เร-ชั่น,คนรุ่น / รุ่น,The young generation uses phones.,คนรุ่นใหม่ใช้โทรศัพท์,🧓
-636,64,citizen,ซิท-ติ-เซ่น,พลเมือง,Every citizen can vote.,พลเมืองทุกคนลงคะแนนเสียงได้,🪪
+636,64,citizen,ซิท-ติ-เซ่น,พลเมือง,She is a Thai citizen.,เธอเป็นพลเมืองไทย,🪪
 637,64,law,ลอว์,กฎหมาย,We must follow the law.,เราต้องทำตามกฎหมาย,📕
 638,64,freedom,ฟรี-ดั่ม,เสรีภาพ,Freedom is important to everyone.,เสรีภาพสำคัญต่อทุกคน,🕊️
-639,64,behavior,บี-เฮฟ-เวียร์,พฤติกรรม,His behavior is polite.,พฤติกรรมของเขาสุภาพ,🧍
+639,64,behavior,บิ-เฮ-เวียร์,พฤติกรรม,His behavior is polite.,พฤติกรรมของเขาสุภาพ,🧍
 640,65,news,นิวส์,ข่าว,I read the news every morning.,ฉันอ่านข่าวทุกเช้า,🗞️
 641,65,newspaper,นิวส์-เปเปอร์,หนังสือพิมพ์,My father reads a newspaper.,พ่อของฉันอ่านหนังสือพิมพ์,📰
 642,65,article,อาร์-ติ-เคิล,บทความ,This article is very interesting.,บทความนี้น่าสนใจมาก,📄
@@ -651,12 +651,12 @@
 649,65,source,ซอร์ส,แหล่งที่มา,What is your source?,แหล่งที่มาของคุณคืออะไร,🔗
 650,66,government,กัฟ-เวิร์น-เมนท์,รัฐบาล,The government makes new rules.,รัฐบาลออกกฎใหม่,🏛️
 651,66,president,เพร-ซิ-เดนท์,ประธานาธิบดี / ประธาน,The president speaks on television.,ประธานาธิบดีพูดทางโทรทัศน์,🎖️
-652,66,election,อิ-เล็ค-ชั่น,การเลือกตั้ง,The election is next month.,การเลือกตั้งจะมีเดือนหน้า,🗳️
+652,66,election,อิ-เล็ค-ชั่น,การเลือกตั้ง,The election is next month.,การเลือกตั้งจะมีขึ้นเดือนหน้า,🗳️
 653,66,vote,โวท,ลงคะแนน / โหวต,Everyone can vote.,ทุกคนลงคะแนนเสียงได้,✋
 654,66,policy,พอล-ลิ-ซี่,นโยบาย,The new policy helps students.,นโยบายใหม่ช่วยนักเรียน,📋
 655,66,minister,มิน-นิ-สเตอร์,รัฐมนตรี,The minister visits the school.,รัฐมนตรีไปเยี่ยมโรงเรียน,🧑‍⚖️
 656,66,leader,ลี-เดอร์,ผู้นำ,A good leader listens.,ผู้นำที่ดีรับฟัง,🦸
-657,66,power,พาว-เออร์,อำนาจ / พลัง,Knowledge gives you power.,ความรู้ให้พลังแก่คุณ,⚡
+657,66,power,พาว-เออร์,อำนาจ / พลัง,The president has a lot of power.,ประธานาธิบดีมีอำนาจมาก,⚡
 658,66,public,พับ-ลิค,สาธารณะ / ประชาชน,The park is open to the public.,สวนสาธารณะเปิดให้ประชาชนเข้า,🏟️
 659,66,parliament,พาร์-ละ-เมนท์,รัฐสภา,The parliament meets on Tuesday.,รัฐสภาประชุมวันอังคาร,🏢
 660,67,technology,เทค-นอล-โล-จี้,เทคโนโลยี,Technology changes our lives.,เทคโนโลยีเปลี่ยนชีวิตเรา,🛰️
@@ -677,12 +677,12 @@
 675,68,lonely,โลน-ลี่,เหงา,I feel lonely at night.,ตอนกลางคืนฉันรู้สึกเหงา,🌙
 676,68,curious,คิว-เรียส,อยากรู้อยากเห็น,Children are curious.,เด็กๆ อยากรู้อยากเห็น,🤨
 677,68,disappointed,ดิส-ซะ-พอยท์-เท็ด,ผิดหวัง,I am disappointed with the result.,ฉันผิดหวังกับผลลัพธ์,😞
-678,68,embarrassed,เอ็ม-แบร์-เริสท์,เขินอาย,I am embarrassed.,ฉันรู้สึกเขินอาย,😳
+678,68,embarrassed,เอ็ม-แบร์-เริสท์,อาย / ขายหน้า,I was embarrassed when I fell down.,ฉันอายมากตอนที่หกล้ม,😳
 679,68,worried,เวอร์-ริด,กังวล,She is worried about her exam.,เธอกังวลเรื่องการสอบ,😟
 680,69,success,ซัค-เซส,ความสำเร็จ,Hard work leads to success.,ความพยายามนำไปสู่ความสำเร็จ,🥇
 681,69,failure,เฟล-เยอร์,ความล้มเหลว,Failure is part of learning.,ความล้มเหลวเป็นส่วนหนึ่งของการเรียนรู้,💔
-682,69,chance,ชานซ์,โอกาส,This is a good chance.,นี่คือโอกาสที่ดี,🎲
-683,69,risk,ริสก์,ความเสี่ยง,There is a risk of rain.,มีความเสี่ยงที่ฝนจะตก,🚧
+682,69,chance,แชนซ์,โอกาส,This is a good chance.,นี่คือโอกาสที่ดี,🎲
+683,69,risk,ริสก์,ความเสี่ยง,Smoking is a big risk to your health.,การสูบบุหรี่เป็นความเสี่ยงต่อสุขภาพอย่างมาก,🚧
 684,69,reason,รี-ซั่น,เหตุผล,What is the reason?,เหตุผลคืออะไร,🧩
 685,69,result,ริ-ซัลท์,ผลลัพธ์ / ผล,The result is good.,ผลออกมาดี,📊
 686,69,effect,อิ-เฟคท์,ผลกระทบ,Sleep has an effect on health.,การนอนมีผลต่อสุขภาพ,🌀
@@ -698,4 +698,4 @@
 696,70,besides,บิ-ไซดส์,อีกอย่าง / ยิ่งกว่านั้น,"It is late. Besides, I am tired.",ดึกแล้ว อีกอย่างฉันก็เหนื่อย,🆕
 697,70,unlike,อัน-ไลค์,ไม่เหมือน / ต่างจาก,"Unlike me, he likes spicy food.",ต่างจากฉัน เขาชอบอาหารเผ็ด,↕️
 698,70,overall,โอ-เวอร์-ออล,โดยรวม,"Overall, it was a good trip.",โดยรวมแล้วเป็นทริปที่ดี,🌐
-699,70,rather,รา-เธอร์,ค่อนข้าง / ดีกว่า,The soup is rather salty.,ซุปค่อนข้างเค็ม,🧂
+699,70,rather,แรธ-เธอร์,ค่อนข้าง / ดีกว่า,The soup is rather salty.,ซุปค่อนข้างเค็ม,🧂
