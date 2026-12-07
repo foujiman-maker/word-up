@@ -204,7 +204,7 @@
 202,31,angry,แอง-กรี้,โกรธ,Don't be angry.,อย่าโกรธนะ,😠
 203,31,tired,ไท-เอิร์ด,เหนื่อย,I am tired after work.,ฉันเหนื่อยหลังเลิกงาน,😩
 204,31,scared,สแกร์ด,กลัว,My sister is scared of dogs.,น้องสาวของฉันกลัวสุนัข,😨
-205,31,excited,เอ็ก-ไซ-ทิด,ตื่นเต้น,The children are excited about the trip.,เด็กๆ ตื่นเต้นกับการไปเที่ยว,🤩
+205,31,excited,อิก-ไซ-ทิด,ตื่นเต้น,The children are excited about the trip.,เด็กๆ ตื่นเต้นกับการไปเที่ยว,🤩
 206,31,bored,บอร์ด,เบื่อ,I am bored. Let's go out.,ฉันเบื่อ ออกไปข้างนอกกันเถอะ,🥱
 207,31,sick,ซิค,ป่วย,He is sick and stays at home.,เขาป่วยเลยอยู่บ้าน,🤒
 208,31,fine,ไฟน์,สบายดี,"I'm fine, thank you.",ฉันสบายดี ขอบคุณ,🙆
@@ -245,26 +245,26 @@
 243,37,sea,ซี,ทะเล,We swim in the sea.,เราว่ายน้ำในทะเล,🌊
 244,37,mountain,เมา-เทิ่น,ภูเขา,Doi Inthanon is a high mountain.,ดอยอินทนนท์เป็นภูเขาสูง,⛰️
 245,37,beach,บีช,ชายหาด,Let's go to the beach.,ไปชายหาดกันเถอะ,🏖️
-246,37,island,ไอ-แลนด์,เกาะ,Phuket is a famous island.,ภูเก็ตเป็นเกาะที่มีชื่อเสียง,🏝️
+246,37,island,ไอ-เลินด์,เกาะ,Phuket is a famous island.,ภูเก็ตเป็นเกาะที่มีชื่อเสียง,🏝️
 247,37,moon,มูน,ดวงจันทร์,The moon is bright tonight.,คืนนี้ดวงจันทร์สว่าง,🌕
 248,37,star,สตาร์,ดาว,I can see many stars.,ฉันเห็นดาวเยอะมาก,⭐
-249,37,forest,ฟอ-เรสท์,ป่า,Many animals live in the forest.,สัตว์หลายชนิดอาศัยอยู่ในป่า,🌲
+249,37,forest,ฟอ-ริสท์,ป่า,Many animals live in the forest.,สัตว์หลายชนิดอาศัยอยู่ในป่า,🌲
 250,39,play,เพลย์,เล่น,Let's play football after school.,เล่นฟุตบอลกันหลังเลิกเรียนเถอะ,🧸
 251,39,sing,ซิง,ร้องเพลง,We sing a song together.,เราร้องเพลงด้วยกัน,🎶
 252,39,dance,แดนซ์,เต้นรำ,She likes to dance.,เธอชอบเต้นรำ,💃
 253,39,swim,สวิม,ว่ายน้ำ,I can swim very well.,ฉันว่ายน้ำเก่งมาก,🏊
 254,39,watch,ว็อทช์,ดู (ทีวี / หนัง),We watch a movie on Friday night.,เราดูหนังคืนวันศุกร์,👀
 255,39,movie,มู-วี่,ภาพยนตร์ / หนัง,This movie is very funny.,หนังเรื่องนี้ตลกมาก,🎬
-256,39,music,มิว-สิค,ดนตรี / เพลง,I listen to music every day.,ฉันฟังเพลงทุกวัน,🎵
+256,39,music,มิว-ซิค,ดนตรี / เพลง,I listen to music every day.,ฉันฟังเพลงทุกวัน,🎵
 257,39,game,เกม,เกม,Let's play a game.,มาเล่นเกมกัน,🎮
 258,39,photo,โฟ-โต้,รูปถ่าย,Can you take a photo of us?,ช่วยถ่ายรูปให้เราหน่อยได้ไหม,📷
-259,39,travel,แทรฟ-เวิ่ล,เดินทาง / ท่องเที่ยว,I love to travel.,ฉันชอบท่องเที่ยว,🧳
+259,39,travel,แทรฟ-เวิ่ล,เดินทาง / ท่องเที่ยว,I love to travel.,ฉันชอบท่องเที่ยวมาก,🧳
 260,41,give,กิฟว์,ให้,Please give me the book.,ช่วยส่งหนังสือให้ฉันหน่อย,🎁
 261,41,take,เทค,เอา / หยิบ / ใช้เวลา,Take an umbrella with you.,เอาร่มไปด้วย,🤲
 262,41,make,เมค,ทำ / สร้าง,I make breakfast for my family.,ฉันทำอาหารเช้าให้ครอบครัว,🛠️
 263,41,help,เฮลพ์,ช่วย,Can you help me?,คุณช่วยฉันได้ไหม,🆘
 264,41,want,ว็อนท์,ต้องการ / อยาก,I want some water.,ฉันอยากได้น้ำ,🙋
-265,41,need,นีด,จำเป็น / ต้องมี,I need a new phone.,ฉันต้องการโทรศัพท์เครื่องใหม่,❗
+265,41,need,นีด,จำเป็น / ต้องมี,I need a new phone.,ฉันจำเป็นต้องมีโทรศัพท์เครื่องใหม่,❗
 266,41,like,ไลค์,ชอบ,I like Thai food.,ฉันชอบอาหารไทย,👍
 267,41,know,โน,รู้ / รู้จัก,I know the answer.,ฉันรู้คำตอบ,💡
 268,41,think,ธิงค์,คิด,I think it will rain.,ฉันคิดว่าฝนจะตก,🤔
@@ -292,13 +292,13 @@
 290,44,beautiful,บิว-ทิ-ฟูล,สวย / งดงาม,What a beautiful day!,วันนี้ช่างสวยงาม,🌺
 291,44,easy,อี-ซี่,ง่าย,This test is easy.,ข้อสอบนี้ง่าย,🙆
 292,44,difficult,ดิฟ-ฟิ-คัลท์,ยาก,English is not difficult.,ภาษาอังกฤษไม่ยาก,🧗
-293,44,fast,ฟาสท์,เร็ว,The train is very fast.,รถไฟเร็วมาก,⚡
+293,44,fast,แฟสท์,เร็ว,The train is very fast.,รถไฟเร็วมาก,⚡
 294,44,slow,สโลว์,ช้า,The turtle is slow.,เต่าเดินช้า,🐢
 295,44,long,ลอง,ยาว / นาน,The river is very long.,แม่น้ำสายนี้ยาวมาก,📏
 296,44,short,ชอร์ท,สั้น / เตี้ย,My hair is short.,ผมของฉันสั้น,✂️
 297,44,clean,คลีน,สะอาด,Keep your room clean.,รักษาห้องให้สะอาด,🧼
 298,44,dirty,เดอร์-ตี้,สกปรก,My shoes are dirty.,รองเท้าของฉันสกปรก,🪣
-299,44,important,อิม-พอร์-แทนท์,สำคัญ,Family is important.,ครอบครัวเป็นสิ่งสำคัญ,🔑
+299,44,important,อิม-พอร์-เทินท์,สำคัญ,Family is important.,ครอบครัวเป็นสิ่งสำคัญ,🔑
 300,46,office,ออฟ-ฟิส,สำนักงาน / ออฟฟิศ,I work in a small office.,ฉันทำงานในออฟฟิศเล็กๆ,🏢
 301,46,boss,บอส,หัวหน้า / เจ้านาย,My boss is very kind.,หัวหน้าของฉันใจดีมาก,👔
 302,46,meeting,มี-ติง,การประชุม,We have a meeting at ten.,เรามีประชุมตอนสิบโมง,👥
@@ -500,27 +500,27 @@
 498,30,flag,แฟลก,ธง,The Thai flag has three colors.,ธงชาติไทยมีสามสี,🏴
 499,30,culture,คัล-เจอร์,วัฒนธรรม,I like Thai culture.,ฉันชอบวัฒนธรรมไทย,🎭
 500,33,artist,อาร์-ทิสท์,ศิลปิน,My friend is an artist.,เพื่อนของฉันเป็นศิลปิน,🎨
-501,33,pilot,ไพ-ล็อท,นักบิน,The pilot speaks English.,นักบินพูดภาษาอังกฤษได้,👨‍✈️
+501,33,pilot,ไพ-ลัท,นักบิน,The pilot speaks English.,นักบินพูดภาษาอังกฤษได้,👨‍✈️
 502,33,mechanic,มะ-แคน-นิค,ช่างซ่อมรถ,The mechanic fixes my car.,ช่างซ่อมรถซ่อมรถให้ฉัน,🔧
 503,33,firefighter,ไฟร์-ไฟ-เตอร์,พนักงานดับเพลิง,The firefighter is very brave.,พนักงานดับเพลิงกล้าหาญมาก,🧑‍🚒
 504,33,cashier,แคช-เชียร์,แคชเชียร์,The cashier says hello.,แคชเชียร์ทักทาย,🏪
 505,33,designer,ดิ-ไซ-เนอร์,นักออกแบบ,She is a fashion designer.,เธอเป็นนักออกแบบแฟชั่น,✏️
-506,33,reporter,รี-พอร์-เตอร์,นักข่าว,The reporter asks a question.,นักข่าวถามคำถาม,📰
+506,33,reporter,ริ-พอร์-เตอร์,นักข่าว,The reporter asks a question.,นักข่าวถามคำถาม,📰
 507,33,scientist,ไซ-เอน-ทิสท์,นักวิทยาศาสตร์,The scientist works in a lab.,นักวิทยาศาสตร์ทำงานในห้องแล็บ,🧪
-508,33,builder,บิล-เดอร์,ช่างก่อสร้าง,The builder is making a house.,ช่างก่อสร้างกำลังสร้างบ้าน,👷
+508,33,builder,บิล-เดอร์,ช่างก่อสร้าง,The builder is building a house.,ช่างก่อสร้างกำลังสร้างบ้าน,👷
 509,33,musician,มิว-ซิช-ชั่น,นักดนตรี,My uncle is a musician.,ลุงของฉันเป็นนักดนตรี,🎸
 510,35,allergy,แอล-เลอร์-จี้,ภูมิแพ้,I have an allergy to shrimp.,ฉันแพ้กุ้ง,🤧
-511,35,bandage,แบน-เดจ,ผ้าพันแผล,I need a bandage.,ฉันต้องการผ้าพันแผล,🩹
+511,35,bandage,แบน-ดิจ,ผ้าพันแผล,I need a bandage.,ฉันต้องการผ้าพันแผล,🩹
 512,35,blood,บลัด,เลือด,There is blood on my finger.,มีเลือดที่นิ้วของฉัน,🩸
 513,35,bone,โบน,กระดูก,He broke a bone in his leg.,เขากระดูกขาหัก,🦴
 514,35,injury,อิน-จะ-รี่,การบาดเจ็บ,The injury is not serious.,การบาดเจ็บนี้ไม่ร้ายแรง,🤕
 515,35,vitamin,ไว-ทะ-มิน,วิตามิน,I take a vitamin every morning.,ฉันกินวิตามินทุกเช้า,🍊
 516,35,pill,พิล,ยาเม็ด,Take one pill after lunch.,กินยาหนึ่งเม็ดหลังอาหารกลางวัน,💊
-517,35,ambulance,แอม-บิว-แลนซ์,รถพยาบาล,Call an ambulance!,เรียกรถพยาบาลด่วน,🚑
+517,35,ambulance,แอม-บิว-เลินซ์,รถพยาบาล,Call an ambulance!,เรียกรถพยาบาลด่วน,🚑
 518,35,pharmacy,ฟาร์-มะ-ซี่,ร้านขายยา,The pharmacy is open now.,ร้านขายยาเปิดอยู่ตอนนี้,🏪
 519,35,health,เฮลธ์,สุขภาพ,Health is more important than money.,สุขภาพสำคัญกว่าเงิน,💚
 520,38,lake,เลค,ทะเลสาบ,We swim in the lake.,เราว่ายน้ำในทะเลสาบ,🏞️
-521,38,grass,กราส,หญ้า,The grass is green.,หญ้าเป็นสีเขียว,🌱
+521,38,grass,แกรส,หญ้า,The grass is green.,หญ้าเป็นสีเขียว,🌱
 522,38,leaf,ลีฟ,ใบไม้,A leaf falls from the tree.,ใบไม้ร่วงจากต้นไม้,🍃
 523,38,stone,สโตน,หิน,The stone is very heavy.,หินก้อนนี้หนักมาก,🪨
 524,38,sand,แซนด์,ทราย,The sand is hot.,ทรายร้อน,🟡
@@ -533,7 +533,7 @@
 531,40,tennis,เท็น-นิส,เทนนิส,She plays tennis on Saturday.,เธอเล่นเทนนิสวันเสาร์,🎾
 532,40,badminton,แบด-มิน-ตั้น,แบดมินตัน,We play badminton after work.,เราเล่นแบดมินตันหลังเลิกงาน,🏸
 533,40,hobby,ฮอบ-บี้,งานอดิเรก,My hobby is cooking.,งานอดิเรกของฉันคือการทำอาหาร,🧶
-534,40,paint,เพนท์,วาดภาพสี / ทาสี,I paint flowers.,ฉันวาดดอกไม้,🖼️
+534,40,paint,เพนท์,วาดภาพสี / ทาสี,We paint the wall white.,เราทาสีผนังเป็นสีขาว,🖼️
 535,40,draw,ดรอว์,วาด,Can you draw a cat?,คุณวาดแมวได้ไหม,✏️
 536,40,guitar,กี-ตาร์,กีตาร์,He plays the guitar well.,เขาเล่นกีตาร์เก่ง,🎸
 537,40,piano,เปีย-โน่,เปียโน,She plays the piano every evening.,เธอเล่นเปียโนทุกเย็น,🎹
@@ -548,7 +548,7 @@
 546,45,tall,ทอล,สูง,My brother is tall.,พี่ชายของฉันตัวสูง,🗼
 547,45,wet,เว็ท,เปียก,My shoes are wet.,รองเท้าของฉันเปียก,🌊
 548,45,dry,ดราย,แห้ง,The towel is dry.,ผ้าเช็ดตัวแห้ง,🏜️
-549,45,empty,เอมพ์-ที้,ว่างเปล่า / หมด,The bottle is empty.,ขวดหมดแล้ว,🕳️
+549,45,empty,เอมพ์-ที้,ว่างเปล่า / หมด,The bottle is empty.,ขวดนี้ว่างเปล่า,🕳️
 550,47,manager,แมน-นิ-เจอร์,ผู้จัดการ,The manager is in a meeting.,ผู้จัดการอยู่ในที่ประชุม,🧑‍💼
 551,47,project,พร็อจ-เจ็คท์,โครงการ,We start a new project today.,วันนี้เราเริ่มโครงการใหม่,🏗️
 552,47,report,ริ-พอร์ต,รายงาน,I write a report every week.,ฉันเขียนรายงานทุกสัปดาห์,📊
