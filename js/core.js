@@ -136,6 +136,8 @@
   }
   // letters only: compares sentences whatever the punctuation, apostrophes or digits
   const flatWords = s => normWords(spokenText(s)).replace(/'/g, "");
+  // key of a recorded clip in data/audio/index.json (scripts/build-audio.py makes the same): case and spacing ignored
+  const audioKey = t => String(t).trim().toLowerCase().split(/\s+/).join(" ");
   const SURE = .75;
   // alts: recogniser guesses in order, { t: text, c: confidence (0/undefined when the browser gives none) }.
   // Words: pass (2+ stars) whenever the old letter rule passes, so grading is never stricter than before.
@@ -401,5 +403,5 @@
     return { newRecord };
   }
 
-  return { REVIEW_CAP, REVIEW_DAYS, rateWord, markReviewed, reviewQueue, lessonFromLink, CLIMB_HEARTS, climbTypeEndless, climbBand, climbPool, questionView, climbStart, climbAnswer, climbPick, climbFinish, XP, practise, lessonBonus, levelBonus, optionsFor, passMark, isDone, lessonStatus, unlockedWords, currentLesson, skipLevel, pickDistractors, seenCount, quizTypes, platformHint, dkey, shuffle, streak, rateBox, sim, phonesOf, phoneDiff, firstDiff, soundTip, gradeSpeech, numberWords, spokenText, migrate, RATES, defaultSettings, loadSettings, mastered, goalProgress, shouldCelebrate };
+  return { REVIEW_CAP, REVIEW_DAYS, rateWord, markReviewed, reviewQueue, lessonFromLink, CLIMB_HEARTS, climbTypeEndless, climbBand, climbPool, questionView, climbStart, climbAnswer, climbPick, climbFinish, XP, practise, lessonBonus, levelBonus, optionsFor, passMark, isDone, lessonStatus, unlockedWords, currentLesson, skipLevel, pickDistractors, seenCount, quizTypes, platformHint, dkey, shuffle, streak, rateBox, sim, phonesOf, phoneDiff, firstDiff, soundTip, gradeSpeech, numberWords, spokenText, audioKey, migrate, RATES, defaultSettings, loadSettings, mastered, goalProgress, shouldCelebrate };
 });

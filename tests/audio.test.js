@@ -3,10 +3,16 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("fs"), path = require("path");
 const Csv = require("../js/csv.js");
+const C = require("../js/core.js");
 
 const root = path.join(__dirname, "..");
 const read = f => fs.readFileSync(path.join(root, f), "utf8");
-const key = t => t.trim().toLowerCase().split(/\s+/).join(" ");   // same as audioKey() in js/app.js
+const key = C.audioKey;   // the app's own key; scripts/build-audio.py must make the same
+
+test("audioKey: case and spacing don't matter, punctuation does", () => {
+  assert.equal(C.audioKey("  Thank   you "), "thank you");
+  assert.notEqual(C.audioKey("Thank you."), C.audioKey("thank you"));
+});
 
 test("every word and sentence has a recording on disk", () => {
   const index = JSON.parse(read("data/audio/index.json"));

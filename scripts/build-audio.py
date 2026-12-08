@@ -21,7 +21,7 @@ def rows(name):
     with open(os.path.join(root, "data", name), encoding="utf-8-sig", newline="") as f:
         return list(csv.DictReader(f))
 
-# same key as audioKey() in js/app.js
+# same key as audioKey() in js/core.js
 key = lambda t: " ".join(t.strip().lower().split())
 jobs = {}  # key -> (file, text); first text wins when a word and a sentence read the same
 for r in rows("words.csv"):

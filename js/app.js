@@ -77,12 +77,18 @@ function warnNoVoice() {
 // but never after a newer speak() call has replaced this one (it was interrupted on purpose).
 let speakSeq = 0;
 // Recorded voice: data/audio/*.mp3 (Kokoro, made by scripts/build-audio.py), listed by text in data/audio/index.json.
-// Anything without a clip, or a clip that cannot play (offline, blocked), is read by the device voice instead.
-const audioKey = t => String(t).trim().toLowerCase().split(/\s+/).join(" ");
-let AUD = null;   // text key -> file name
-fetch("./data/audio/index.json").then(r => r.ok ? r.json() : null).then(j => { AUD = j && j.files || null; }).catch(() => {});
+// Anything without a clip, or a clip that cannot play (offline, blocked, stalled), is read by the device voice instead.
+// Offline goes straight to the device voice, inside the tap: on iPhone a late fallback could stay silent.
+let AUD = null, AUDV = "";   // text key -> file name; the voice, so another voice gets new URLs (no stale browser cache)
+fetch("./data/audio/index.json").then(r => r.ok ? r.json() : null)
+  .then(j => { AUD = j && j.files || null; AUDV = j && j.voice || ""; }).catch(() => {});
 const voiceEl = typeof Audio === "function" ? new Audio() : null;
-const voiceQuiet = () => { if (voiceEl) { voiceEl.onended = voiceEl.onerror = null; try { voiceEl.pause(); } catch (e) {} } };
+const CLIP_WAIT = 3000;   // ms for a clip to start before the device voice takes over
+let voiceTimer = 0;
+const voiceQuiet = () => {
+  clearTimeout(voiceTimer);
+  if (voiceEl) { voiceEl.onended = voiceEl.onerror = voiceEl.onplaying = null; try { voiceEl.pause(); } catch (e) {} }
+};
 // Stop whatever is reading aloud; its onend never runs.
 function stopVoice() { speakSeq++; voiceQuiet(); try { speechSynthesis.cancel(); } catch (e) {} }
 function speak(text, rate, onend) {
@@ -91,13 +97,15 @@ function speak(text, rate, onend) {
   const end = () => { if (onend && !ended && seq === speakSeq) { ended = true; onend(); } };
   const r = rate || C.RATES[settings.rate];
   voiceQuiet();
-  const file = AUD && voiceEl && AUD[audioKey(text)];
-  if (!file) return deviceSpeak(text, r, end);
+  const file = AUD && voiceEl && AUD[C.audioKey(text)];
+  if (!file || navigator.onLine === false) return deviceSpeak(text, r, end);
   try { speechSynthesis.cancel(); } catch (e) {}
   let fell = false;
   const fallback = () => { if (fell || seq !== speakSeq) return; fell = true; voiceQuiet(); deviceSpeak(text, r, end); };
   voiceEl.onended = end; voiceEl.onerror = fallback;
-  voiceEl.src = "./data/audio/" + file;
+  voiceEl.onplaying = () => clearTimeout(voiceTimer);
+  voiceTimer = setTimeout(fallback, CLIP_WAIT);
+  voiceEl.src = "./data/audio/" + file + "?v=" + encodeURIComponent(AUDV);
   voiceEl.defaultPlaybackRate = voiceEl.playbackRate = r / C.RATES.normal;   // the recording is at normal speed
   try { const p = voiceEl.play(); if (p && p.catch) p.catch(fallback); } catch (e) { fallback(); }
 }
