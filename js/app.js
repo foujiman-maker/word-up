@@ -29,6 +29,8 @@ const PKEY = "wordup-perks-v1";
 let perks = S.loadPerks(read(PKEY));
 const savePerks = () => write(PKEY, JSON.stringify(perks));
 const climber = () => perks.climber;
+// the default climber (🧗) is drawn as the Word Up mascot; other picks stay emoji
+const climberHTML = (c = climber()) => c === "🧗" ? `<img class="mascot" src="./icons/climber.webp" alt="" draggable="false">` : esc(c);
 const save = () => write(KEY, JSON.stringify(state));
 const saveSettings = () => write(SKEY, JSON.stringify(settings));
 save();
@@ -266,7 +268,7 @@ function renderHome() {
       : `<button class="hero" id="homeGo"><span class="hemo">🏆</span><span><b>ผ่านครบทุกบทแล้ว!</b><small>ทบทวนต่อเพื่อให้จำได้แม่นขึ้น</small></span><span class="go">ดูบท →</span></button>`}
     <div class="quick">
       <button id="qkReview"${!due.length && reviewedToday ? ` class="done"` : ""}><span aria-hidden="true">🔁</span>ทบทวนวันนี้<small>${dueText}</small></button>
-      <button id="qkQuiz"><span aria-hidden="true">${climber()}</span>ปีนบันได<small>${state.climb.ranked || state.climb.best ? `สถิติ ขั้น ${Math.max(state.climb.ranked, state.climb.best)}` : "เล่นเลย"}</small></button>
+      <button id="qkQuiz"><span aria-hidden="true">${climberHTML()}</span>ปีนบันได<small>${state.climb.ranked || state.climb.best ? `สถิติ ขั้น ${Math.max(state.climb.ranked, state.climb.best)}` : "เล่นเลย"}</small></button>
       <button id="qkSpeak"><span aria-hidden="true">🎤</span>ฝึกพูด<small>${Object.keys(state.spoken).length} คำแล้ว</small></button>
     </div>
     <button class="panel phr-cta" id="homePhrases"><span class="hemo" aria-hidden="true">💬</span>
@@ -587,7 +589,7 @@ function stairsHTML(step) {
   stairsAt = step;
   return `<div class="stairs" aria-hidden="true">${[...Array(10)].map((_, i) => {
     const s = base + i + 1;
-    return `<span class="st ${s <= step ? "done" : ""} ${s === step && up ? "just" : ""} ${s === step + 1 ? "next" + (up ? " up" : "") : ""}" style="height:${16 + (i + 1) * 7}px">${s === step + 1 ? `<i class="cl">${climber()}</i>` : i === 9 ? `<small>${s}</small>` : ""}</span>`;
+    return `<span class="st ${s <= step ? "done" : ""} ${s === step && up ? "just" : ""} ${s === step + 1 ? "next" + (up ? " up" : "") : ""}" style="height:${16 + (i + 1) * 7}px">${s === step + 1 ? `<i class="cl">${climberHTML()}</i>` : i === 9 ? `<small>${s}</small>` : ""}</span>`;
   }).join("")}</div>`;
 }
 const heartsHTML = h => "❤️".repeat(Math.max(0, h)) + "🤍".repeat(Math.max(0, 3 - h));
@@ -595,7 +597,7 @@ const heartsHTML = h => "❤️".repeat(Math.max(0, h)) + "🤍".repeat(Math.max
 function climbStartScreen() {
   const on = online(), best = state.climb.ranked, practice = state.climb.best;
   $("#quiz").innerHTML = `<div class="qcard climb-start">
-    <div class="qemo">${climber()}</div>
+    <div class="qemo">${climberHTML()}</div>
     <h2>ปีนบันได</h2>
     <p class="qsub">ตอบถูกขึ้นทีละขั้น · ผิดหรือหมดเวลาเสียหัวใจ · ปีนได้ไม่มีที่สิ้นสุด!</p>
     ${stairsHTML(0)}
@@ -624,8 +626,8 @@ async function loadBoard() {
 }
 function drawBoard(b) {
   const box = $("#board"); if (!box) return;
-  const me = b.me && b.me.name, rows = b.top.map(x => `<li class="${me && x.name === me ? "me" : ""}"><span class="rk">${x.rank <= 3 ? ["🥇", "🥈", "🥉"][x.rank - 1] : x.rank}</span><span class="nm">${esc(x.climber)} ${esc(x.name)}</span><b>${x.best}</b></li>`).join("");
-  const mine = b.me && b.me.rank && b.me.rank > 50 ? `<li class="me"><span class="rk">${b.me.rank}</span><span class="nm">${climber()} ${esc(b.me.name || "คุณ")}</span><b>${b.me.best}</b></li>` : "";
+  const me = b.me && b.me.name, rows = b.top.map(x => `<li class="${me && x.name === me ? "me" : ""}"><span class="rk">${x.rank <= 3 ? ["🥇", "🥈", "🥉"][x.rank - 1] : x.rank}</span><span class="nm">${climberHTML(x.climber)} ${esc(x.name)}</span><b>${x.best}</b></li>`).join("");
+  const mine = b.me && b.me.rank && b.me.rank > 50 ? `<li class="me"><span class="rk">${b.me.rank}</span><span class="nm">${climberHTML()} ${esc(b.me.name || "คุณ")}</span><b>${b.me.best}</b></li>` : "";
   box.innerHTML = `<h3>ตารางอันดับสัปดาห์นี้</h3><p class="qsub">รีเซ็ตทุกวันจันทร์ · อีก ${daysLeft(b.resetsAt)} วัน</p>
     ${rows ? `<ol class="lb">${rows}${mine}</ol>` : `<p class="qsub">ยังไม่มีใครปีนสัปดาห์นี้ เป็นคนแรกเลย!</p>`}
     ${b.me && b.me.rank ? `<p class="qsub">อันดับของคุณ: <b>${b.me.rank}</b> · ขั้น ${b.me.best}</p>` : ""}`;
@@ -782,7 +784,7 @@ function rankedResult() {
   const missed = [...new Set(R.missIds)].map(id => W.find(w => w.id === id)).filter(Boolean);
   $("#quiz").innerHTML = `<div class="qcard result">
     <div class="qtop"><span>ปีนแข่ง</span><span>+${R.xp} XP</span></div>
-    <div class="qemo" style="margin-top:10px">${res.newRecord ? "🏆" : climber()}</div>
+    <div class="qemo" style="margin-top:10px">${res.newRecord ? "🏆" : climberHTML()}</div>
     <div class="big">ขั้น ${res.step}</div>
     <p class="qsub" style="font-size:17px;margin:4px 0 0">${res.rank ? `อันดับ ${res.rank} ของสัปดาห์นี้` : res.step ? "" : "ลองใหม่ได้เลย!"}</p>
     <p class="qsub" style="margin-top:6px">${res.newRecord ? "🎉 สถิติใหม่ของคุณ!" : `สถิติสูงสุดของคุณ ขั้น ${res.allTime}`}</p>
@@ -825,7 +827,7 @@ function climbResult(run) {
   run.seen = true;
   $("#quiz").innerHTML = `<div class="qcard result">
     <div class="qtop"><span>ฝึกปีน</span><span>+${run.xp || 0} XP</span></div>
-    <div class="qemo" style="margin-top:10px">${climber()}</div>
+    <div class="qemo" style="margin-top:10px">${climberHTML()}</div>
     <div class="big">ขั้น ${run.step}</div>
     <p class="qsub" style="margin-top:6px">${newRecord ? "🎉 สถิติฝึกใหม่!" : `สถิติฝึกสูงสุด ขั้น ${state.climb.best}`}</p>
     ${run.miss.length ? `<h3 style="font-size:17px;margin-top:18px;text-align:left">คำที่ควรทบทวน</h3><ul class="miss">${run.miss.map(w => `<li><span>${w.emo} <b lang="en">${esc(w.en)}</b> · ${esc(w.say)}</span><span>${esc(w.th)}</span></li>`).join("")}</ul>` : ""}
@@ -1200,7 +1202,7 @@ function renderPerks() {
   p.innerHTML = `<div class="perk-row"><span class="set-label">ของตกแต่ง 💛 ${on ? `<span class="badge-sup">ผู้สนับสนุน</span>` : `<span class="lock-note">🔒 สำหรับผู้สนับสนุน</span>`}</span>
       ${on ? "" : `<small style="display:block;color:var(--mute);font-size:13px;margin:-2px 0 10px">แอปนี้ฟรีเสมอ สนับสนุนเท่าไหร่ก็ได้ แล้วรับของตกแต่งทั้งหมดเป็นของขวัญขอบคุณ</small><button class="btn btn-main" id="perkSupport" style="width:100%">💛 สนับสนุน Word Up</button>`}</div>
     <div class="perk-row"><span class="set-label">สีแอป</span><div class="swatches">${P.themes.map(t => `<button data-k="theme" data-v="${t.id}" aria-label="${t.name}" aria-pressed="${perks.theme === t.id}" style="background:${t.color}"></button>`).join("")}</div></div>
-    <div class="perk-row"><span class="set-label">ตัวปีนบันได</span><div class="climbers">${P.climbers.map(c => `<button data-k="climber" data-v="${c}" aria-label="ตัวปีน ${c}" aria-pressed="${perks.climber === c}">${c}</button>`).join("")}</div></div>
+    <div class="perk-row"><span class="set-label">ตัวปีนบันได</span><div class="climbers">${P.climbers.map(c => `<button data-k="climber" data-v="${c}" aria-label="ตัวปีน ${c}" aria-pressed="${perks.climber === c}">${climberHTML(c)}</button>`).join("")}</div></div>
     <div class="perk-row"><label class="switch" for="perkFrame"><span>กรอบการ์ดแชร์ลายพิเศษ</span><input type="checkbox" id="perkFrame" role="switch" ${perks.frame ? "checked" : ""}></label></div>`;
   $$("#perksPanel [data-k]").forEach(b => b.onclick = () => pickPerk(b.dataset.k, b.dataset.v));
   const f = $("#perkFrame");
