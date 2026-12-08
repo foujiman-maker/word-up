@@ -25,6 +25,7 @@ test("home box → situations → practise a sentence: 3 stars, XP once, lessons
   await expect(page.locator("#spSit")).toContainText("เพื่อนแนะนำให้รู้จักคนใหม่");
   await expect(page.locator("#spMean")).toHaveText("สวัสดี ยินดีที่ได้รู้จัก");
   await expect(page.locator("#spPos")).toHaveText("ประโยคที่ 1 จาก 25");
+  await expect(page.locator("#spMicLabel")).toHaveText("กดแล้วพูดประโยคนี้");
 
   await page.locator("#spMic").click();
   await say(page, "hello nice to meet you");
@@ -65,6 +66,7 @@ test("next/previous stay inside the situation; the speak tab returns to words", 
   await expect(page.locator("#spWord")).toHaveText("hello");
   await expect(page.locator("#spSit")).toBeHidden();
   await expect(page.locator("#spPos")).toHaveText("คำที่ 1 จาก 10");
+  await expect(page.locator("#spMicLabel")).toHaveText("กดแล้วพูดคำนี้");
 });
 
 test("a sentence said with digits passes", async ({ page }) => {

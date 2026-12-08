@@ -92,45 +92,70 @@
     return `เสียง "${soundName(want)}" ออกเป็น "${soundName(got)}" — 💡 ${SOUND_TIP[want] || "ฟังช้าๆ แล้วเน้นเสียงนี้"}`;
   }
   const normWords = s => String(s).toLowerCase().replace(/[^a-z' ]/g, " ").replace(/\s+/g, " ").trim();
-  // Whole numbers 0–9999 as words: "24" → "twenty four" (no "and").
+  // Whole numbers 0–999999 as words: "24" → "twenty four" (no "and").
   const ONES = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(" ");
   const TENS = "_ _ twenty thirty forty fifty sixty seventy eighty ninety".split(" ");
   function numberWords(d) {
-    let n = Number(d); if (!Number.isInteger(n) || n < 0 || n > 9999) return String(d);
+    const n = Number(d); if (!Number.isInteger(n) || n < 0 || n > 999999) return String(d);
     const under100 = x => x < 20 ? ONES[x] : TENS[Math.floor(x / 10)] + (x % 10 ? " " + ONES[x % 10] : "");
-    const out = [];
-    if (n >= 1000) { out.push(ONES[Math.floor(n / 1000)] + " thousand"); n %= 1000; if (!n) return out.join(" "); }
-    if (n >= 100) { out.push(ONES[Math.floor(n / 100)] + " hundred"); n %= 100; if (!n) return out.join(" "); }
-    out.push(under100(n));
-    return out.join(" ");
+    const under1000 = x => x >= 100 ? ONES[Math.floor(x / 100)] + " hundred" + (x % 100 ? " " + under100(x % 100) : "") : under100(x);
+    if (n < 1000) return under1000(n);
+    return under1000(Math.floor(n / 1000)) + " thousand" + (n % 1000 ? " " + under1000(n % 1000) : "");
   }
-  const ORD = { 1: "first", 2: "second", 3: "third", 4: "fourth", 5: "fifth", 6: "sixth", 7: "seventh", 8: "eighth", 9: "ninth", 10: "tenth" };
-  // What recognisers write → plain words: "3:00" → "three o'clock", "2nd" → "second", "24" → "twenty four", OK → okay.
+  // "21" → "twenty first", "12" → "twelfth"
+  const ORD_IRR = { one: "first", two: "second", three: "third", five: "fifth", eight: "eighth", nine: "ninth", twelve: "twelfth" };
+  function ordinalWords(d) {
+    const w = numberWords(d); if (/\d/.test(w)) return null;
+    const parts = w.split(" "), last = parts.pop();
+    parts.push(ORD_IRR[last] || (last.endsWith("y") ? last.slice(0, -1) + "ieth" : last + "th"));
+    return parts.join(" ");
+  }
+  // What recognisers write → plain words: "3:00" → "three o'clock", "2nd" → "second", "1,500" → "one thousand five hundred",
+  // "$5" → "five dollars", "50%" → "fifty percent", OK → okay.
   function spokenText(s) {
     return String(s).toLowerCase()
+      .replace(/(\d),(?=\d{3}\b)/g, "$1")
+      .replace(/\$(\d+)/g, "$1 dollars")
+      .replace(/(\d+)\s?%/g, "$1 percent")
       .replace(/\b(\d{1,2}):00\b/g, (_, h) => numberWords(h) + " o'clock")
       .replace(/\b(\d{1,2}):(\d{2})\b/g, (_, h, m) => numberWords(h) + " " + numberWords(m))
-      .replace(/\b(\d+)(st|nd|rd|th)\b/g, (x, n) => ORD[n] || x)
+      .replace(/\b(\d+)(st|nd|rd|th)\b/g, (x, n) => ordinalWords(n) || x)
       .replace(/\d+/g, n => " " + numberWords(n) + " ")
       .replace(/\bok\b/g, "okay");
+  }
+  // Words that flip what a sentence means: numbers and "not". A sentence said with any of them changed is a different sentence.
+  const NEG = new Set("not no never cannot cant dont doesnt didnt wont isnt arent wasnt werent havent hasnt hadnt couldnt shouldnt wouldnt mustnt aint neednt".split(" "));
+  const NUM = new Set(ONES.concat(TENS.slice(2), ["hundred", "thousand"],
+    [...Array(20).keys()].slice(1).concat([20, 30, 40, 50, 60, 70, 80, 90]).map(ordinalWords)));
+  const keyWords = toks => toks.map(t => NEG.has(t) ? "not" : t).filter(t => t === "not" || NUM.has(t)).sort().join(" ");
+  // A sentence heard close to the target still means it: same numbers and negations, and every longer word (4+ letters) said.
+  function sameMeaning(heardFlat, targetFlat) {
+    const h = heardFlat.split(" "), t = targetFlat.split(" "), joined = h.join("");
+    if (keyWords(h) !== keyWords(t)) return false;
+    return t.every(w => w.length < 4 || NEG.has(w) || NUM.has(w) || joined.includes(w) || h.some(x => sim(x, w) >= .75));
   }
   // letters only: compares sentences whatever the punctuation, apostrophes or digits
   const flatWords = s => normWords(spokenText(s)).replace(/'/g, "");
   const SURE = .75;
   // alts: recogniser guesses in order, { t: text, c: confidence (0/undefined when the browser gives none) }.
-  // pass (2+ stars) whenever the old letter rule passes, so grading is never stricter than before.
+  // Words: pass (2+ stars) whenever the old letter rule passes, so grading is never stricter than before.
+  // Sentences of 3+ words: a near miss must also keep the meaning (sameMeaning), and earns at most 2 stars.
   function gradeSpeech(alts, target, P) {
     alts = (alts || []).filter(a => a && a.t);
     if (!alts.length) return { stars: 0, pass: false, heard: "", score: 0, tip: null };
     const want = phonesOf(target, P);
     const sounds = a => phonesOf(spokenText(a.t), P);
     const ft = flatWords(target);
-    const matches = a => normWords(a.t) === normWords(target) || sim(a.t, target) >= .8 ||
-      flatWords(a.t) === ft || sim(flatWords(a.t), ft) >= .8 ||
+    // Sentences (3+ words): a near miss passes only if it keeps the meaning, and at most 2 stars. Words and 2-word items keep the old rule.
+    const sentence = ft.split(" ").length >= 3;
+    const exact = a => normWords(a.t) === normWords(target) || flatWords(a.t) === ft ||
+      flatWords(a.t).replace(/ /g, "") === ft.replace(/ /g, "") ||   // "wifi" = "Wi-Fi", "checkin" = "check-in"
       (want && (sounds(a) || []).some(g => want.some(w => g.join(" ") === w.join(" "))));
+    const close = a => (sim(a.t, target) >= .8 || sim(flatWords(a.t), ft) >= .8) && (!sentence || sameMeaning(flatWords(a.t), ft));
+    const matches = a => exact(a) || close(a);
     const heard = alts[0].t;
     const hit = alts.findIndex(matches);
-    if (hit === 0) { const c = alts[0].c; return { stars: !c || c >= SURE ? 3 : 2, pass: true, heard, score: 1, tip: null }; }
+    if (hit === 0) { const c = alts[0].c, full = !sentence || exact(alts[0]); return { stars: full && (!c || c >= SURE) ? 3 : 2, pass: true, heard, score: 1, tip: null }; }
     if (hit > 0) return { stars: 2, pass: true, heard, score: 1, tip: null };
     // missed: closeness by letters or sounds sets the stars; the closest sound match gives the tip
     let best = 0, tipScore = -1, tip = null;

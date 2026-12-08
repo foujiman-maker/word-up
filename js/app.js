@@ -768,7 +768,7 @@ let spPh = null;   // practising a "ใช้จริง" situation: { gi }; nu
 // One mic round at a time: { wordId, rec } (rec = speech check, or null when the browser has none).
 // The mic checks the word and records the learner together; handlers of an old round do nothing.
 let spRound = null;
-function spMicIdle() { $("#spMic").classList.remove("live"); $("#spMicLabel").textContent = "กดแล้วพูดคำนี้"; }
+function spMicIdle() { $("#spMic").classList.remove("live"); $("#spMicLabel").textContent = spPh ? "กดแล้วพูดประโยคนี้" : "กดแล้วพูดคำนี้"; }
 // keep: the recording becomes the "ฟังเสียงฉัน" take; otherwise it is thrown away
 function spEnd(keep) {
   const r = spRound; if (!r) return;
@@ -781,7 +781,7 @@ function spCancel() { spEnd(false); }
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 function spBuild(lesson) {
   spCancel(); recCancel(); clipDrop(); loadPhones();
-  spPh = null; $("#v-speak").classList.remove("phr");
+  spPh = null; $("#v-speak").classList.remove("phr"); spMicIdle();
   if (lesson !== undefined) spLesson = lesson;
   const open = C.lessonStatus(state, D).filter(s => s.status !== "locked").map(s => s.lesson);
   if (spLesson !== "all" && !open.includes(spLesson)) spLesson = "all";
@@ -835,7 +835,7 @@ let PHR = null, phrLoading = null;
 function loadPhrases() {
   if (PHR) return Promise.resolve(PHR);
   if (!phrLoading) phrLoading = fetch("./data/phrases.csv").then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
-    .then(t => { const d = Csv.loadPhrases(t); if (!d.groups.length) throw new Error("empty"); PHR = d; return d; })
+    .then(t => { const d = Csv.loadPhrases(t); if (d.problems.length) console.warn("Word Up: some phrase rows were skipped", d.problems); if (!d.groups.length) throw new Error("empty"); PHR = d; return d; })
     .finally(() => { phrLoading = null; });
   return phrLoading;
 }
@@ -859,7 +859,7 @@ function phBuild(gi) {
   const G = PHR.groups[gi];
   lessonCtx = null; spPh = { gi }; spList = G.items;
   si = Math.max(0, G.items.findIndex(p => !state.phrases[p.id]));
-  $("#v-speak").classList.add("phr");
+  $("#v-speak").classList.add("phr"); spMicIdle();
   $("#spBar").innerHTML = `<button class="chip" id="phBack">← ทุกสถานการณ์</button><span class="chip on" aria-current="true">${esc(G.emo)} ${esc(G.name)}</span>`;
   $("#phBack").onclick = () => go("phrases");
   $("#spFlow").hidden = true;
@@ -978,7 +978,7 @@ $("#spMic").onclick = () => {
       $("#spHeard").textContent = "ได้ยินว่า: " + g.heard;
       sfx("wrong");
       const tip = document.createElement("div"); tip.className = "tip"; tip.textContent = g.tip ? g.tip.text : "กดฟังช้าๆ แล้วลองใหม่";
-      $("#spFb").innerHTML = `${starsHtml(g.stars)} <span class="bad">${g.stars ? "เกือบแล้ว" : "ยังไม่ใช่คำนี้"}</span>`;
+      $("#spFb").innerHTML = `${starsHtml(g.stars)} <span class="bad">${g.stars ? "เกือบแล้ว" : (spPh ? "ยังไม่ใช่ประโยคนี้" : "ยังไม่ใช่คำนี้")}</span>`;
       $("#spFb").append(tip);
     };
     r.onerror = e => {
