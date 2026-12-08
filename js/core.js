@@ -5,10 +5,12 @@
 
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-  function streak(days, today = new Date()) {
+  // frozen: days kept by a streak freeze; they count like practised days
+  function streak(days, today = new Date(), frozen = {}) {
+    const on = k => days[k] || frozen[k];
     let n = 0; const d = new Date(today);
-    if (!days[dkey(d)]) d.setDate(d.getDate() - 1);
-    while (days[dkey(d)]) { n++; d.setDate(d.getDate() - 1); }
+    if (!on(dkey(d))) d.setDate(d.getDate() - 1);
+    while (on(dkey(d))) { n++; d.setDate(d.getDate() - 1); }
     return n;
   }
 
@@ -179,12 +181,24 @@
   }
 
   const freshToday = () => ({ date: null, cards: {}, quiz: {}, practiced: {}, reviewed: {} });
-  const fresh = () => ({ box: {}, due: {}, days: {}, xp: 0, spoken: {}, phrases: {}, welcomed: false, lastCelebrated: null, done: {}, skipped: {}, today: freshToday(), bonus: { lessons: {}, levels: {} }, climb: { best: 0, ranked: 0, v: 2 } });
+  const fresh = () => ({ box: {}, due: {}, days: {}, xp: 0, spoken: {}, phrases: {}, welcomed: false, lastCelebrated: null, done: {}, skipped: {}, today: freshToday(), bonus: { lessons: {}, levels: {} }, climb: { best: 0, ranked: 0, v: 2 }, lvSeen: 1, freezes: 0, freezeLv: 0, frozen: {}, gear: null });
   const obj = v => v && typeof v === "object" && !Array.isArray(v) ? v : {};
 
   function migrate(raw) {
     let s; try { s = JSON.parse(raw); } catch (e) { s = null; }
     if (!s || typeof s !== "object" || s.sample) return fresh();
+    const xp = Number.isFinite(s.xp) ? s.xp : 0, lv = levelOf(xp).lv;
+    const int = (v, d) => Number.isInteger(v) && v >= 0 ? v : d;
+    return Object.assign(base(s), {
+      // saves from before levels: their current level counts as already celebrated, no freezes back-paid
+      lvSeen: int(s.lvSeen, lv),
+      freezes: Math.min(FREEZE_MAX, int(s.freezes, 0)),
+      freezeLv: int(s.freezeLv, Math.floor(lv / 5) * 5),
+      frozen: obj(s.frozen),
+      gear: typeof s.gear === "string" && gearOk(s.gear, lv) ? s.gear : null
+    });
+  }
+  function base(s) {
     return {
       box: obj(s.box), due: obj(s.due), days: obj(s.days), spoken: obj(s.spoken), phrases: obj(s.phrases), done: obj(s.done), skipped: obj(s.skipped),
       today: (t => ({ date: typeof t.date === "string" ? t.date : null, cards: obj(t.cards), quiz: obj(t.quiz), practiced: obj(t.practiced), reviewed: obj(t.reviewed) }))(obj(s.today)),
@@ -344,6 +358,52 @@
     if (state.bonus.lessons[lesson]) return 0;
     state.bonus.lessons[lesson] = 1; state.xp += XP.lesson; return XP.lesson;
   }
+  /* ---- levels: XP → Lv., the growing mascot, gear, titles, streak freezes ---- */
+  // XP from Lv.n to n+1 is 100 + 50(n-1); this is the running total to reach lv
+  const xpForLevel = lv => 100 * (lv - 1) + 25 * (lv - 1) * (lv - 2);
+  function levelOf(xp) {
+    let lv = 1;
+    while (xpForLevel(lv + 1) <= xp) lv++;
+    return { lv, into: xp - xpForLevel(lv), need: 100 + 50 * (lv - 1) };
+  }
+  const STAGES = [{ id: "paper", from: 1, name: "กระดาษแผ่นเดียว" }, { id: "notebook", from: 10, name: "สมุดบาง" }, { id: "book", from: 25, name: "หนังสือปกแข็ง" }, { id: "golden", from: 50, name: "หนังสือทองมีปีก" }];
+  const stageOf = lv => STAGES.filter(x => lv >= x.from).pop().id;
+  const GEAR = [
+    { id: "headband", lv: 3, slot: "head", name: "ผ้าคาดหัว" }, { id: "pencil", lv: 6, slot: "ear", name: "ดินสอ" },
+    { id: "glasses", lv: 8, slot: "face", name: "แว่นกลม" }, { id: "scarf", lv: 12, slot: "neck", name: "ผ้าพันคอ" },
+    { id: "cap", lv: 15, slot: "top", name: "หมวกบัณฑิต" }, { id: "medal", lv: 20, slot: "chest", name: "เหรียญทอง" },
+    { id: "cape", lv: 30, slot: "back", name: "ผ้าคลุมฮีโร่" }, { id: "crown", lv: 40, slot: "top", name: "มงกุฎ" }];
+  const gearOk = (id, lv) => GEAR.some(g => g.id === id && lv >= g.lv);
+  const TITLES = [[1, "มือใหม่หัดปีน"], [5, "นักเก็บคำ"], [10, "นักล่าคำศัพท์"], [15, "หนอนหนังสือ"], [20, "นักพูดตัวยง"], [25, "ปรมาจารย์คำศัพท์"], [35, "ตำนานบันได"], [50, "เซียนภาษา"]];
+  const titleOf = lv => TITLES.filter(t => lv >= t[0]).pop()[1];
+  const FREEZE_MAX = 2;
+  // New levels since the last celebration, once: what they brought. Gives a freeze at each multiple of 5 (cap 2).
+  function claimLevels(state) {
+    const from = state.lvSeen, to = levelOf(state.xp).lv;
+    if (to <= from) return null;
+    let freezes = 0;
+    for (let l = Math.floor(state.freezeLv / 5) * 5 + 5; l <= to; l += 5) if (state.freezes < FREEZE_MAX) { state.freezes++; freezes++; }
+    state.freezeLv = Math.max(state.freezeLv, Math.floor(to / 5) * 5);
+    state.lvSeen = to;
+    return {
+      from, to, freezes,
+      gear: GEAR.filter(g => g.lv > from && g.lv <= to),
+      stage: stageOf(to) !== stageOf(from) ? stageOf(to) : null,
+      title: titleOf(to) !== titleOf(from) ? titleOf(to) : null
+    };
+  }
+  // Missed days between the last practised (or kept) day and yesterday are kept with freezes —
+  // only when there is a streak to keep and enough freezes for the whole gap. Returns how many were used.
+  function useFreezes(state, today = new Date()) {
+    const on = k => state.days[k] || state.frozen[k];
+    const d = new Date(today), gap = [];
+    d.setDate(d.getDate() - 1);
+    while (!on(dkey(d)) && gap.length <= FREEZE_MAX) { gap.push(dkey(d)); d.setDate(d.getDate() - 1); }
+    if (!gap.length || !on(dkey(d)) || gap.length > state.freezes) return 0;
+    gap.forEach(k => { state.frozen[k] = 1; });
+    state.freezes -= gap.length;
+    return gap.length;
+  }
   function levelBonus(state, level) {
     if (state.bonus.levels[level]) return 0;
     state.bonus.levels[level] = 1; state.xp += XP.level; return XP.level;
@@ -403,5 +463,5 @@
     return { newRecord };
   }
 
-  return { REVIEW_CAP, REVIEW_DAYS, rateWord, markReviewed, reviewQueue, lessonFromLink, CLIMB_HEARTS, climbTypeEndless, climbBand, climbPool, questionView, climbStart, climbAnswer, climbPick, climbFinish, XP, practise, lessonBonus, levelBonus, optionsFor, passMark, isDone, lessonStatus, unlockedWords, currentLesson, skipLevel, pickDistractors, seenCount, quizTypes, platformHint, dkey, shuffle, streak, rateBox, sim, phonesOf, phoneDiff, firstDiff, soundTip, gradeSpeech, numberWords, spokenText, audioKey, migrate, RATES, defaultSettings, loadSettings, mastered, goalProgress, shouldCelebrate };
+  return { REVIEW_CAP, REVIEW_DAYS, rateWord, markReviewed, reviewQueue, lessonFromLink, CLIMB_HEARTS, climbTypeEndless, climbBand, climbPool, questionView, climbStart, climbAnswer, climbPick, climbFinish, XP, practise, lessonBonus, levelBonus, xpForLevel, levelOf, STAGES, stageOf, GEAR, gearOk, TITLES, titleOf, FREEZE_MAX, claimLevels, useFreezes, optionsFor, passMark, isDone, lessonStatus, unlockedWords, currentLesson, skipLevel, pickDistractors, seenCount, quizTypes, platformHint, dkey, shuffle, streak, rateBox, sim, phonesOf, phoneDiff, firstDiff, soundTip, gradeSpeech, numberWords, spokenText, audioKey, migrate, RATES, defaultSettings, loadSettings, mastered, goalProgress, shouldCelebrate };
 });
