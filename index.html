@@ -191,7 +191,24 @@ button.back{min-height:44px;width:44px;padding:0;display:grid;place-items:center
 .stairs .st.done{background:var(--sun)}
 .stairs .st.next{background:color-mix(in srgb,var(--blue) 30%,var(--line))}
 .stairs .st.next{position:relative}
-@media (prefers-reduced-motion:no-preference){.stairs .st.next{animation:hop .5s ease}}
+.stairs .st .cl{display:block;width:100%;text-align:center;font-style:normal;transform-origin:50% 100%}
+@media (prefers-reduced-motion:no-preference){
+  .stairs .st.next{animation:hop .5s ease}
+  .stairs .st.next.up{animation:none}
+  .stairs .st.next.up .cl{animation:climbUp .62s cubic-bezier(.3,.7,.4,1) both}
+  .stairs .st.just{position:relative;overflow:hidden;animation:goldIn .5s ease both}
+  .stairs .st.just::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 25%,rgba(255,255,255,.75) 50%,transparent 75%);transform:translateY(100%);animation:shineUp .8s .15s ease-out forwards}
+}
+/* one bar to the left and 7px lower, crouch, arc over, land with a squash */
+@keyframes climbUp{
+  0%{transform:translate(calc(-100% - 4px),7px)}
+  16%{transform:translate(calc(-100% - 4px),7px) scale(1.18,.78)}
+  55%{transform:translate(calc(-50% - 2px),-18px) scale(.9,1.14)}
+  80%{transform:translate(0,0) scale(1.2,.8)}
+  92%{transform:translate(0,-2px) scale(.97,1.04)}
+  100%{transform:none}}
+@keyframes goldIn{from{background:var(--line)}to{background:var(--sun)}}
+@keyframes shineUp{to{transform:translateY(-100%)}}
 @keyframes hop{0%{transform:translateY(6px)}60%{transform:translateY(-3px)}100%{transform:none}}
 
 /* home */
@@ -293,7 +310,30 @@ body.on-home .hd{padding-bottom:18px}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:70}
 
 /* motion — only when the user hasn't asked for less */
+:root{--spring:cubic-bezier(.3,1.5,.5,1)}
+@supports (transition-timing-function:linear(0,1)){
+  /* a spring: overshoots a little, settles */
+  :root{--spring:linear(0,.009,.035 2.1%,.141,.281 6.7%,.723 12.9%,.938 16.7%,1.017,1.077,1.121,1.149 24.3%,1.159,1.163,1.161,1.154 29.9%,1.129 32.8%,1.051 39.6%,1.017 43.1%,.991,.977 51%,.974 53.8%,.975 57.1%,.997 69.8%,1.003 76.9%,1.004 83.8%,1)}
+}
+.xpfly{position:fixed;z-index:80;pointer-events:none;font:700 19px/1 var(--disp);color:var(--sun);text-shadow:0 2px 10px rgba(0,0,0,.35),0 0 14px color-mix(in srgb,var(--sun) 60%,transparent);white-space:nowrap}
+.opts button.win{box-shadow:0 0 0 3px color-mix(in srgb,var(--sun) 50%,transparent),0 10px 26px color-mix(in srgb,var(--sun) 22%,transparent)}
 @media (prefers-reduced-motion:no-preference){
+  /* press: sinks quickly, springs back on release */
+  .btn,.btn-round,.opts button,.mic,.chip{transition:transform .6s var(--spring),border-color .15s,background .15s,box-shadow .2s}
+  .btn:active,.btn-round:active,.opts button:not(:disabled):active,.mic:active,.chip:active{transition-duration:.08s,.15s,.15s,.2s;transition-timing-function:ease-out}
+  .opts button.win{position:relative;overflow:hidden}
+  .opts button.win::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 30%,color-mix(in srgb,var(--sun) 55%,transparent) 46%,rgba(255,255,255,.7) 50%,color-mix(in srgb,var(--sun) 55%,transparent) 54%,transparent 70%);transform:translateX(-100%);animation:shine .9s .08s cubic-bezier(.3,.6,.3,1) forwards}
+  .pill.bump{animation:bump .5s var(--spring)}
+  /* screens slide where the browser has View Transitions; header and tab bar stay put */
+  @supports (view-transition-name:none){
+    .view.on{animation:none}
+    .hd{view-transition-name:hd}
+    .tabs{view-transition-name:tabs}
+    ::view-transition-old(root){animation:vtOut .2s cubic-bezier(.4,0,1,1) both}
+    ::view-transition-new(root){animation:vtIn .42s cubic-bezier(.2,.8,.2,1) both}
+    html[data-vt=back]::view-transition-old(root){animation-name:vtOutB}
+    html[data-vt=back]::view-transition-new(root){animation-name:vtInB}
+  }
   .btn:active,.btn-round:active,.opts button:not(:disabled):active,.mic:active,.chip:active{transform:scale(.96)}
   .btn-main:active{box-shadow:0 1px 0 var(--deep);transform:translateY(3px)}
   .view.on{animation:enter .22s ease both}
@@ -306,6 +346,12 @@ body.on-home .hd{padding-bottom:18px}
   .toast,.update{animation:fade .2s ease both}
 }
 @media (prefers-reduced-motion:reduce){.card3d .inner,.goal i,.track i,.week .bar,.prog i,.dots i,.qtimer i{transition:none}}
+@keyframes shine{to{transform:translateX(100%)}}
+@keyframes bump{0%{transform:scale(1)}35%{transform:scale(1.22);box-shadow:0 0 0 4px color-mix(in srgb,var(--sun) 45%,transparent)}100%{transform:scale(1)}}
+@keyframes vtOut{to{opacity:0;transform:translateX(-24px) scale(.985)}}
+@keyframes vtIn{from{opacity:0;transform:translateX(32px) scale(.985)}}
+@keyframes vtOutB{to{opacity:0;transform:translateX(24px) scale(.985)}}
+@keyframes vtInB{from{opacity:0;transform:translateX(-32px) scale(.985)}}
 @keyframes enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes outL{to{transform:translateX(-120%) rotate(-10deg);opacity:0}}
 @keyframes outR{to{transform:translateX(120%) rotate(10deg);opacity:0}}

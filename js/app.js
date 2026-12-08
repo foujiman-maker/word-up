@@ -49,6 +49,35 @@ function toast(msg, ms = 2600) {
   clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, ms);
 }
 function toastXp(n) { toast(`+${n} XP`, 900); }
+// "+n XP" flies from the answer to the XP counter in the header, which then counts up to the new total.
+function xpFly(from, n) {
+  const to = $("#sXp");
+  if (!n || !to || reduced()) return;
+  const end = state.xp, a = from.getBoundingClientRect(), b = to.getBoundingClientRect();
+  to.textContent = end - n;
+  const done = () => countUp(to, end - n);
+  if (b.bottom < 0 || b.top > innerHeight) return done();
+  const f = document.createElement("div");
+  f.className = "xpfly"; f.textContent = `+${n} XP`; f.setAttribute("aria-hidden", "true");
+  f.style.left = (a.left + a.width / 2) + "px"; f.style.top = (a.top + a.height / 2) + "px";
+  document.body.append(f);
+  const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2);
+  f.animate([
+    { transform: "translate(-50%,-50%) scale(.6)", opacity: 0 },
+    { transform: "translate(-50%,-50%) translateY(-26px) scale(1.15)", opacity: 1, offset: .25 },
+    { transform: `translate(-50%,-50%) translate(${dx * .35}px,${dy * .35 - 50}px) scale(1)`, opacity: 1, offset: .55 },
+    { transform: `translate(-50%,-50%) translate(${dx}px,${dy}px) scale(.45)`, opacity: .3 }
+  ], { duration: 950, easing: "cubic-bezier(.45,0,.3,1)" }).onfinish = () => { f.remove(); done(); };
+}
+function countUp(el, from) {
+  const pill = el.closest(".pill"), t0 = performance.now(), DUR = 450;
+  if (pill) { pill.classList.remove("bump"); void pill.offsetWidth; pill.classList.add("bump"); }
+  (function step(t) {
+    const p = Math.min(1, (t - t0) / DUR), to = state.xp;   // state.xp: the latest total, even if it moved meanwhile
+    el.textContent = p < 1 ? Math.round(from + (to - from) * (1 - Math.pow(1 - p, 3))) : to;
+    if (p < 1) requestAnimationFrame(step);
+  })(t0);
+}
 // Vibrate only on meaningful events (misses, speaking pass, celebrations); text feedback always shows too.
 function buzz(p) { if (settings.vibrate && navigator.vibrate) { try { navigator.vibrate(p); } catch (e) {} } }
 function sfx(name) { if (window.Sfx) { Sfx.enabled = settings.sound; Sfx.play(name); } }
@@ -170,10 +199,20 @@ function celebrate(msg) {
 const TAB_OF = { phrases: "home", home: "home", path: "path", lesson: "path", cards: "path", test: "path", quiz: "quiz", speak: "speak", stats: "stats", settings: "" };
 let current = "home";
 let lessonCtx = null;   // the lesson being studied (guided flow), or null
+const TAB_ORDER = ["home", "path", "quiz", "speak", "stats"];
 function go(view) {
   if (!D && view !== "settings") return;   // words not loaded yet (or failed): screens need data
   if (view !== "speak") { spCancel(); recCancel(); clipDrop(); }   // leaving speaking ends a listening round and drops the clip
+  const from = current;
   current = view;
+  // slide between screens where the browser can (View Transitions); elsewhere the screen just swaps
+  if (from !== view && document.startViewTransition && !reduced()) {
+    const a = TAB_ORDER.indexOf(TAB_OF[from]), b = TAB_ORDER.indexOf(TAB_OF[view]);
+    document.documentElement.dataset.vt = a >= 0 && b >= 0 && b < a ? "back" : "fwd";
+    document.startViewTransition(() => show(view));
+  } else show(view);
+}
+function show(view) {
   $$(".view").forEach(v => v.classList.toggle("on", v.id === "v-" + view));
   $$(".tabs button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.v === TAB_OF[view])));
   document.body.classList.toggle("on-home", view === "home");
@@ -463,9 +502,10 @@ function askQuestion(el, headerHTML, it, onAnswered, nextLabel, onNext) {
     el.querySelectorAll(".opts button").forEach(x => { x.disabled = true; if (it.opts[x.dataset.k].id === w.id) x.classList.add("r"); });
     const learn = it.learn !== false;   // false: a word from a lesson not opened yet (climb) — no memory, no XP
     if (learn) C.rateWord(state, w.id, ok);
-    if (ok) { sfx("correct"); speak(w.en); } else { b.classList.add("w"); sfx("wrong"); buzz([30, 40, 30]); }
+    if (ok) { sfx("correct"); speak(w.en); b.classList.add("win"); } else { b.classList.add("w"); sfx("wrong"); buzz([30, 40, 30]); }
     const xp = learn ? practised("quiz", w.id, ok) : 0;
     onAnswered(ok, xp, w);
+    if (ok) xpFly(b, xp);
     el.querySelector(".fb").innerHTML = ok ? `<span class="good">ถูกต้อง!</span> ${esc(w.en)} = ${esc(w.th)}` : `<span class="bad">ยังไม่ถูก</span> คำตอบคือ ${esc(w.en)} = ${esc(w.th)}`;
     const nx = el.querySelector(".qnext"); nx.hidden = false;
     const nb = nx.querySelector("button"); nb.focus({ preventScroll: true });
@@ -541,11 +581,13 @@ function showClimb() {
   climbStartScreen();
 }
 // Ten bars around the current height, climber on the step being attempted.
+let stairsAt = -1;   // the step the stairs were last drawn at: one higher now means the climber just went up
 function stairsHTML(step) {
-  const base = Math.floor(step / 10) * 10;
+  const base = Math.floor(step / 10) * 10, up = step === stairsAt + 1 && step % 10 !== 0;
+  stairsAt = step;
   return `<div class="stairs" aria-hidden="true">${[...Array(10)].map((_, i) => {
     const s = base + i + 1;
-    return `<span class="st ${s <= step ? "done" : ""} ${s === step + 1 ? "next" : ""}" style="height:${16 + (i + 1) * 7}px">${s === step + 1 ? climber() : i === 9 ? `<small>${s}</small>` : ""}</span>`;
+    return `<span class="st ${s <= step ? "done" : ""} ${s === step && up ? "just" : ""} ${s === step + 1 ? "next" + (up ? " up" : "") : ""}" style="height:${16 + (i + 1) * 7}px">${s === step + 1 ? `<i class="cl">${climber()}</i>` : i === 9 ? `<small>${s}</small>` : ""}</span>`;
   }).join("")}</div>`;
 }
 const heartsHTML = h => "❤️".repeat(Math.max(0, h)) + "🤍".repeat(Math.max(0, 3 - h));
@@ -707,15 +749,17 @@ async function submitRanked(choice) {
   Object.assign(R, { step: a.step, hearts: a.hearts, combo: a.combo, xp: R.xp + xp, over: a.over, result: a.result || null });
   if (a.over && a.result && a.result.allTime > state.climb.ranked) state.climb.ranked = a.result.allTime;
   if (a.over) RUNMEM().clear();
-  R.pending = { choice, a, w };
+  R.pending = { choice, a, w, xp };
   save(); head();
   if ($("#quiz .opts")) showRankedAnswer(R.pending);
   else drawRanked();   // sent again from the retry screen: draw the question, then its answer
 }
-function showRankedAnswer({ choice, a, w }) {
+function showRankedAnswer({ choice, a, w, xp }) {
   const R = ranked;
   $$("#quiz .opts button").forEach(x => { x.disabled = true; if (Number(x.dataset.k) === a.correct) x.classList.add("r"); });
   if (choice >= 0 && !a.ok) $(`#quiz .opts button[data-k="${choice}"]`).classList.add("w");
+  const mine = choice >= 0 && $(`#quiz .opts button[data-k="${choice}"]`);
+  if (a.ok && mine) { mine.classList.add("win"); xpFly(mine, xp || 0); }
   if (a.ok) { sfx("correct"); if (w) speak(w.en); } else { sfx("wrong"); buzz([30, 40, 30]); }
   const fb = $("#quiz .fb"), ans = w ? `${esc(w.en)} = ${esc(w.th)}` : "";
   fb.innerHTML = a.ok ? `<span class="good">ถูกต้อง!</span> ${ans}` : `<span class="bad">${a.late || choice < 0 ? "หมดเวลา" : "ยังไม่ถูก"}</span> ${ans ? "คำตอบคือ " + ans : ""}`;
