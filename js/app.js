@@ -76,15 +76,37 @@ function warnNoVoice() {
 // onend (optional) runs once when the voice finishes, fails, or cannot play at all,
 // but never after a newer speak() call has replaced this one (it was interrupted on purpose).
 let speakSeq = 0;
+// Recorded voice: data/audio/*.mp3 (Kokoro, made by scripts/build-audio.py), listed by text in data/audio/index.json.
+// Anything without a clip, or a clip that cannot play (offline, blocked), is read by the device voice instead.
+const audioKey = t => String(t).trim().toLowerCase().split(/\s+/).join(" ");
+let AUD = null;   // text key -> file name
+fetch("./data/audio/index.json").then(r => r.ok ? r.json() : null).then(j => { AUD = j && j.files || null; }).catch(() => {});
+const voiceEl = typeof Audio === "function" ? new Audio() : null;
+const voiceQuiet = () => { if (voiceEl) { voiceEl.onended = voiceEl.onerror = null; try { voiceEl.pause(); } catch (e) {} } };
+// Stop whatever is reading aloud; its onend never runs.
+function stopVoice() { speakSeq++; voiceQuiet(); try { speechSynthesis.cancel(); } catch (e) {} }
 function speak(text, rate, onend) {
   const seq = ++speakSeq;
   let ended = false;
   const end = () => { if (onend && !ended && seq === speakSeq) { ended = true; onend(); } };
+  const r = rate || C.RATES[settings.rate];
+  voiceQuiet();
+  const file = AUD && voiceEl && AUD[audioKey(text)];
+  if (!file) return deviceSpeak(text, r, end);
+  try { speechSynthesis.cancel(); } catch (e) {}
+  let fell = false;
+  const fallback = () => { if (fell || seq !== speakSeq) return; fell = true; voiceQuiet(); deviceSpeak(text, r, end); };
+  voiceEl.onended = end; voiceEl.onerror = fallback;
+  voiceEl.src = "./data/audio/" + file;
+  voiceEl.defaultPlaybackRate = voiceEl.playbackRate = r / C.RATES.normal;   // the recording is at normal speed
+  try { const p = voiceEl.play(); if (p && p.catch) p.catch(fallback); } catch (e) { fallback(); }
+}
+function deviceSpeak(text, rate, end) {
   if (!ttsOk()) { if (hasTTS) pickVoice(); if (!ttsOk()) { warnNoVoice(); if (!hasTTS) return end(); } }
   try {
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = "en-US"; u.rate = rate || C.RATES[settings.rate]; if (voice) u.voice = voice;
+    u.lang = "en-US"; u.rate = rate; if (voice) u.voice = voice;
     u.onend = end;
     u.onerror = e => { if (e && e.error !== "interrupted" && e.error !== "canceled") warnNoVoice(); end(); };
     speechSynthesis.speak(u);
@@ -974,7 +996,7 @@ $("#spMic").onclick = () => {
   }
   if (!SR && !canRecord) { $("#spFb").textContent = "ฟังเสียงตัวอย่าง พูดตามดังๆ แล้วประเมินตัวเอง"; $("#spSelf").hidden = false; return; }
   clipDrop();
-  speakSeq++; try { speechSynthesis.cancel(); } catch (e) {}   // the model voice would end up in the take
+  stopVoice();   // the model voice would end up in the take
   const btn = $("#spMic"), lab = $("#spMicLabel"), w = spList[si];
   let r = null;
   if (SR) try { r = new SR(); } catch (e) { r = null; }
@@ -1011,7 +1033,7 @@ $("#spMic").onclick = () => {
   if (r) try { r.start(); } catch (e) { r.onerror(); r.onend(); }
 };
 // own voice now: silence the model voice and call off a pending compare
-$("#spMinePlay").onclick = () => { speakSeq++; try { speechSynthesis.cancel(); } catch (e) {} playMine(); };
+$("#spMinePlay").onclick = () => { stopVoice(); playMine(); };
 // leaving the app mid-round turns the mic off (timers are throttled in the background)
 document.addEventListener("visibilitychange", () => { if (document.hidden) spCancel(); });
 // model voice first, then the learner's take (with a fallback if the voice never reports its end)

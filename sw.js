@@ -1,7 +1,7 @@
 /* Word Up service worker — caches the app so it opens offline.
    To ship an update: change CACHE (e.g. "wordup-v2") and upload the files again.
    Installed apps then show "มีเวอร์ชันใหม่ · แตะเพื่ออัปเดต" and switch only when tapped. */
-const CACHE = "wordup-v27";
+const CACHE = "wordup-v28";
 const ASSETS = [
   "./",
   "./index.html",
@@ -59,6 +59,10 @@ self.addEventListener("fetch", e => {
   }
 
   if (url.origin !== location.origin) return;
+
+  // Recorded voice clips: straight from the network (browser cache). Media requests ask for byte ranges, which a
+  // cached whole file can't answer on Safari; offline, the app reads the word with the device voice instead.
+  if (url.pathname.includes("/data/audio/") && url.pathname.endsWith(".mp3")) return;
 
   // App files: cache first; page navigations fall back to the cached index when offline
   e.respondWith(

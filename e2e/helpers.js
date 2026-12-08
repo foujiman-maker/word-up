@@ -13,7 +13,10 @@ const W = D.W;
 
 // Silence speech (no audio while testing) and report no English voice, so questions never use
 // the "listen" type, whose answer can't be read from the screen.
+// The recorded voice (data/audio) is switched off here so these tests keep checking the device voice;
+// e2e/voice.spec.js covers the recordings.
 async function quietSpeech(page) {
+  await page.route("**/data/audio/**", r => r.fulfill({ status: 404, body: "" }));
   await page.addInitScript(() => {
     if (!window.speechSynthesis) return;
     const ss = window.speechSynthesis;
