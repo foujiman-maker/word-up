@@ -1257,7 +1257,7 @@ function welcomePanels() {
     : { art: "📲", t: "ติดตั้งไว้บนมือถือ", p: "เปิดได้เหมือนแอป เต็มจอ และใช้ได้แม้ไม่มีเน็ต",
         extra: h === "android" ? `<button class="inst" id="welInstall">ติดตั้งแอป</button>` : h === "ios" ? IOS_STEPS : h === "inapp" ? INAPP_STEPS : OTHER_STEPS };
   return [
-    { art: `<svg><use href="#i-logo"/></svg>`, t: "ยินดีต้อนรับสู่ Word Up", p: `ฝึกคำศัพท์ภาษาอังกฤษ ${W.length} คำ ทีละบท สนุก ง่าย ทำได้ทุกที่` },
+    { art: `<img class="wel-logo" src="./icons/icon-512.png" alt="">`, t: "ยินดีต้อนรับสู่ Word Up", p: `ฝึกคำศัพท์ภาษาอังกฤษ ${W.length} คำ ทีละบท สนุก ง่าย ทำได้ทุกที่` },
     { art: "🃏", t: "เรียนทีละบท บทละ 10 คำ", p: "พลิกบัตรคำ ฝึกพูด แล้วสอบท้ายบทให้ผ่านเพื่อเปิดบทต่อไป รู้แล้วก็สอบข้ามระดับได้เลย" },
     third
   ];

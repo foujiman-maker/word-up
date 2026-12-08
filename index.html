@@ -7,7 +7,7 @@
 <meta name="description" content="Word Up ฝึกคำศัพท์ภาษาอังกฤษวันละนิด ด้วยบัตรคำ แบบทดสอบ และฝึกพูด">
 <meta name="theme-color" content="#2747d6">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="./icons/favicon-64.png" type="image/png">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -50,7 +50,7 @@ svg{flex:none}
 .hd{background:var(--band);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 18px 30px;border-radius:0 0 26px 26px;position:relative}
 .hd-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .brand{display:flex;align-items:center;gap:8px;font-family:var(--disp);font-size:20px;font-weight:600}
-.brand svg{width:28px;height:28px}
+.brand-mark{width:36px;height:auto;display:block}
 .hd-stats{display:flex;align-items:center;gap:6px}
 .pill{background:rgba(255,255,255,.16);border-radius:999px;padding:4px 11px;font-size:14px;white-space:nowrap}
 .pill b{font-family:var(--disp);font-weight:500;color:var(--sun);font-size:16px}
@@ -277,6 +277,7 @@ body.on-home .hd{padding-bottom:18px}
 .wel-panel{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
 .wel-art{width:150px;height:150px;border-radius:40px;background:rgba(255,255,255,.14);display:grid;place-items:center;font-size:72px;margin-bottom:26px}
 .wel-art svg{width:110px;height:110px}
+.wel-art .wel-logo{width:150px;height:150px;border-radius:40px;display:block}
 .wel h2{font-size:28px;line-height:1.25}
 .wel p{color:#d8e0ff;font-size:17px;max-width:340px;margin:12px auto 0}
 .steps{background:rgba(255,255,255,.12);border-radius:18px;padding:14px 16px;text-align:left;margin-top:18px;font-size:16px;max-width:340px}
@@ -353,7 +354,6 @@ body.on-home .hd{padding-bottom:18px}
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="i-logo" viewBox="0 0 64 64"><rect x="9" y="11" width="46" height="42" rx="11" fill="#fff"/><text x="32" y="41" text-anchor="middle" font-family="Mitr,sans-serif" font-weight="600" font-size="22" fill="#2747d6">Aa</text><circle cx="49" cy="17" r="5" fill="#ffd23f"/></symbol>
   <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></symbol>
   <symbol id="i-cards" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="14" height="15" rx="3"/><path d="M7 3h11a3 3 0 0 1 3 3v11"/></symbol>
   <symbol id="i-quiz" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
@@ -369,7 +369,7 @@ body.on-home .hd{padding-bottom:18px}
 <div id="app">
   <header class="hd">
     <div class="hd-row">
-      <h1 class="brand"><svg><use href="#i-logo"/></svg>Word Up</h1>
+      <h1 class="brand"><img class="brand-mark" src="./icons/mark.png" alt="" width="36" height="23">Word Up</h1>
       <div class="hd-stats">
         <span class="pill" title="วันติดกัน">🔥 <b id="sStreak">0</b></span>
         <span class="pill" title="XP สะสม">⭐ <b id="sXp">0</b></span>
