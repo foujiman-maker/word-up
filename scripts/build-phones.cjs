@@ -1,9 +1,9 @@
 // Builds data/phones.json (word -> sounds) for the speaking check, from the CMU Pronouncing Dictionary.
-// Keeps the app's words plus every dictionary word one sound away from one of them
+// Keeps the words of the app (data/words.csv and data/phrases.csv) plus every dictionary word one sound away from one of them
 // (what the browser's recogniser is likely to hear instead, e.g. think -> sink).
 // Usage (from the app folder), after downloading cmudict.dict from github.com/cmusphinx/cmudict:
 //   node scripts/build-phones.cjs path/to/cmudict.dict
-// Re-run after editing data/words.csv. CMUdict licence: data/CMUDICT-LICENSE.txt
+// Re-run after editing data/words.csv or data/phrases.csv. CMUdict licence: data/CMUDICT-LICENSE.txt
 const fs = require("fs"), path = require("path");
 const { loadData } = require("../js/csv.js");
 const root = path.join(__dirname, "..");
@@ -23,7 +23,9 @@ for (const line of fs.readFileSync(src, "utf8").split(/\r?\n/)) {
 
 const d = loadData(fs.readFileSync(path.join(root, "data/words.csv"), "utf8"), fs.readFileSync(path.join(root, "data/lessons.csv"), "utf8"));
 const tokens = new Set();
-for (const w of d.W) for (const t of w.en.toLowerCase().split(/[^a-z']+/)) if (t) tokens.add(t);
+const ph = require("../js/csv.js").loadPhrases(fs.readFileSync(path.join(root, "data/phrases.csv"), "utf8"));
+const texts = d.W.map(w => w.en).concat(ph.groups.flatMap(g => g.items.map(p => p.en)));
+for (const en of texts) for (const t of en.toLowerCase().split(/[^a-z']+/)) if (t) tokens.add(t);
 
 // symmetric-delete index: every pronunciation and each copy with one sound removed
 const keys = ph => { const s = ph.split(" "), out = [ph]; for (let i = 0; i < s.length; i++) out.push(s.filter((_, j) => j !== i).join(" ")); return out; };

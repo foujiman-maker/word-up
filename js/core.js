@@ -92,6 +92,30 @@
     return `เสียง "${soundName(want)}" ออกเป็น "${soundName(got)}" — 💡 ${SOUND_TIP[want] || "ฟังช้าๆ แล้วเน้นเสียงนี้"}`;
   }
   const normWords = s => String(s).toLowerCase().replace(/[^a-z' ]/g, " ").replace(/\s+/g, " ").trim();
+  // Whole numbers 0–9999 as words: "24" → "twenty four" (no "and").
+  const ONES = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(" ");
+  const TENS = "_ _ twenty thirty forty fifty sixty seventy eighty ninety".split(" ");
+  function numberWords(d) {
+    let n = Number(d); if (!Number.isInteger(n) || n < 0 || n > 9999) return String(d);
+    const under100 = x => x < 20 ? ONES[x] : TENS[Math.floor(x / 10)] + (x % 10 ? " " + ONES[x % 10] : "");
+    const out = [];
+    if (n >= 1000) { out.push(ONES[Math.floor(n / 1000)] + " thousand"); n %= 1000; if (!n) return out.join(" "); }
+    if (n >= 100) { out.push(ONES[Math.floor(n / 100)] + " hundred"); n %= 100; if (!n) return out.join(" "); }
+    out.push(under100(n));
+    return out.join(" ");
+  }
+  const ORD = { 1: "first", 2: "second", 3: "third", 4: "fourth", 5: "fifth", 6: "sixth", 7: "seventh", 8: "eighth", 9: "ninth", 10: "tenth" };
+  // What recognisers write → plain words: "3:00" → "three o'clock", "2nd" → "second", "24" → "twenty four", OK → okay.
+  function spokenText(s) {
+    return String(s).toLowerCase()
+      .replace(/\b(\d{1,2}):00\b/g, (_, h) => numberWords(h) + " o'clock")
+      .replace(/\b(\d{1,2}):(\d{2})\b/g, (_, h, m) => numberWords(h) + " " + numberWords(m))
+      .replace(/\b(\d+)(st|nd|rd|th)\b/g, (x, n) => ORD[n] || x)
+      .replace(/\d+/g, n => " " + numberWords(n) + " ")
+      .replace(/\bok\b/g, "okay");
+  }
+  // letters only: compares sentences whatever the punctuation, apostrophes or digits
+  const flatWords = s => normWords(spokenText(s)).replace(/'/g, "");
   const SURE = .75;
   // alts: recogniser guesses in order, { t: text, c: confidence (0/undefined when the browser gives none) }.
   // pass (2+ stars) whenever the old letter rule passes, so grading is never stricter than before.
@@ -99,8 +123,10 @@
     alts = (alts || []).filter(a => a && a.t);
     if (!alts.length) return { stars: 0, pass: false, heard: "", score: 0, tip: null };
     const want = phonesOf(target, P);
-    const sounds = a => phonesOf(a.t, P);
+    const sounds = a => phonesOf(spokenText(a.t), P);
+    const ft = flatWords(target);
     const matches = a => normWords(a.t) === normWords(target) || sim(a.t, target) >= .8 ||
+      flatWords(a.t) === ft || sim(flatWords(a.t), ft) >= .8 ||
       (want && (sounds(a) || []).some(g => want.some(w => g.join(" ") === w.join(" "))));
     const heard = alts[0].t;
     const hit = alts.findIndex(matches);
@@ -109,7 +135,7 @@
     // missed: closeness by letters or sounds sets the stars; the closest sound match gives the tip
     let best = 0, tipScore = -1, tip = null;
     for (const a of alts) {
-      best = Math.max(best, sim(a.t, target));
+      best = Math.max(best, sim(a.t, target), sim(flatWords(a.t), ft));
       const got = sounds(a);
       if (want && got) for (const g of got) for (const w of want) {
         const d = phoneDiff(g, w);
@@ -126,14 +152,14 @@
   }
 
   const freshToday = () => ({ date: null, cards: {}, quiz: {}, practiced: {}, reviewed: {} });
-  const fresh = () => ({ box: {}, due: {}, days: {}, xp: 0, spoken: {}, welcomed: false, lastCelebrated: null, done: {}, skipped: {}, today: freshToday(), bonus: { lessons: {}, levels: {} }, climb: { best: 0, ranked: 0, v: 2 } });
+  const fresh = () => ({ box: {}, due: {}, days: {}, xp: 0, spoken: {}, phrases: {}, welcomed: false, lastCelebrated: null, done: {}, skipped: {}, today: freshToday(), bonus: { lessons: {}, levels: {} }, climb: { best: 0, ranked: 0, v: 2 } });
   const obj = v => v && typeof v === "object" && !Array.isArray(v) ? v : {};
 
   function migrate(raw) {
     let s; try { s = JSON.parse(raw); } catch (e) { s = null; }
     if (!s || typeof s !== "object" || s.sample) return fresh();
     return {
-      box: obj(s.box), due: obj(s.due), days: obj(s.days), spoken: obj(s.spoken), done: obj(s.done), skipped: obj(s.skipped),
+      box: obj(s.box), due: obj(s.due), days: obj(s.days), spoken: obj(s.spoken), phrases: obj(s.phrases), done: obj(s.done), skipped: obj(s.skipped),
       today: (t => ({ date: typeof t.date === "string" ? t.date : null, cards: obj(t.cards), quiz: obj(t.quiz), practiced: obj(t.practiced), reviewed: obj(t.reviewed) }))(obj(s.today)),
       // v2 = endless climb; records from the old 10-step climb don't carry over
       climb: (k => k.v === 2
@@ -282,6 +308,7 @@
     state.days[k] = Object.keys(t.practiced).length;
     let xp = 0;
     if (ok && kind === "speak") { if (!state.spoken[id]) { state.spoken[id] = 1; xp = XP.speak; } }
+    else if (ok && kind === "phrase") { if (!state.phrases[id]) { state.phrases[id] = 1; xp = XP.speak; } }
     else if (ok && (kind === "cards" || kind === "quiz") && !t[kind][id]) { t[kind][id] = 1; xp = XP[kind]; }
     state.xp += xp;
     return xp;
@@ -349,5 +376,5 @@
     return { newRecord };
   }
 
-  return { REVIEW_CAP, REVIEW_DAYS, rateWord, markReviewed, reviewQueue, lessonFromLink, CLIMB_HEARTS, climbTypeEndless, climbBand, climbPool, questionView, climbStart, climbAnswer, climbPick, climbFinish, XP, practise, lessonBonus, levelBonus, optionsFor, passMark, isDone, lessonStatus, unlockedWords, currentLesson, skipLevel, pickDistractors, seenCount, quizTypes, platformHint, dkey, shuffle, streak, rateBox, sim, phonesOf, phoneDiff, firstDiff, soundTip, gradeSpeech, migrate, RATES, defaultSettings, loadSettings, mastered, goalProgress, shouldCelebrate };
+  return { REVIEW_CAP, REVIEW_DAYS, rateWord, markReviewed, reviewQueue, lessonFromLink, CLIMB_HEARTS, climbTypeEndless, climbBand, climbPool, questionView, climbStart, climbAnswer, climbPick, climbFinish, XP, practise, lessonBonus, levelBonus, optionsFor, passMark, isDone, lessonStatus, unlockedWords, currentLesson, skipLevel, pickDistractors, seenCount, quizTypes, platformHint, dkey, shuffle, streak, rateBox, sim, phonesOf, phoneDiff, firstDiff, soundTip, gradeSpeech, numberWords, spokenText, migrate, RATES, defaultSettings, loadSettings, mastered, goalProgress, shouldCelebrate };
 });

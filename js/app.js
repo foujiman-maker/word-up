@@ -137,7 +137,7 @@ function celebrate(msg) {
 }
 
 /* ---------- navigation ---------- */
-const TAB_OF = { home: "home", path: "path", lesson: "path", cards: "path", test: "path", quiz: "quiz", speak: "speak", stats: "stats", settings: "" };
+const TAB_OF = { phrases: "home", home: "home", path: "path", lesson: "path", cards: "path", test: "path", quiz: "quiz", speak: "speak", stats: "stats", settings: "" };
 let current = "home";
 let lessonCtx = null;   // the lesson being studied (guided flow), or null
 function go(view) {
@@ -151,6 +151,7 @@ function go(view) {
   if (view === "path" && D) renderPath();
   if (view === "quiz" && D) showClimb();
   if (view === "stats" && D) stats();
+  if (view === "phrases" && D) renderPhrases();
   if (view === "settings") renderSettings();
   window.scrollTo({ top: 0 });
 }
@@ -199,6 +200,8 @@ function renderHome() {
       <button id="qkQuiz"><span aria-hidden="true">${climber()}</span>ปีนบันได<small>${state.climb.ranked || state.climb.best ? `สถิติ ขั้น ${Math.max(state.climb.ranked, state.climb.best)}` : "เล่นเลย"}</small></button>
       <button id="qkSpeak"><span aria-hidden="true">🎤</span>ฝึกพูด<small>${Object.keys(state.spoken).length} คำแล้ว</small></button>
     </div>
+    <button class="panel phr-cta" id="homePhrases"><span class="hemo" aria-hidden="true">💬</span>
+      <span><b>ประโยคใช้จริง</b><small>20 สถานการณ์ · พูดผ่านแล้ว ${Object.keys(state.phrases).length} ประโยค</small></span><span class="go">ฝึก →</span></button>
     <button class="panel home-prog" id="homeProg"><h3>ความคืบหน้า</h3>
       <div class="hrow"><span>บทเรียน</span><div class="track"><i style="width:${done / total * 100}%;background:var(--blue)"></i></div><span class="v">${done}/${total}</span></div>
       <div class="hrow"><span>จำแม่น</span><div class="track"><i style="width:${m / W.length * 100}%;background:var(--sun)"></i></div><span class="v">${m}</span></div>
@@ -212,6 +215,7 @@ function renderHome() {
   $("#qkQuiz").onclick = () => go("quiz");
   $("#qkSpeak").onclick = () => { lessonCtx = null; spBuild("all"); go("speak"); };
   $("#homeProg").onclick = () => go("stats");
+  $("#homePhrases").onclick = () => go("phrases");
   $("#homeSupport").onclick = () => {
     if (!perks.supporter) return showSupport();
     go("settings"); showPerks();
@@ -760,6 +764,7 @@ function climbResult(run) {
 
 /* ---------- speaking ---------- */
 let spLesson = "all", spList = [], si = 0, srBroken = false;
+let spPh = null;   // practising a "ใช้จริง" situation: { gi }; null = words
 // One mic round at a time: { wordId, rec } (rec = speech check, or null when the browser has none).
 // The mic checks the word and records the learner together; handlers of an old round do nothing.
 let spRound = null;
@@ -776,6 +781,7 @@ function spCancel() { spEnd(false); }
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 function spBuild(lesson) {
   spCancel(); recCancel(); clipDrop(); loadPhones();
+  spPh = null; $("#v-speak").classList.remove("phr");
   if (lesson !== undefined) spLesson = lesson;
   const open = C.lessonStatus(state, D).filter(s => s.status !== "locked").map(s => s.lesson);
   if (spLesson !== "all" && !open.includes(spLesson)) spLesson = "all";
@@ -795,9 +801,17 @@ function spDraw() {
   if (clip && clip.wordId !== w.id) clipDrop();
   $("#spEmo").textContent = w.emo;
   $("#spWord").textContent = w.en; $("#spWord").lang = "en";
-  $("#spSay").textContent = "อ่านว่า " + w.say; $("#spMean").textContent = w.th;
-  $("#spPos").textContent = `คำที่ ${si + 1} จาก ${spList.length}`;
-  $("#spScore").textContent = `พูดผ่านแล้ว ${Object.keys(state.spoken).length} คำ`;
+  $("#spMean").textContent = w.th;
+  $("#spSit").hidden = !spPh; $("#spSay").hidden = !!spPh;
+  if (spPh) {
+    $("#spSit").textContent = "📍 " + w.sit;
+    $("#spPos").textContent = `ประโยคที่ ${si + 1} จาก ${spList.length}`;
+    $("#spScore").textContent = `ผ่านแล้ว ${spList.filter(p => state.phrases[p.id]).length}/${spList.length}`;
+  } else {
+    $("#spSay").textContent = "อ่านว่า " + w.say;
+    $("#spPos").textContent = `คำที่ ${si + 1} จาก ${spList.length}`;
+    $("#spScore").textContent = `พูดผ่านแล้ว ${Object.keys(state.spoken).length} คำ`;
+  }
   $("#spHeard").textContent = ""; $("#spFb").textContent = ""; $("#spSelf").hidden = !!SR && !srBroken;
 }
 // wordId: the word the learner was practising; a result for any other word is dropped.
@@ -805,7 +819,7 @@ function spDraw() {
 function passed(wordId = spList[si].id, fb) {
   const w = spList[si];
   if (!w || w.id !== wordId) return;
-  const xp = practised("speak", w.id, true);
+  const xp = practised(spPh ? "phrase" : "speak", w.id, true);
   if (xp) toastXp(xp);
   sfx("correct"); buzz(15);
   spDraw(); $("#spFb").innerHTML = fb || `<span class="good">เยี่ยม! บันทึกแล้ว</span>`;
@@ -815,6 +829,41 @@ let PH = null, phLoading = null;
 function loadPhones() {
   if (PH || phLoading) return;
   phLoading = fetch("./data/phones.json").then(r => r.ok ? r.json() : null).then(j => { PH = j; }).catch(() => {}).finally(() => { if (!PH) phLoading = null; });
+}
+/* ---------- "ใช้จริง": real-life sentences by situation (data/phrases.csv), practised on the speaking card ---------- */
+let PHR = null, phrLoading = null;
+function loadPhrases() {
+  if (PHR) return Promise.resolve(PHR);
+  if (!phrLoading) phrLoading = fetch("./data/phrases.csv").then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
+    .then(t => { const d = Csv.loadPhrases(t); if (!d.groups.length) throw new Error("empty"); PHR = d; return d; })
+    .finally(() => { phrLoading = null; });
+  return phrLoading;
+}
+function renderPhrases() {
+  const box = $("#phList");
+  if (!PHR) {
+    box.innerHTML = `<p class="qsub">กำลังโหลด…</p>`;
+    loadPhrases().then(() => { if (current === "phrases") renderPhrases(); })
+      .catch(() => { if (current !== "phrases") return; box.innerHTML = `<p class="qsub">โหลดประโยคไม่ได้ ลองเชื่อมต่ออินเทอร์เน็ตแล้วลองใหม่</p><button class="btn btn-soft" id="phRetry">ลองใหม่</button>`; $("#phRetry").onclick = renderPhrases; });
+    return;
+  }
+  box.innerHTML = PHR.groups.map((g, i) => {
+    const n = g.items.filter(p => state.phrases[p.id]).length;
+    return `<button class="phr-row${n >= g.items.length ? " done" : ""}" data-g="${i}"><span class="emo" aria-hidden="true">${esc(g.emo)}</span><b>${esc(g.name)}</b><small>${n}/${g.items.length}</small></button>`;
+  }).join("");
+  box.querySelectorAll("button").forEach(b => b.onclick = () => phBuild(Number(b.dataset.g)));
+}
+// Practise situation gi on the speaking card, starting at the first sentence not yet passed.
+function phBuild(gi) {
+  spCancel(); recCancel(); clipDrop(); loadPhones();
+  const G = PHR.groups[gi];
+  lessonCtx = null; spPh = { gi }; spList = G.items;
+  si = Math.max(0, G.items.findIndex(p => !state.phrases[p.id]));
+  $("#v-speak").classList.add("phr");
+  $("#spBar").innerHTML = `<button class="chip" id="phBack">← ทุกสถานการณ์</button><span class="chip on" aria-current="true">${esc(G.emo)} ${esc(G.name)}</span>`;
+  $("#phBack").onclick = () => go("phrases");
+  $("#spFlow").hidden = true;
+  spDraw(); go("speak");
 }
 const starsHtml = n => `<span class="stars" role="img" aria-label="${n} ดาว"><b>${"★".repeat(n)}</b>${"☆".repeat(3 - n)}</span>`;
 $("#spPlay").onclick = () => speak(spList[si].en);
@@ -826,7 +875,7 @@ $("#spAgain").onclick = () => { speak(spList[si].en, .7); $("#spFb").textContent
 $("#spNextStep").onclick = () => { if (lessonCtx) startLessonTest(lessonCtx); };
 /* ---------- the learner's own voice: recorded during the mic round, kept in memory only (never saved or sent) ---------- */
 const canRecord = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
-const REC_MAX = 5;   // seconds
+const REC_MAX = () => spPh ? 8 : 5;   // seconds: sentences take longer to say
 let recNow = null;   // { round, mr, stream, timer, secs, keep, chunks }
 let recToken = 0;    // bumps on every start/stop; a late getUserMedia result for an old token is released
 let clip = null;     // { wordId, url }
@@ -894,7 +943,7 @@ async function recStart(round) {
   // only the latest take may become the clip (a new round may have started since)
   mr.onstop = () => { if (r.keep && r.chunks.length && r.endToken === recToken && !recNow) clipSet(round.wordId, URL.createObjectURL(new Blob(r.chunks, { type: mr.mimeType || r.chunks[0].type }))); };
   // cap the take; without a speech check this also ends the round
-  r.timer = setInterval(() => { if (++r.secs >= REC_MAX) { if (round.rec) recStop(true); else spEnd(true); } }, 1000);
+  r.timer = setInterval(() => { if (++r.secs >= REC_MAX()) { if (round.rec) recStop(true); else spEnd(true); } }, 1000);
   try { mr.start(); } catch (e) { recCancel(); recFailed(round, REC_FAIL); }
 }
 

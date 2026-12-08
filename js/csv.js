@@ -73,5 +73,22 @@
     return { levels, lessons, W, problems };
   }
 
-  return { parseCSV, loadData, MIN_WORDS };
+  // data/phrases.csv: id,group,emo,en,th,situation_th → situations in file order. Ids become "p<id>".
+  function loadPhrases(text) {
+    const problems = [], groups = [], byName = new Map(), seen = new Set();
+    for (const r of records(text)) {
+      const id = int(r.id);
+      if (!Number.isFinite(id)) { problems.push(`phrases row ${r._row}: id must be a whole number`); continue; }
+      if (!r.en || !r.th || !r.group) { problems.push(`phrases row ${r._row}: missing group, en or th`); continue; }
+      if (Object.values(r).some(v => typeof v === "string" && v.includes("�"))) { problems.push(`phrases row ${r._row}: unreadable characters — save the file as "CSV UTF-8"`); continue; }
+      if (seen.has(id)) { problems.push(`phrases row ${r._row}: duplicate id ${id}`); continue; }
+      seen.add(id);
+      if (!byName.has(r.group)) { byName.set(r.group, groups.length); groups.push({ name: r.group, emo: r.emo || "💬", items: [] }); }
+      const gi = byName.get(r.group), G = groups[gi];
+      G.items.push({ id: "p" + id, en: r.en, th: r.th, sit: r.situation_th || "", emo: G.emo, group: gi });
+    }
+    return { groups, problems };
+  }
+
+  return { parseCSV, loadData, loadPhrases, MIN_WORDS };
 });
