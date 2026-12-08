@@ -20,6 +20,11 @@ test("home box → situations → practise a sentence: 3 stars, XP once, lessons
   await expect(rows.first()).toContainText("0/25");
 
   await rows.first().click();
+  const sents = page.locator("#phList .phr-sent");
+  await expect(sents).toHaveCount(25);
+  await expect(sents.first()).toContainText("Hello, nice to meet you.");
+  await expect(sents.first()).toContainText("สวัสดี ยินดีที่ได้รู้จัก");
+  await sents.first().click();
   await expect(page.locator("#v-speak")).toBeVisible();
   await expect(page.locator("#spWord")).toHaveText("Hello, nice to meet you.");
   await expect(page.locator("#spSit")).toContainText("เพื่อนแนะนำให้รู้จักคนใหม่");
@@ -41,9 +46,12 @@ test("home box → situations → practise a sentence: 3 stars, XP once, lessons
   await say(page, "hello nice to meet you");
   expect((await readState(page)).xp).toBe(before.xp + 8);
 
-  // back to the list shows progress
+  // back to the sentence list shows it passed, then back to all situations
   await page.locator("#phBack").click();
-  await expect(page.locator("#phList button").first()).toContainText("1/25");
+  await expect(sents.first()).toHaveClass(/done/);
+  await expect(sents.nth(1)).not.toHaveClass(/done/);
+  await page.locator("#phListBack").click();
+  await expect(page.locator("#phList .phr-row").first()).toContainText("1/25");
 });
 
 test("next/previous stay inside the situation; the speak tab returns to words", async ({ page }) => {
@@ -51,6 +59,7 @@ test("next/previous stay inside the situation; the speak tab returns to words", 
   await openWelcomed(page);
   await page.locator("#homePhrases").click();
   await page.locator("#phList button").nth(3).click();   // ร้านอาหาร
+  await page.locator("#phList .phr-sent").first().click();
   await expect(page.locator("#spWord")).toHaveText("A table for two, please.");
   await page.locator("#spPrev").click();
   await expect(page.locator("#spPos")).toHaveText("ประโยคที่ 25 จาก 25");
@@ -74,7 +83,8 @@ test("a sentence said with digits passes", async ({ page }) => {
   await openWelcomed(page);
   await page.locator("#homePhrases").click();
   await page.locator("#phList button").nth(1).click();   // ไม่เข้าใจ ขอให้พูดซ้ำ
-  for (let i = 0; i < 10; i++) await page.locator("#spNext").click();
+  await page.locator("#phList .phr-sent").nth(10).click();   // pick any sentence straight from the list
+  await expect(page.locator("#spPos")).toHaveText("ประโยคที่ 11 จาก 25");
   await expect(page.locator("#spWord")).toHaveText("Did you say fifteen or fifty?");
   await page.locator("#spMic").click();
   await say(page, "did you say 15 or 50");

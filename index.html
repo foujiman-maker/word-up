@@ -214,6 +214,11 @@ body.on-home .hd{padding-bottom:18px}
 .phr-list{display:grid;gap:8px}
 .phr-row{display:flex;align-items:center;gap:12px;width:100%;background:var(--card);border-radius:14px;box-shadow:var(--shadow2);padding:12px 14px;min-height:56px;text-align:left}
 .phr-row .emo{font-size:26px}.phr-row b{flex:1;font-weight:600}.phr-row small{color:var(--mute)}.phr-row.done small{color:var(--good,#1a9e5c);font-weight:700}
+#phListBack{justify-self:start}
+.phr-sent{display:flex;align-items:center;gap:12px;width:100%;background:var(--card);border-radius:14px;box-shadow:var(--shadow2);padding:12px 14px;min-height:56px;text-align:left}
+.phr-sent .n{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:13px;color:var(--mute);border:1.5px solid var(--line)}
+.phr-sent.done .n{background:var(--good,#1a9e5c);border-color:transparent;color:#fff;font-weight:700}
+.phr-sent .tx{flex:1;display:flex;flex-direction:column;gap:2px}.phr-sent b{font-weight:600;line-height:1.35}.phr-sent small{color:var(--mute);font-size:13px}
 .chip.on{color:var(--ink);border-color:var(--blue);display:inline-flex;align-items:center}
 .sit{color:var(--mute);font-size:14px;line-height:1.5;text-align:center;margin-top:4px}
 #v-speak.phr .word{font-size:clamp(22px,6.4vw,28px);line-height:1.3}
@@ -435,7 +440,7 @@ body.on-home .hd{padding-bottom:18px}
     </section>
 
     <section class="view" id="v-phrases" aria-label="ประโยคใช้จริง">
-      <div class="lhead"><div class="emo" aria-hidden="true">💬</div><h2>ประโยคใช้จริง</h2><p>เลือกสถานการณ์ ฟัง แล้วพูดตามทั้งประโยค</p></div>
+      <div class="lhead"><div class="emo" aria-hidden="true" id="phHeadEmo">💬</div><h2 id="phHeadTitle">ประโยคใช้จริง</h2><p id="phHeadSub">เลือกสถานการณ์ ฟัง แล้วพูดตามทั้งประโยค</p></div>
       <div class="phr-list" id="phList"></div>
     </section>
 

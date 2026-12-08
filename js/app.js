@@ -215,7 +215,7 @@ function renderHome() {
   $("#qkQuiz").onclick = () => go("quiz");
   $("#qkSpeak").onclick = () => { lessonCtx = null; spBuild("all"); go("speak"); };
   $("#homeProg").onclick = () => go("stats");
-  $("#homePhrases").onclick = () => go("phrases");
+  $("#homePhrases").onclick = () => { phGi = null; go("phrases"); };
   $("#homeSupport").onclick = () => {
     if (!perks.supporter) return showSupport();
     go("settings"); showPerks();
@@ -832,6 +832,7 @@ function loadPhones() {
 }
 /* ---------- "ใช้จริง": real-life sentences by situation (data/phrases.csv), practised on the speaking card ---------- */
 let PHR = null, phrLoading = null;
+let phGi = null;   // the situation whose sentence list is open; null = list of situations
 function loadPhrases() {
   if (PHR) return Promise.resolve(PHR);
   if (!phrLoading) phrLoading = fetch("./data/phrases.csv").then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
@@ -847,21 +848,34 @@ function renderPhrases() {
       .catch(() => { if (current !== "phrases") return; box.innerHTML = `<p class="qsub">โหลดประโยคไม่ได้ ลองเชื่อมต่ออินเทอร์เน็ตแล้วลองใหม่</p><button class="btn btn-soft" id="phRetry">ลองใหม่</button>`; $("#phRetry").onclick = renderPhrases; });
     return;
   }
+  const G = phGi === null ? null : PHR.groups[phGi];
+  $("#phHeadEmo").textContent = G ? G.emo : "💬";
+  $("#phHeadTitle").textContent = G ? G.name : "ประโยคใช้จริง";
+  $("#phHeadSub").textContent = G ? `ผ่านแล้ว ${G.items.filter(p => state.phrases[p.id]).length}/${G.items.length} · แตะประโยคที่อยากฝึก` : "เลือกสถานการณ์ ฟัง แล้วพูดตามทั้งประโยค";
+  if (G) {
+    box.innerHTML = `<button class="chip" id="phListBack">← ทุกสถานการณ์</button>` + G.items.map((p, i) =>
+      `<button class="phr-sent${state.phrases[p.id] ? " done" : ""}" data-i="${i}"><span class="n" aria-hidden="true">${state.phrases[p.id] ? "✓" : i + 1}</span><span class="tx"><b>${esc(p.en)}</b><small>${esc(p.th)}</small></span></button>`).join("");
+    $("#phListBack").onclick = () => { phGi = null; renderPhrases(); window.scrollTo(0, 0); };
+    box.querySelectorAll(".phr-sent").forEach(b => b.onclick = () => phBuild(phGi, Number(b.dataset.i)));
+    const cur = spPh && spPh.gi === phGi && box.querySelector(`.phr-sent[data-i="${si}"]`);
+    if (cur) cur.scrollIntoView({ block: "center" });
+    return;
+  }
   box.innerHTML = PHR.groups.map((g, i) => {
     const n = g.items.filter(p => state.phrases[p.id]).length;
     return `<button class="phr-row${n >= g.items.length ? " done" : ""}" data-g="${i}"><span class="emo" aria-hidden="true">${esc(g.emo)}</span><b>${esc(g.name)}</b><small>${n}/${g.items.length}</small></button>`;
   }).join("");
-  box.querySelectorAll("button").forEach(b => b.onclick = () => phBuild(Number(b.dataset.g)));
+  box.querySelectorAll("button").forEach(b => b.onclick = () => { phGi = Number(b.dataset.g); renderPhrases(); window.scrollTo(0, 0); });
 }
-// Practise situation gi on the speaking card, starting at the first sentence not yet passed.
-function phBuild(gi) {
+// Practise sentence i of situation gi on the speaking card (default: the first not yet passed).
+function phBuild(gi, i) {
   spCancel(); recCancel(); clipDrop(); loadPhones();
   const G = PHR.groups[gi];
   lessonCtx = null; spPh = { gi }; spList = G.items;
-  si = Math.max(0, G.items.findIndex(p => !state.phrases[p.id]));
+  si = i !== undefined ? i : Math.max(0, G.items.findIndex(p => !state.phrases[p.id]));
   $("#v-speak").classList.add("phr"); spMicIdle();
-  $("#spBar").innerHTML = `<button class="chip" id="phBack">← ทุกสถานการณ์</button><span class="chip on" aria-current="true">${esc(G.emo)} ${esc(G.name)}</span>`;
-  $("#phBack").onclick = () => go("phrases");
+  $("#spBar").innerHTML = `<button class="chip" id="phBack">← รายการประโยค</button><span class="chip on" aria-current="true">${esc(G.emo)} ${esc(G.name)}</span>`;
+  $("#phBack").onclick = () => { phGi = spPh.gi; go("phrases"); };
   $("#spFlow").hidden = true;
   spDraw(); go("speak");
 }
