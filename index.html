@@ -193,6 +193,71 @@ button.back{min-height:44px;width:44px;padding:0;display:grid;place-items:center
 .stairs .st.next{position:relative}
 .stairs .st .cl{position:absolute;left:0;right:0;bottom:100%;display:block;text-align:center;font-style:normal;line-height:0;transform-origin:50% 100%}
 .mascot{width:1.25em;height:1.25em;object-fit:contain;vertical-align:middle;-webkit-user-drag:none}
+/* mascot = body + one item placed by --x/--y/--w/--r (see ANCHOR in app.js) */
+.mc{position:relative;display:inline-block;isolation:isolate;flex:none}
+.mc .body{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;-webkit-user-drag:none}
+.mc .gear{position:absolute;left:calc(var(--x)*1%);top:calc(var(--y)*1%);width:calc(var(--w)*1%);height:auto;transform:translate(-50%,-50%) rotate(calc(var(--r)*1deg));z-index:1;pointer-events:none}
+.mc .gear.back{z-index:-1}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* level pill + ring in the header */
+@property --lp{syntax:"<number>";inherits:false;initial-value:0}
+.lvpill{display:inline-flex;align-items:center;gap:5px;color:#fff;font:inherit;font-size:14px;border:0;cursor:pointer}
+.lvpill b{font-weight:700}
+.lvring{--lp:0;width:16px;height:16px;border-radius:50%;background:conic-gradient(var(--sun) calc(var(--lp)*1%),rgba(255,255,255,.28) 0);-webkit-mask:radial-gradient(circle,transparent 4px,#000 4.5px);mask:radial-gradient(circle,transparent 4px,#000 4.5px);transition:--lp .7s cubic-bezier(.2,.8,.2,1)}
+/* home mascot card */
+.mascot-card{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin-bottom:12px;padding:10px 14px}
+.mascot-card .mascot{width:64px;height:64px}
+.mascot-card .minfo{flex:1;display:grid;gap:5px;min-width:0}
+.mascot-card .minfo b{font-family:var(--disp);font-weight:500;font-size:20px}
+.mascot-card .minfo b small{font-family:var(--font);font-size:14px;color:var(--mute);margin-left:4px}
+.mascot-card .minfo>small{color:var(--mute);font-size:13px}
+.mascot-card .go{color:var(--mute);font-size:20px}
+/* mascot screen */
+.mascot-hero{text-align:center}
+.mascot-hero .mglow{display:inline-grid;place-items:center;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--sun) 35%,transparent) 0,transparent 68%)}
+.mascot-hero .mascot{width:140px;height:140px}
+.mascot-hero h3{margin:6px 0 8px}
+.mascot-hero .frz{display:grid;gap:2px;margin:10px 0 0;font-size:15px}.mascot-hero .frz small{color:var(--mute);font-size:12px}
+.stages{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;margin-top:8px}
+.stg .mascot{width:58px;height:58px}.stg small{display:block;color:var(--mute);font-size:11px;line-height:1.3;margin-top:4px}
+.stg.on{background:var(--soft);border-radius:14px}
+.stg.locked .mascot{filter:brightness(0) opacity(.22)}
+.gear-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.gear-grid button{display:grid;justify-items:center;gap:4px;padding:8px 4px;border-radius:14px;background:var(--bg);border:2px solid transparent;color:var(--ink)}
+.gear-grid button img{width:44px;height:36px;object-fit:contain}
+.gear-grid button small{font-size:11px}
+.gear-grid button[aria-pressed=true]{border-color:var(--sun);background:color-mix(in srgb,var(--sun) 18%,var(--card))}
+.gear-grid button:disabled img{filter:grayscale(1) opacity(.35)}
+.gear-grid button:disabled small{color:var(--mute)}
+.titles{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:4px}
+.titles li{display:flex;gap:10px;color:var(--mute);font-size:14px}.titles li span{width:46px;flex:none}
+.titles li.got{color:var(--ink);font-weight:600}
+/* level-up sheet */
+.lvup{text-align:center}
+.lvup-hero{position:relative;display:inline-grid;place-items:center;width:180px;height:180px;margin:0 auto}
+.lvup-hero::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent,color-mix(in srgb,var(--sun) 60%,transparent),transparent 30%,color-mix(in srgb,var(--sun) 60%,transparent) 50%,transparent 70%,color-mix(in srgb,var(--sun) 60%,transparent) 85%,transparent);-webkit-mask:radial-gradient(circle,transparent 38%,#000 40%,transparent 70%);mask:radial-gradient(circle,transparent 38%,#000 40%,transparent 70%)}
+.lvup-hero .mascot{width:130px;height:130px;position:relative}
+.lvup-old{position:absolute;inset:0;display:grid;place-items:center;z-index:1}
+.lvup-k{margin:0;color:var(--mute);font-weight:600;letter-spacing:.04em}
+.lvup h2{font-size:40px;margin:0;color:var(--ink)}
+.lvup-t{margin:2px 0 8px;font-size:16px}
+.lvup-new{margin:8px 0 4px;font-weight:600}
+.lvup-gear{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.lvup-gear button{display:grid;justify-items:center;gap:2px;padding:8px 10px;border-radius:14px;background:var(--bg);border:2px solid var(--sun);color:var(--ink);min-width:84px}
+.lvup-gear img{width:48px;height:40px;object-fit:contain}
+.lvup-gear small{font-size:12px}.lvup-gear span{font-size:12px;color:var(--softink);font-weight:600}
+@media (prefers-reduced-motion:no-preference){
+  .lvup-hero::before{animation:spin 6s linear infinite}
+  .lvup-hero>.mascot{animation:lvPop .7s .1s var(--spring) both}
+  .lvup-old{animation:lvFade .9s .2s ease forwards}
+  .lvup h2{animation:lvPop .6s .25s var(--spring) both}
+  .lvup-gear button{animation:lvPop .5s .45s var(--spring) both}
+}
+.lvup-old .mascot{width:130px;height:130px}
+@media (prefers-reduced-motion:reduce){.lvup-old{display:none}}
+@keyframes spin{to{transform:rotate(1turn)}}
+@keyframes lvPop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+@keyframes lvFade{to{opacity:0;transform:scale(1.15)}}
 .stairs .mascot{width:34px;height:34px;margin-bottom:-3px}
 .qemo .mascot{width:1.6em;height:1.6em}
 .climbers .mascot{width:30px;height:30px}
@@ -422,7 +487,7 @@ body.on-home .hd{padding-bottom:18px}
       <h1 class="brand"><img class="brand-mark" src="./icons/mark.png" alt="" width="36" height="23">Word Up</h1>
       <div class="hd-stats">
         <span class="pill" title="วันติดกัน">🔥 <b id="sStreak">0</b></span>
-        <span class="pill" title="XP สะสม">⭐ <b id="sXp">0</b></span>
+        <button class="pill lvpill" id="lvPill" aria-label="เลเวล"><span class="lvring" id="lvRing" aria-hidden="true"></span>Lv.<b id="sLv">1</b><b class="vh" id="sXp">0</b></button>
         <button class="icon-btn" id="openSettings" aria-label="ตั้งค่า"><svg><use href="#i-gear"/></svg></button>
       </div>
     </div>
@@ -494,6 +559,7 @@ body.on-home .hd{padding-bottom:18px}
       <div class="phr-list" id="phList"></div>
     </section>
 
+    <section class="view" id="v-mascot" aria-label="ตัวการ์ตูนของฉัน"><div class="deck-head"><button class="back" id="mascotBack" aria-label="กลับ"><svg><use href="#i-back"/></svg></button><h2>ตัวการ์ตูนของฉัน</h2></div><div id="mascotBody"></div></section>
     <section class="view" id="v-stats" aria-label="สถิติ">
       <div class="kpis" id="kpis"></div>
       <button class="btn btn-main" id="openShare" style="width:100%;margin-bottom:12px"><svg><use href="#i-share"/></svg>แชร์ความคืบหน้า</button>

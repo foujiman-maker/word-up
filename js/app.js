@@ -29,8 +29,25 @@ const PKEY = "wordup-perks-v1";
 let perks = S.loadPerks(read(PKEY));
 const savePerks = () => write(PKEY, JSON.stringify(perks));
 const climber = () => perks.climber;
-// the default climber (🧗) is drawn as the Word Up mascot; other picks stay emoji
-const climberHTML = (c = climber()) => c === "🧗" ? `<img class="mascot" src="./icons/climber.webp" alt="" draggable="false">` : esc(c);
+/* ---- the Word Up mascot: grows with the level, wears one item ---- */
+const STAGE_IMG = { paper: "climber", notebook: "stage-notebook", book: "stage-book", golden: "stage-golden" };
+// where each item sits on each body: [x %, y %, width %, rotate °] of the mascot box (tuned by eye on the art)
+const ANCHOR = {
+  paper:    { head: [53, 17, 55, -12], ear: [70, 9, 22, 20], face: [56, 31, 40, -10], neck: [55, 60, 40, -8], top: [48, 5, 45, -12], chest: [62, 63, 19, -8], back: [27, 52, 78, -10] },
+  notebook: { head: [56, 13, 52, -8], ear: [73, 6, 22, 25], face: [62, 28, 42, -8], neck: [58, 56, 42, -6], top: [52, 2, 46, -8], chest: [64, 59, 19, -6], back: [28, 50, 78, -8] },
+  book:     { head: [58, 16, 55, -6], ear: [78, 8, 22, 25], face: [65, 33, 44, -6], neck: [60, 59, 46, -4], top: [55, 3, 48, -6], chest: [50, 66, 19, -4], back: [30, 50, 80, -6] },
+  golden:   { head: [58, 22, 50, -10], ear: [78, 14, 20, 20], face: [66, 35, 40, -10], neck: [62, 63, 42, -8], top: [56, 9, 44, -10], chest: [55, 67, 19, -8], back: [36, 54, 80, -10] }
+};
+const myLv = () => C.levelOf(state.xp).lv;
+// lv/gear default to the learner's own; plain: the first-stage mascot with nothing on (other players on the board)
+function mascotHTML({ lv = myLv(), gear = state.gear, plain = false } = {}) {
+  const st = plain ? "paper" : C.stageOf(lv), g = !plain && gear && C.GEAR.find(x => x.id === gear), a = g && ANCHOR[st][g.slot];
+  const item = a ? `<img class="gear${g.slot === "back" ? " back" : ""}" src="./icons/gear-${g.id}.webp" alt="" draggable="false" style="--x:${a[0]};--y:${a[1]};--w:${a[2]};--r:${a[3]}">` : "";
+  return `<span class="mc mascot" data-stage="${st}">${item}<img class="body" src="./icons/${STAGE_IMG[st]}.webp" alt="" draggable="false"></span>`;
+}
+// the default climber (🧗) is drawn as the mascot; other picks stay emoji
+const climberHTML = (c = climber(), other = false) => c === "🧗" ? mascotHTML({ plain: other }) : esc(c);
+const streakNow = () => C.streak(state.days, new Date(), state.frozen);
 const save = () => write(KEY, JSON.stringify(state));
 const saveSettings = () => write(SKEY, JSON.stringify(settings));
 save();
@@ -53,11 +70,11 @@ function toast(msg, ms = 2600) {
 function toastXp(n) { toast(`+${n} XP`, 900); }
 // "+n XP" flies from the answer to the XP counter in the header, which then counts up to the new total.
 function xpFly(from, n) {
-  const to = $("#sXp");
+  const to = $("#lvPill"), ring = $("#lvRing");
   if (!n || !to || reduced()) return;
-  const end = state.xp, a = from.getBoundingClientRect(), b = to.getBoundingClientRect();
-  to.textContent = end - n;
-  const done = () => countUp(to, end - n);
+  const was = C.levelOf(state.xp - n), a = from.getBoundingClientRect(), b = to.getBoundingClientRect();
+  if (was.lv === myLv()) ring.style.setProperty("--lp", Math.round(was.into / was.need * 100));   // fill from where it was
+  const done = () => { to.classList.remove("bump"); void to.offsetWidth; to.classList.add("bump"); head(); };
   if (b.bottom < 0 || b.top > innerHeight) return done();
   const f = document.createElement("div");
   f.className = "xpfly"; f.textContent = `+${n} XP`; f.setAttribute("aria-hidden", "true");
@@ -71,14 +88,40 @@ function xpFly(from, n) {
     { transform: `translate(-50%,-50%) translate(${dx}px,${dy}px) scale(.45)`, opacity: .3 }
   ], { duration: 950, easing: "cubic-bezier(.45,0,.3,1)" }).onfinish = () => { f.remove(); done(); };
 }
-function countUp(el, from) {
-  const pill = el.closest(".pill"), t0 = performance.now(), DUR = 450;
-  if (pill) { pill.classList.remove("bump"); void pill.offsetWidth; pill.classList.add("bump"); }
-  (function step(t) {
-    const p = Math.min(1, (t - t0) / DUR), to = state.xp;   // state.xp: the latest total, even if it moved meanwhile
-    el.textContent = p < 1 ? Math.round(from + (to - from) * (1 - Math.pow(1 - p, 3))) : to;
-    if (p < 1) requestAnimationFrame(step);
-  })(t0);
+/* ---- level-up: shown once per climb in level; waits while a question is on screen ---- */
+let lvQueue = null;
+const inQuestion = () => (current === "quiz" || current === "test") && !!$(`#${current === "quiz" ? "quiz" : "testBody"} .opts`);
+function queueLevelUp(r) {
+  lvQueue = !lvQueue ? r : { from: lvQueue.from, to: r.to, gear: lvQueue.gear.concat(r.gear), stage: r.stage || lvQueue.stage, title: r.title || lvQueue.title, freezes: lvQueue.freezes + r.freezes };
+  if (!inQuestion()) setTimeout(flushLevelUp, 450);   // after the answer's own sound and the XP flight
+}
+// force: right after a "next" press — the new question has no timer, the sheet may cover it
+function flushLevelUp(force) {
+  if (!lvQueue || (!force && inQuestion()) || !$("#sheet").hidden) return;
+  const r = lvQueue; lvQueue = null; showLevelUp(r);
+}
+function showLevelUp(r) {
+  sfx("goal"); buzz([20, 60, 20, 60, 40]);
+  const stg = r.stage && C.STAGES.find(s => s.id === r.stage);
+  openSheet(`<div class="lvup">
+    <div class="lvup-hero">${stg ? `<span class="lvup-old">${mascotHTML({ lv: r.from })}</span>` : ""}${mascotHTML()}</div>
+    <p class="lvup-k">เลเวลอัป!</p><h2>Lv.${r.to}</h2>
+    <p class="lvup-t">${r.title ? `ฉายาใหม่: <b>${esc(r.title)}</b>` : esc(C.titleOf(r.to))}</p>
+    ${stg ? `<p class="lvup-new">✨ ร่างใหม่: <b>${esc(stg.name)}</b></p>` : ""}
+    ${r.gear.length ? `<p class="lvup-new">ของตกแต่งใหม่</p><div class="lvup-gear">${r.gear.map(g => `<button data-g="${g.id}"><img src="./icons/gear-${g.id}.webp" alt=""><small>${esc(g.name)}</small><span>สวมเลย</span></button>`).join("")}</div>` : ""}
+    ${r.freezes ? `<p class="lvup-new">🧊 ได้กันสตรีคหาย +${r.freezes}</p>` : ""}
+    <div class="actions"><button class="btn btn-main" id="lvupOk">เยี่ยม!</button></div></div>`);
+  $$("#sheetBody .lvup-gear button").forEach(b => b.onclick = () => {
+    wear(b.dataset.g);
+    $("#sheetBody .lvup-hero").innerHTML = mascotHTML();
+    $$("#sheetBody .lvup-gear button span").forEach(s => { s.textContent = s.parentNode === b ? "สวมแล้ว ✓" : "สวมเลย"; });
+  });
+  $("#lvupOk").onclick = closeSheet;
+}
+function wear(id) {
+  state.gear = state.gear === id ? null : id;
+  save(); sfx("flip");
+  if (current === "home") renderHome();
 }
 // Vibrate only on meaningful events (misses, speaking pass, celebrations); text feedback always shows too.
 function buzz(p) { if (settings.vibrate && navigator.vibrate) { try { navigator.vibrate(p); } catch (e) {} } }
@@ -158,9 +201,16 @@ function greeting() {
   return h < 12 ? "อรุณสวัสดิ์" : h < 17 ? "สวัสดีตอนบ่าย" : "สวัสดีตอนเย็น";
 }
 function head() {
-  const n = todayCount(), g = settings.goal, p = C.goalProgress(n, g);
-  $("#sStreak").textContent = C.streak(state.days);
+  const used = C.useFreezes(state);
+  if (used) { save(); setTimeout(() => toast(`ใช้กันสตรีคหาย ${used} อัน สตรีคยังอยู่ 🔥`, 3200), 600); }
+  const r = C.claimLevels(state);
+  if (r) { save(); queueLevelUp(r); }
+  const n = todayCount(), g = settings.goal, p = C.goalProgress(n, g), L = C.levelOf(state.xp);
+  $("#sStreak").textContent = streakNow();
   $("#sXp").textContent = state.xp;
+  $("#sLv").textContent = L.lv;
+  $("#lvRing").style.setProperty("--lp", Math.round(L.into / L.need * 100));
+  $("#lvPill").setAttribute("aria-label", `Lv.${L.lv} ${C.titleOf(L.lv)} · ${state.xp} XP · ดูตัวการ์ตูน`);
   $("#greet").textContent = n >= g ? `ครบเป้าวันนี้แล้ว เก่งมาก! 🎉 (${n} คำ)` : `${greeting()}! วันนี้ฝึกไป ${n} / ${g} คำ`;
   $("#goalBar").style.width = (p * 100) + "%";
   $(".goal").setAttribute("aria-valuenow", Math.round(p * 100));
@@ -198,7 +248,7 @@ function celebrate(msg) {
 }
 
 /* ---------- navigation ---------- */
-const TAB_OF = { phrases: "home", home: "home", path: "path", lesson: "path", cards: "path", test: "path", quiz: "quiz", speak: "speak", stats: "stats", settings: "" };
+const TAB_OF = { mascot: "home", phrases: "home", home: "home", path: "path", lesson: "path", cards: "path", test: "path", quiz: "quiz", speak: "speak", stats: "stats", settings: "" };
 let current = "home";
 let lessonCtx = null;   // the lesson being studied (guided flow), or null
 const TAB_ORDER = ["home", "path", "quiz", "speak", "stats"];
@@ -224,7 +274,9 @@ function show(view) {
   if (view === "stats" && D) stats();
   if (view === "phrases" && D) renderPhrases();
   if (view === "settings") renderSettings();
+  if (view === "mascot") renderMascot();
   window.scrollTo({ top: 0 });
+  flushLevelUp();
 }
 $$(".tabs button").forEach(b => b.onclick = () => {
   if (!D) return;
@@ -234,6 +286,28 @@ $$(".tabs button").forEach(b => b.onclick = () => {
 });
 // Settings remembers the view it was opened from (and its scroll) so "back" returns there.
 // Lesson, cards and test views are not rebuilt by go(), so the open lesson / card / question survive.
+let mascotFrom = null;
+const openMascot = () => { if (current !== "mascot") mascotFrom = current || "home"; go("mascot"); };
+$("#lvPill").onclick = () => D && openMascot();
+$("#mascotBack").onclick = () => { const v = mascotFrom || "home"; mascotFrom = null; go(v); };
+function renderMascot() {
+  const L = C.levelOf(state.xp), st = C.stageOf(L.lv);
+  $("#mascotBody").innerHTML = `
+    <div class="panel mascot-hero">
+      <div class="mglow">${mascotHTML()}</div>
+      <h3>Lv.${L.lv} · ${esc(C.titleOf(L.lv))}</h3>
+      <div class="track"><i style="width:${L.into / L.need * 100}%;background:var(--sun)"></i></div>
+      <p class="qsub">${L.into} / ${L.need} XP ถึง Lv.${L.lv + 1} · สะสม ${state.xp} XP</p>
+      <p class="frz">🧊 กันสตรีคหาย <b>${state.freezes}/${C.FREEZE_MAX}</b><small>ได้ทุก 5 เลเวล · ใช้เองเมื่อพลาดเรียนไป 1 วัน</small></p>
+    </div>
+    <div class="panel"><h3>ร่างของตัวการ์ตูน</h3><div class="stages">${C.STAGES.map(s => `<div class="stg${L.lv >= s.from ? "" : " locked"}${s.id === st ? " on" : ""}">${mascotHTML({ lv: s.from, gear: null })}<small>${esc(s.name)}<br>Lv.${s.from}+</small></div>`).join("")}</div></div>
+    <div class="panel"><h3>ของตกแต่ง <small>สวมได้ทีละชิ้น</small></h3><div class="gear-grid">${C.GEAR.map(g => {
+      const ok = L.lv >= g.lv;
+      return `<button data-g="${g.id}" ${ok ? `aria-pressed="${state.gear === g.id}"` : "disabled"} aria-label="${esc(g.name)}${ok ? "" : ` ปลดล็อกที่ Lv.${g.lv}`}"><img src="./icons/gear-${g.id}.webp" alt=""><small>${ok ? esc(g.name) : `🔒 Lv.${g.lv}`}</small></button>`;
+    }).join("")}</div></div>
+    <div class="panel"><h3>ฉายา</h3><ul class="titles">${C.TITLES.map(([lv, t]) => `<li class="${L.lv >= lv ? "got" : ""}"><span>Lv.${lv}</span>${esc(t)}</li>`).join("")}</ul></div>`;
+  $$("#mascotBody .gear-grid button:not(:disabled)").forEach(b => b.onclick = () => { wear(b.dataset.g); renderMascot(); });
+}
 let settingsFrom = null;
 $("#openSettings").onclick = () => {
   if (current !== "settings") settingsFrom = { view: current || "home", y: scrollY };
@@ -253,12 +327,17 @@ function renderHome() {
   const due = C.reviewQueue(state, W), seen = Object.keys(state.box).length;
   const reviewedToday = state.today.date === C.dkey() ? Object.keys(state.today.reviewed).length : 0;
   const dueText = !seen ? "เริ่มบทที่ 1 ก่อน" : !due.length && reviewedToday ? "ครบแล้ว ✓" : `${due.length} คำ`;
+  const L = C.levelOf(state.xp);
   $("#homeBody").innerHTML = `
+    <button class="panel mascot-card" id="homeMascot" aria-label="ตัวการ์ตูนของฉัน Lv.${L.lv}">${mascotHTML()}
+      <span class="minfo"><b>Lv.${L.lv} <small>${esc(C.titleOf(L.lv))}</small></b>
+        <span class="track"><i style="width:${L.into / L.need * 100}%;background:var(--sun)"></i></span>
+        <small>${L.into} / ${L.need} XP ถึง Lv.${L.lv + 1}${state.freezes ? ` · 🧊 ×${state.freezes}` : ""}</small></span><span class="go">→</span></button>
     <div class="home-hi"><h2>${greeting()}${name} 👋${perks.supporter ? ` <span class="badge-sup">💛 ผู้สนับสนุน</span>` : ""}</h2><p>${n >= g ? "ครบเป้าวันนี้แล้ว เก่งมาก! 🎉" : n ? "วันนี้ไปได้สวย ฝึกต่ออีกนิดนะ" : "พร้อมเรียนคำใหม่วันนี้หรือยัง?"}</p></div>
     <div class="home-top">
       <div class="ring" style="--p:${Math.round(p * 100)}" role="img" aria-label="เป้าวันนี้ ${n} จาก ${g} คำ"><div><b>${n}</b><span>/${g} คำ</span></div></div>
       <div class="home-stats">
-        <div><span aria-hidden="true">🔥</span><b>${C.streak(state.days)}</b><small>วันติดกัน</small></div>
+        <div><span aria-hidden="true">🔥</span><b>${streakNow()}</b><small>วันติดกัน</small></div>
         <div><span aria-hidden="true">⭐</span><b>${state.xp}</b><small>XP สะสม</small></div>
       </div>
     </div>
@@ -279,6 +358,7 @@ function renderHome() {
       <small class="more">ดูสถิติทั้งหมด →</small></button>
     <button class="support-cta" id="homeSupport">${perks.supporter ? "💛 ของตกแต่งของคุณ" : "💛 ช่วยให้ Word Up ฟรีต่อไป"}</button>`;
   $("#homeGo").onclick = () => cur ? openLesson(cur) : go("path");
+  $("#homeMascot").onclick = openMascot;
   $("#qkReview").onclick = () => {
     if (!due.length) { toast(seen ? "ไม่มีคำที่ต้องทบทวนตอนนี้ กลับมาพรุ่งนี้นะ" : "เริ่มเรียนบทที่ 1 ก่อนนะ"); return; }
     lessonCtx = null; buildDeck(due, "ทบทวนวันนี้", "home", true); go("cards");
@@ -511,7 +591,7 @@ function askQuestion(el, headerHTML, it, onAnswered, nextLabel, onNext) {
     el.querySelector(".fb").innerHTML = ok ? `<span class="good">ถูกต้อง!</span> ${esc(w.en)} = ${esc(w.th)}` : `<span class="bad">ยังไม่ถูก</span> คำตอบคือ ${esc(w.en)} = ${esc(w.th)}`;
     const nx = el.querySelector(".qnext"); nx.hidden = false;
     const nb = nx.querySelector("button"); nb.focus({ preventScroll: true });
-    nb.onclick = onNext;
+    nb.onclick = () => { onNext(); flushLevelUp(true); };
   });
 }
 let testBack = null;
@@ -626,7 +706,7 @@ async function loadBoard() {
 }
 function drawBoard(b) {
   const box = $("#board"); if (!box) return;
-  const me = b.me && b.me.name, rows = b.top.map(x => `<li class="${me && x.name === me ? "me" : ""}"><span class="rk">${x.rank <= 3 ? ["🥇", "🥈", "🥉"][x.rank - 1] : x.rank}</span><span class="nm">${climberHTML(x.climber)} ${esc(x.name)}</span><b>${x.best}</b></li>`).join("");
+  const me = b.me && b.me.name, rows = b.top.map(x => `<li class="${me && x.name === me ? "me" : ""}"><span class="rk">${x.rank <= 3 ? ["🥇", "🥈", "🥉"][x.rank - 1] : x.rank}</span><span class="nm">${climberHTML(x.climber, true)} ${esc(x.name)}</span><b>${x.best}</b></li>`).join("");
   const mine = b.me && b.me.rank && b.me.rank > 50 ? `<li class="me"><span class="rk">${b.me.rank}</span><span class="nm">${climberHTML()} ${esc(b.me.name || "คุณ")}</span><b>${b.me.best}</b></li>` : "";
   box.innerHTML = `<h3>ตารางอันดับสัปดาห์นี้</h3><p class="qsub">รีเซ็ตทุกวันจันทร์ · อีก ${daysLeft(b.resetsAt)} วัน</p>
     ${rows ? `<ol class="lb">${rows}${mine}</ol>` : `<p class="qsub">ยังไม่มีใครปีนสัปดาห์นี้ เป็นคนแรกเลย!</p>`}
@@ -769,7 +849,7 @@ function showRankedAnswer({ choice, a, w, xp }) {
   const nx = $("#quiz .qnext"); nx.hidden = false;
   const nb = nx.querySelector("button"); nb.textContent = R.over ? "ดูผล" : "ต่อไป →"; nb.focus({ preventScroll: true });
   nb.onclick = async () => {
-    if (R.over) { R.pending = null; return rankedResult(); }
+    if (R.over) { R.pending = null; rankedResult(); flushLevelUp(); return; }   // never over a timed question
     nb.disabled = true;
     const r = await API().next({ device: DEVICE(), run: R.run });
     if (!r.ok) { nb.disabled = false; return rankedTrouble(r, resumeRanked); }
@@ -1113,7 +1193,7 @@ $("#spNote").textContent = SR
 /* ---------- stats ---------- */
 function stats() {
   const m = C.mastered(state, W);
-  $("#kpis").innerHTML = [["🏆", `${m}/${W.length}`, "คำที่จำแม่น"], ["📘", `${doneCount()}/${D.lessons.length}`, "บทที่ผ่านแล้ว"], ["🔥", C.streak(state.days), "วันติดกัน"], ["⭐", state.xp, "XP สะสม"]]
+  $("#kpis").innerHTML = [["🏆", `${m}/${W.length}`, "คำที่จำแม่น"], ["📘", `${doneCount()}/${D.lessons.length}`, "บทที่ผ่านแล้ว"], ["🔥", streakNow(), "วันติดกัน"], ["⭐", state.xp, "XP สะสม"]]
     .map(([i, v, l]) => `<div class="kpi"><span class="ki" aria-hidden="true">${i}</span><b>${v}</b><span>${l}</span></div>`).join("");
   const dn = ["อา", "จ", "อ", "พ", "พฤ", "ศ", "ส"], t = new Date(), g = settings.goal;
   const vals = [...Array(7)].map((_, i) => { const d = new Date(t); d.setDate(t.getDate() - 6 + i); return [d, state.days[C.dkey(d)] || 0]; });
@@ -1356,7 +1436,7 @@ function openLinked() {
 /* ---------- share card ---------- */
 function shareData() {
   return {
-    nickname: settings.nickname, streak: C.streak(state.days), xp: state.xp,
+    nickname: settings.nickname, streak: streakNow(), xp: state.xp,
     supporter: perks.supporter, frame: perks.supporter && perks.frame, color: S.themeOf(perks).color,
     mastered: C.mastered(state, W), total: W.length, lessonsDone: doneCount(), totalLessons: D.lessons.length,
     date: new Date().toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "numeric" })

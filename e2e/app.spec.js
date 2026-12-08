@@ -101,6 +101,9 @@ test("lesson test: failing asks to try again; passing opens lesson 2", async ({ 
   await expect(body.locator(".big")).toHaveText("10/10");
   await expect(body).toContainText("ผ่านแล้ว!");
   expect((await readState(page)).done["1"]).toBe(true);
+  // 10 right answers + the lesson bonus pass 100 XP: the Lv.2 celebration comes first
+  await expect(page.locator("#sheet")).toContainText("Lv.2");
+  await page.locator("#lvupOk").click();
 
   await expect(page.locator("#tDone")).toHaveText("ไปบทถัดไป →");
   await page.locator("#tDone").click();
