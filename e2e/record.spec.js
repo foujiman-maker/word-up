@@ -261,3 +261,29 @@ test("record-only round that cannot start recording does not stay live", async (
   await expect(page.locator("#spMic")).not.toHaveClass(/live/);
   await expect(page.locator("#spFb")).toContainText("อัดเสียงในเครื่องนี้ไม่ได้");
 });
+
+test("try again starts a new take instead of replaying the model voice", async ({ page }) => {
+  await page.clock.install();
+  await fakeMic(page, { noSR: true });
+  await openWelcomed(page);
+  await toSpeak(page);
+  await page.locator("#spMic").click();
+  await recording(page).toBe(1);
+  await page.clock.runFor(5500);
+  await expect(page.locator("#spMic")).not.toHaveClass(/live/);
+  const played = (await T(page)).played.length;
+  await page.locator("#spAgain").click();
+  await recording(page).toBe(2);
+  await expect(page.locator("#spMic")).toHaveClass(/live/);
+  expect((await T(page)).played.length).toBe(played);   // no model voice
+});
+
+test("no mic at all: the button says it only listens again, and why the mic is off", async ({ page }) => {
+  await fakeMic(page, { noSR: true, noRecorder: true });
+  await openWelcomed(page);
+  await toSpeak(page);
+  await page.locator("#spMic").click();
+  await expect(page.locator("#spSelf")).toBeVisible();
+  await expect(page.locator("#spAgain")).toHaveText(/ฟังอีกครั้ง/);
+  await expect(page.locator("#spFb")).toContainText("ไมค์");
+});

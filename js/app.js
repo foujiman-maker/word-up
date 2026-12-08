@@ -463,7 +463,7 @@ function askQuestion(el, headerHTML, it, onAnswered, nextLabel, onNext) {
     el.querySelectorAll(".opts button").forEach(x => { x.disabled = true; if (it.opts[x.dataset.k].id === w.id) x.classList.add("r"); });
     const learn = it.learn !== false;   // false: a word from a lesson not opened yet (climb) — no memory, no XP
     if (learn) C.rateWord(state, w.id, ok);
-    if (ok) sfx("correct"); else { b.classList.add("w"); sfx("wrong"); buzz([30, 40, 30]); }
+    if (ok) { sfx("correct"); speak(w.en); } else { b.classList.add("w"); sfx("wrong"); buzz([30, 40, 30]); }
     const xp = learn ? practised("quiz", w.id, ok) : 0;
     onAnswered(ok, xp, w);
     el.querySelector(".fb").innerHTML = ok ? `<span class="good">ถูกต้อง!</span> ${esc(w.en)} = ${esc(w.th)}` : `<span class="bad">ยังไม่ถูก</span> คำตอบคือ ${esc(w.en)} = ${esc(w.th)}`;
@@ -716,7 +716,7 @@ function showRankedAnswer({ choice, a, w }) {
   const R = ranked;
   $$("#quiz .opts button").forEach(x => { x.disabled = true; if (Number(x.dataset.k) === a.correct) x.classList.add("r"); });
   if (choice >= 0 && !a.ok) $(`#quiz .opts button[data-k="${choice}"]`).classList.add("w");
-  if (a.ok) sfx("correct"); else { sfx("wrong"); buzz([30, 40, 30]); }
+  if (a.ok) { sfx("correct"); if (w) speak(w.en); } else { sfx("wrong"); buzz([30, 40, 30]); }
   const fb = $("#quiz .fb"), ans = w ? `${esc(w.en)} = ${esc(w.th)}` : "";
   fb.innerHTML = a.ok ? `<span class="good">ถูกต้อง!</span> ${ans}` : `<span class="bad">${a.late || choice < 0 ? "หมดเวลา" : "ยังไม่ถูก"}</span> ${ans ? "คำตอบคือ " + ans : ""}`;
   $("#quiz .climb-bar").innerHTML = `<span>${heartsHTML(R.hearts)}</span><b>ขั้น ${R.step + (R.over ? 0 : 1)}</b><span>${R.combo >= 2 ? `🔥 x${R.combo}` : ""}</span>`;
@@ -843,6 +843,7 @@ function spDraw() {
     $("#spScore").textContent = `พูดผ่านแล้ว ${Object.keys(state.spoken).length} คำ`;
   }
   $("#spHeard").textContent = ""; $("#spFb").textContent = ""; $("#spSelf").hidden = !!SR && !srBroken;
+  $("#spAgain").textContent = micOk() ? "ลองอีกครั้ง" : "🔊 ฟังอีกครั้ง";
 }
 // wordId: the word the learner was practising; a result for any other word is dropped.
 // fb: optional feedback html (stars) shown instead of the plain "saved" message.
@@ -915,7 +916,13 @@ $("#spSlow").onclick = () => speak(spList[si].en, .55);
 $("#spNext").onclick = () => { si = (si + 1) % spList.length; spDraw(); };
 $("#spPrev").onclick = () => { si = (si - 1 + spList.length) % spList.length; spDraw(); };
 $("#spOk").onclick = () => passed();
-$("#spAgain").onclick = () => { speak(spList[si].en, .7); $("#spFb").textContent = "ฟังแล้วพูดตามอีกครั้ง"; };
+// try again = a new take when this device has a mic; with no mic at all it can only replay the model
+function micOk() { return (!!SR && !srBroken) || canRecord; }
+$("#spAgain").onclick = () => {
+  if (!micOk()) { speak(spList[si].en, .7); $("#spFb").textContent = "ฟังแล้วพูดตามอีกครั้ง"; return; }
+  spEnd(false); $("#spHeard").textContent = ""; $("#spFb").textContent = "";
+  $("#spMic").click();
+};
 $("#spNextStep").onclick = () => { if (lessonCtx) startLessonTest(lessonCtx); };
 /* ---------- the learner's own voice: recorded during the mic round, kept in memory only (never saved or sent) ---------- */
 const canRecord = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
@@ -1002,7 +1009,7 @@ $("#spMic").onclick = () => {
     } else spEnd(true);
     return;
   }
-  if (!SR && !canRecord) { $("#spFb").textContent = "ฟังเสียงตัวอย่าง พูดตามดังๆ แล้วประเมินตัวเอง"; $("#spSelf").hidden = false; return; }
+  if (!SR && !canRecord) { $("#spFb").textContent = (window.isSecureContext ? "เบราว์เซอร์นี้ใช้ไมค์ไม่ได้" : "ใช้ไมค์ไม่ได้ เพราะเปิดผ่าน http (ต้องเปิดผ่าน https)") + " — ฟังเสียงตัวอย่าง พูดตามดังๆ แล้วประเมินตัวเอง"; $("#spSelf").hidden = false; return; }
   clipDrop();
   stopVoice();   // the model voice would end up in the take
   const btn = $("#spMic"), lab = $("#spMicLabel"), w = spList[si];

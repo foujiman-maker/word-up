@@ -140,3 +140,23 @@ test("🔁 compare: the recording plays first, the learner's take only after it 
   const [a, b] = await page.evaluate(() => window.__played.map(p => p.at));
   expect(b - a).toBeGreaterThanOrEqual(50);   // waited for the model clip's "ended"
 });
+
+test("a right answer in the climb reads the word aloud; a wrong one stays quiet", async ({ page }) => {
+  const { answerCorrectly, answerWrongly } = require("./helpers");
+  await fakeAudio(page);
+  const index = page.waitForResponse(r => r.url().endsWith("/data/audio/index.json"));
+  await page.goto("/index.html");
+  await expect(page.locator("#boot")).toBeHidden();
+  await index;
+  await page.locator("#welSkip").click();
+  await page.getByRole("tab", { name: "แบบทดสอบ" }).click();
+  await page.locator("#climbGo").click();
+  const quiz = page.locator("#quiz"), n = () => page.evaluate(() => window.__played.length);
+  await answerCorrectly(page, quiz);
+  await expect.poll(n).toBe(1);
+  expect((await page.evaluate(() => window.__played))[0].src).toMatch(/\/data\/audio\/w\d+\.mp3/);
+  await quiz.locator(".qnext button").click();
+  await answerWrongly(page, quiz);
+  await page.waitForTimeout(300);
+  expect(await n()).toBe(1);
+});
