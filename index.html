@@ -678,6 +678,13 @@ body.on-home .hd{padding-bottom:18px}
         <div class="set-row"><span class="set-label">ติดตั้งลงหน้าจอ</span><small>เปิดได้เหมือนแอป เต็มจอ และใช้ได้แม้ไม่มีเน็ต</small>
           <button class="btn btn-soft" id="setInstall" style="width:100%">วิธีติดตั้ง</button></div>
       </div>
+      <div class="panel" id="backupPanel">
+        <div class="set-row"><span class="set-label">สำรองความคืบหน้า</span>
+          <small>เก็บเป็นไฟล์ไว้เอง ใช้ย้ายไปเครื่องใหม่ หรือกู้คืนถ้าข้อมูลในเครื่องหาย</small>
+          <div class="row2" style="margin-top:10px"><button class="btn btn-soft" id="setExport">⬇️ ดาวน์โหลดไฟล์สำรอง</button><button class="btn btn-soft" id="setImport">⬆️ กู้คืนจากไฟล์</button></div>
+          <input type="file" id="setImportFile" accept=".json,application/json" hidden>
+          <small id="backupNote" role="status" style="display:block;margin-top:8px"></small></div>
+      </div>
       <div class="panel"><button class="btn danger" id="setReset">ล้างความคืบหน้าทั้งหมด</button></div>
       <p class="about">Word Up · ฝึกคำศัพท์อังกฤษ</p>
     </section>

@@ -1311,6 +1311,7 @@ function renderSettings() {
   $("#boardPanel").hidden = !online();
   $("#boardNameNow").textContent = boardName() || "ยังไม่ได้ตั้ง (ตั้งตอนปีนแข่งครั้งแรก)";
   renderPerks();
+  backupNote();
 }
 
 /* ---------- supporter perks ---------- */
@@ -1389,6 +1390,42 @@ $("#setBoardName").onclick = () => {
     write(BOARD_NAME, r.body.name); boardCache = null; closeSheet(); renderSettings(); toast("เปลี่ยนชื่อแล้ว");
   };
   nameSheet("เปลี่ยนชื่อในตารางอันดับ", boardName(), change);
+};
+/* ---------- backup file ---------- */
+const LKEY = "wordup-lastbackup";
+const thDate = iso => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "numeric" }); };
+function backupNote(msg) {
+  const last = read(LKEY);
+  $("#backupNote").textContent = msg || (last ? "สำรองล่าสุด " + thDate(last) : "ยังไม่เคยสำรอง");
+}
+const BACKUP_ERR = {
+  not_json: "ไม่ใช่ไฟล์สำรองของ Word Up (อ่านไฟล์ไม่ได้)", not_backup: "ไม่ใช่ไฟล์สำรองของ Word Up",
+  no_state: "ไฟล์สำรองนี้ไม่มีความคืบหน้าอยู่ข้างใน", too_big: "ไฟล์ใหญ่เกินไป ไม่น่าใช่ไฟล์สำรองของ Word Up",
+  too_new: "ไฟล์นี้มาจากเวอร์ชันใหม่กว่า กรุณาอัปเดตแอปก่อน"
+};
+$("#setExport").onclick = () => {
+  const now = new Date(), blob = new Blob([JSON.stringify(C.exportBackup(state, settings, now), null, 1)], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = C.backupName(now);
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  write(LKEY, now.toISOString()); backupNote("สำรองล่าสุด " + thDate(now) + " · เก็บไฟล์ไว้ในที่ปลอดภัยนะ");
+};
+$("#setImport").onclick = () => $("#setImportFile").click();
+$("#setImportFile").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = "";
+  if (!f) return;
+  const r = f.size > C.BACKUP_MAX ? { ok: false, error: "too_big" } : C.parseBackup(await f.text().catch(() => ""));
+  if (!r.ok) { backupNote(BACKUP_ERR[r.error] || BACKUP_ERR.not_backup); return; }
+  const m = r.summary;
+  openSheet(`<h3>กู้คืนจากไฟล์สำรอง?</h3>
+    <p>ในไฟล์: <b>Lv.${m.lv}</b> · ${m.xp.toLocaleString("en-US")} XP · ผ่าน ${m.lessons} บท${m.savedAt ? " · สำรองเมื่อ " + esc(thDate(m.savedAt)) : ""}</p>
+    <p>ความคืบหน้าในเครื่องนี้จะถูกแทนที่ด้วยข้อมูลในไฟล์ และกู้คืนไม่ได้ ถ้าอยากเก็บไว้ ให้ดาวน์โหลดไฟล์สำรองของเครื่องนี้ก่อน</p>
+    <div class="actions"><button class="btn btn-soft" id="bkNo">ยกเลิก</button><button class="btn btn-main" id="bkYes">กู้คืน</button></div>`);
+  $("#bkNo").onclick = closeSheet;
+  $("#bkYes").onclick = () => {
+    write(KEY, JSON.stringify(r.state)); write(SKEY, JSON.stringify(r.settings));
+    if (O) { try { RUNMEM().clear(); } catch (err) {} }
+    location.reload();
+  };
 };
 $("#setReset").onclick = () => {
   openSheet(`<h3>ล้างความคืบหน้าทั้งหมด?</h3>

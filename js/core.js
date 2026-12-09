@@ -463,5 +463,26 @@
     return { newRecord };
   }
 
-  return { REVIEW_CAP, REVIEW_DAYS, rateWord, markReviewed, reviewQueue, lessonFromLink, CLIMB_HEARTS, climbTypeEndless, climbBand, climbPool, questionView, climbStart, climbAnswer, climbPick, climbFinish, XP, practise, lessonBonus, levelBonus, xpForLevel, levelOf, STAGES, stageOf, GEAR, gearOk, TITLES, titleOf, FREEZE_MAX, claimLevels, useFreezes, optionsFor, passMark, isDone, lessonStatus, unlockedWords, currentLesson, skipLevel, pickDistractors, seenCount, quizTypes, platformHint, dkey, shuffle, streak, rateBox, sim, phonesOf, phoneDiff, firstDiff, soundTip, gradeSpeech, numberWords, spokenText, audioKey, migrate, RATES, defaultSettings, loadSettings, mastered, goalProgress, shouldCelebrate };
+  /* ---- backup file: progress + settings as one JSON file (never includes the leaderboard device id) ---- */
+  const BACKUP_MAX = 2 * 1024 * 1024;
+  const backupName = (d = new Date()) => "word-up-" + dkey(d) + ".json";
+  function exportBackup(state, settings, now = new Date()) {
+    return { app: "word-up", version: 1, savedAt: now.toISOString(), state, settings };
+  }
+  // text of a backup file -> { ok, state, settings, summary } or { ok:false, error }.
+  // The state goes through migrate(), so a damaged or older file is cleaned the same way as a saved game.
+  function parseBackup(text) {
+    if (typeof text !== "string" || text.length > BACKUP_MAX) return { ok: false, error: "too_big" };
+    let j; try { j = JSON.parse(text); } catch (e) { return { ok: false, error: "not_json" }; }
+    if (!j || typeof j !== "object" || Array.isArray(j) || j.app !== "word-up") return { ok: false, error: "not_backup" };
+    if (!Number.isInteger(j.version) || j.version > 1) return { ok: false, error: j.version > 1 ? "too_new" : "not_backup" };
+    if (!j.state || typeof j.state !== "object" || Array.isArray(j.state)) return { ok: false, error: "no_state" };
+    const state = migrate(JSON.stringify(j.state)), settings = loadSettings(JSON.stringify(j.settings || null));
+    return { ok: true, state, settings, summary: {
+      xp: state.xp, lv: levelOf(state.xp).lv, lessons: Object.keys(state.done).length, streakDays: Object.keys(state.days).length,
+      savedAt: typeof j.savedAt === "string" ? j.savedAt : null
+    } };
+  }
+
+  return { BACKUP_MAX, backupName, exportBackup, parseBackup, REVIEW_CAP, REVIEW_DAYS, rateWord, markReviewed, reviewQueue, lessonFromLink, CLIMB_HEARTS, climbTypeEndless, climbBand, climbPool, questionView, climbStart, climbAnswer, climbPick, climbFinish, XP, practise, lessonBonus, levelBonus, xpForLevel, levelOf, STAGES, stageOf, GEAR, gearOk, TITLES, titleOf, FREEZE_MAX, claimLevels, useFreezes, optionsFor, passMark, isDone, lessonStatus, unlockedWords, currentLesson, skipLevel, pickDistractors, seenCount, quizTypes, platformHint, dkey, shuffle, streak, rateBox, sim, phonesOf, phoneDiff, firstDiff, soundTip, gradeSpeech, numberWords, spokenText, audioKey, migrate, RATES, defaultSettings, loadSettings, mastered, goalProgress, shouldCelebrate };
 });
