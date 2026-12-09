@@ -356,7 +356,7 @@ function renderHome() {
       <div class="hrow"><span>บทเรียน</span><div class="track"><i style="width:${done / total * 100}%;background:var(--blue)"></i></div><span class="v">${done}/${total}</span></div>
       <div class="hrow"><span>จำแม่น</span><div class="track"><i style="width:${m / W.length * 100}%;background:var(--sun)"></i></div><span class="v">${m}</span></div>
       <small class="more">ดูสถิติทั้งหมด →</small></button>
-    <button class="support-cta" id="homeSupport">${perks.supporter ? "💛 ของตกแต่งของคุณ" : "💛 ช่วยให้ Word Up ฟรีต่อไป"}</button>`;
+    ${SUPPORT_UI ? `<button class="support-cta" id="homeSupport">${perks.supporter ? "💛 ของตกแต่งของคุณ" : "💛 ช่วยให้ Word Up ฟรีต่อไป"}</button>` : ""}`;
   $("#homeGo").onclick = () => cur ? openLesson(cur) : go("path");
   $("#homeMascot").onclick = openMascot;
   $("#qkReview").onclick = () => {
@@ -367,7 +367,8 @@ function renderHome() {
   $("#qkSpeak").onclick = () => { lessonCtx = null; spBuild("all"); go("speak"); };
   $("#homeProg").onclick = () => go("stats");
   $("#homePhrases").onclick = () => { phGi = null; go("phrases"); };
-  $("#homeSupport").onclick = () => {
+  const hs = $("#homeSupport");
+  if (hs) hs.onclick = () => {
     if (!perks.supporter) return showSupport();
     go("settings"); showPerks();
   };
@@ -1275,7 +1276,11 @@ function renderSettings() {
 }
 
 /* ---------- supporter perks ---------- */
+// Hidden for now: flip to true to show the donation button on home and the perks panel in settings.
+const SUPPORT_UI = false;
 function renderPerks() {
+  $("#perksPanel").hidden = !SUPPORT_UI;
+  if (!SUPPORT_UI) return;
   const on = perks.supporter, P = S.PERKS;
   const p = $("#perksPanel");
   p.className = "panel" + (on ? "" : " perks-locked");
