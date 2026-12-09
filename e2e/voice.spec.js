@@ -160,3 +160,18 @@ test("a right answer in the climb reads the word aloud; a wrong one stays quiet"
   await page.waitForTimeout(300);
   expect(await n()).toBe(1);
 });
+
+test("clips of the next cards are fetched ahead, so flipping reads at once", async ({ page }) => {
+  await fakeAudio(page);
+  const clips = [];
+  page.on("request", r => { const m = r.url().match(/\/data\/audio\/(w\d+)\.mp3/); if (m) clips.push(m[1]); });
+  const index = page.waitForResponse(r => r.url().endsWith("/data/audio/index.json"));
+  await page.goto("/index.html");
+  await expect(page.locator("#boot")).toBeHidden();
+  await index;
+  await page.locator("#welSkip").click();
+  await page.locator("#homeGo").click();
+  await page.locator("#stCards").click();
+  await expect(page.locator("#cardPos")).toHaveText("บัตรที่ 1 จาก 10");
+  await expect.poll(() => new Set(clips).size, { timeout: 4000 }).toBeGreaterThanOrEqual(3);
+});

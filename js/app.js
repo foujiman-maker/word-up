@@ -195,6 +195,20 @@ function deviceSpeak(text, rate, end) {
   } catch (e) { end(); }
 }
 
+// Fetch the clips of words about to be read, so the first tap plays at once instead of waiting for the network.
+// A plain fetch fills the browser cache; the player's own request is then answered from it.
+const warmed = new Set();
+function warmClips(texts) {
+  if (!AUD || navigator.onLine === false) return;
+  for (const t of texts) {
+    const file = t && AUD[C.audioKey(t)];
+    if (!file || warmed.has(file)) continue;
+    if (warmed.size > 300) warmed.clear();
+    warmed.add(file);
+    fetch("./data/audio/" + file + "?v=" + encodeURIComponent(AUDV)).then(r => r.arrayBuffer()).catch(() => warmed.delete(file));
+  }
+}
+
 /* ---------- header, XP, goal ---------- */
 function greeting() {
   const h = new Date().getHours();
@@ -463,6 +477,7 @@ function drawCard() {
   $("#card").classList.toggle("flipped", flipped);
   $("#card").setAttribute("aria-label", flipped ? `${w.en} แปลว่า ${w.th}` : `${w.en} แตะเพื่อดูคำแปล`);
   $("#cardPos").textContent = `บัตรที่ ${ci + 1} จาก ${deck.length}`;
+  warmClips(deck.slice(ci, ci + 4).map(x => x.en));
   const b = state.box[w.id] || 0;
   $("#cardBox").innerHTML = [1, 2, 3, 4, 5].map(i => `<i class="${i <= b ? "f" : ""}"></i>`).join("");
 }
@@ -579,21 +594,27 @@ function askQuestion(el, headerHTML, it, onAnswered, nextLabel, onNext) {
       <div class="fb" role="status"></div>
       <div class="actions qnext" hidden><button class="btn btn-main">${nextLabel}</button></div>
     </div>`;
+  warmClips([w.en]);
   if (it.t === "listen") { el.querySelector("#qPlay").onclick = () => speak(w.en); setTimeout(() => speak(w.en), 300); }
-  el.querySelectorAll(".opts button").forEach(b => b.onclick = () => {
-    const ok = it.opts[b.dataset.k].id === w.id;
+  // k = -1: time ran out (no option picked)
+  const pick = k => {
+    const b = k >= 0 ? el.querySelector(`.opts button[data-k="${k}"]`) : null;
+    if (!el.querySelector(".opts button:not(:disabled)")) return;   // already answered
+    const ok = !!b && it.opts[k].id === w.id;
     el.querySelectorAll(".opts button").forEach(x => { x.disabled = true; if (it.opts[x.dataset.k].id === w.id) x.classList.add("r"); });
     const learn = it.learn !== false;   // false: a word from a lesson not opened yet (climb) — no memory, no XP
     if (learn) C.rateWord(state, w.id, ok);
-    if (ok) { sfx("correct"); speak(w.en); b.classList.add("win"); } else { b.classList.add("w"); sfx("wrong"); buzz([30, 40, 30]); }
+    if (ok) { sfx("correct"); speak(w.en); b.classList.add("win"); } else { if (b) b.classList.add("w"); sfx("wrong"); buzz([30, 40, 30]); }
     const xp = learn ? practised("quiz", w.id, ok) : 0;
     onAnswered(ok, xp, w);
     if (ok) xpFly(b, xp);
-    el.querySelector(".fb").innerHTML = ok ? `<span class="good">ถูกต้อง!</span> ${esc(w.en)} = ${esc(w.th)}` : `<span class="bad">ยังไม่ถูก</span> คำตอบคือ ${esc(w.en)} = ${esc(w.th)}`;
+    el.querySelector(".fb").innerHTML = ok ? `<span class="good">ถูกต้อง!</span> ${esc(w.en)} = ${esc(w.th)}` : `<span class="bad">${b ? "ยังไม่ถูก" : "หมดเวลา"}</span> คำตอบคือ ${esc(w.en)} = ${esc(w.th)}`;
     const nx = el.querySelector(".qnext"); nx.hidden = false;
     const nb = nx.querySelector("button"); nb.focus({ preventScroll: true });
     nb.onclick = () => { onNext(); flushLevelUp(true); };
-  });
+  };
+  el.querySelectorAll(".opts button").forEach(b => b.onclick = () => pick(Number(b.dataset.k)));
+  return pick;
 }
 let testBack = null;
 $("#testBack").onclick = () => testBack && testBack();
@@ -798,6 +819,7 @@ function drawRanked() {
       <div class="fb" role="status"></div>
       <div class="actions qnext" hidden><button class="btn btn-main">ต่อไป →</button></div>
     </div>`;
+  warmClips(q.t === "en2th" ? [q.prompt.en] : q.t === "listen" ? [q.prompt.say, ...q.labels] : q.labels);
   if (q.t === "listen") { $("#qPlay").onclick = () => speak(q.prompt.say); setTimeout(() => speak(q.prompt.say), 300); }
   if (R.pending) { $("#qtBar").style.width = "0%"; return showRankedAnswer(R.pending); }   // already answered
   $$("#quiz .opts button").forEach(b => b.onclick = () => submitRanked(Number(b.dataset.k)));
@@ -890,8 +912,11 @@ function drawClimb() {
     run.cur = { w, t, learn, opts: C.shuffle([w, ...C.optionsFor(w, t, [band, W])]) };
   }
   const item = run.cur, w = item.w;
-  const header = `<div class="climb-bar"><span>${heartsHTML(run.hearts)}</span><b>ขั้น ${run.step + 1} · ฝึก</b><span>${run.combo >= 2 ? `🔥 x${run.combo}` : ""}</span></div>${stairsHTML(run.step)}`;
-  askQuestion($("#quiz"), header, item, (ok, xp) => {
+  clearInterval(qTimer);
+  const header = `<div class="climb-bar"><span>${heartsHTML(run.hearts)}</span><b>ขั้น ${run.step + 1} · ฝึก</b><span>${run.combo >= 2 ? `🔥 x${run.combo}` : ""}</span></div>
+    <div class="qtimer" aria-hidden="true"><i id="qtBar"></i></div>${stairsHTML(run.step)}`;
+  const pick = askQuestion($("#quiz"), header, item, (ok, xp) => {
+    clearInterval(qTimer);
     C.climbAnswer(run, w, ok);
     run.cur = null;
     run.xp = (run.xp || 0) + xp;
@@ -901,6 +926,17 @@ function drawClimb() {
     }
     save(); head();
   }, "ต่อไป →", () => { if (run.over) climbResult(run); else drawClimb(); });
+  // 10 s per question (13 s for listening), the same as the ranked climb. The clock waits while the learner is elsewhere.
+  const limit = item.t === "listen" ? 13000 : 10000, bar = $("#qtBar");
+  let left = limit, last = Date.now();
+  const tick = () => {
+    const now = Date.now(), dt = now - last; last = now;
+    if (current === "quiz" && !document.hidden && $("#sheet").hidden) left -= dt;
+    bar.style.width = Math.max(0, left / limit * 100) + "%";
+    bar.classList.toggle("low", left < 3000);
+    if (left <= 0) { clearInterval(qTimer); pick(-1); }
+  };
+  tick(); qTimer = setInterval(tick, 100);
 }
 function climbResult(run) {
   const { newRecord } = run.result;
@@ -956,6 +992,7 @@ function spDraw() {
   const w = spList[si];
   if (spRound && spRound.wordId !== w.id) spCancel();
   if (clip && clip.wordId !== w.id) clipDrop();
+  warmClips([0, 1, 2].map(k => spList[(si + k) % spList.length].en));
   $("#spEmo").textContent = w.emo;
   $("#spWord").textContent = w.en; $("#spWord").lang = "en";
   $("#spMean").textContent = w.th;
@@ -970,6 +1007,7 @@ function spDraw() {
     $("#spScore").textContent = `พูดผ่านแล้ว ${Object.keys(state.spoken).length} คำ`;
   }
   $("#spHeard").textContent = ""; $("#spFb").textContent = ""; $("#spSelf").hidden = !!SR && !srBroken;
+  $("#spNoScore").hidden = !!SR && !srBroken;   // no automatic stars on this device: say so up front
   $("#spAgain").textContent = micOk() ? "ลองอีกครั้ง" : "🔊 ฟังอีกครั้ง";
 }
 // wordId: the word the learner was practising; a result for any other word is dropped.
@@ -1145,7 +1183,7 @@ $("#spMic").onclick = () => {
   const round = spRound = { wordId: w.id, rec: r };
   const mine = () => spRound === round;
   btn.classList.add("live"); lab.textContent = r ? "กำลังฟัง… พูดเลย (กดอีกครั้งเพื่อหยุด)" : "กำลังอัด… พูดเลย (กดอีกครั้งเพื่อหยุด)";
-  if (!r) { $("#spFb").textContent = "พูดตามดังๆ แล้วกด ▶ ฟังเสียงฉัน เพื่อเทียบ จากนั้นประเมินตัวเอง"; $("#spSelf").hidden = false; }
+  if (!r) { $("#spFb").textContent = "พูดตามดังๆ แล้วกด 🔁 เทียบกับต้นแบบ จากนั้นประเมินตัวเอง (เครื่องนี้ไม่มีคะแนนดาวอัตโนมัติ)"; $("#spSelf").hidden = false; }
   else {
     r.lang = "en-US"; r.maxAlternatives = 3; r.interimResults = false;
     r.onresult = e => {
@@ -1162,7 +1200,7 @@ $("#spMic").onclick = () => {
     r.onerror = e => {
       if (!mine()) return;
       if (!e || e.error !== "no-speech") { srBroken = true; round.srFailed = true; }
-      $("#spFb").textContent = "ตรวจเสียงไม่ได้ ลองพูดตามแล้วประเมินตัวเองแทน"; $("#spSelf").hidden = false;
+      $("#spFb").textContent = "ตรวจเสียงไม่ได้ในตอนนี้ ลองพูดตามแล้วประเมินตัวเองแทน"; $("#spSelf").hidden = false; $("#spNoScore").hidden = false;
     };
     r.onend = () => {
       if (!mine()) return;
@@ -1189,7 +1227,7 @@ $("#spCompare").onclick = () => {
 };
 $("#spNote").textContent = SR
   ? "ระบบตรวจเสียงใช้ไมโครโฟนของเบราว์เซอร์ (แนะนำ Chrome) ถ้าใช้ไม่ได้จะเปลี่ยนเป็นประเมินตัวเอง"
-  : "เครื่องนี้ไม่รองรับการตรวจเสียงพูด ฟังตัวอย่าง พูดตาม แล้วกดประเมินตัวเองได้เลย";
+  : "เครื่องนี้ไม่รองรับการตรวจเสียงพูด จึงไม่มีคะแนนดาว ฟังตัวอย่าง พูดตาม แล้วกดประเมินตัวเองได้เลย";
 
 /* ---------- stats ---------- */
 function stats() {

@@ -394,6 +394,8 @@ body.on-home .hd{padding-bottom:18px}
 .wel h2{font-size:28px;line-height:1.25}
 .wel p{color:#d8e0ff;font-size:17px;max-width:340px;margin:12px auto 0}
 .wel .nw{display:inline-block}
+.noscore{background:color-mix(in srgb,var(--sun) 16%,var(--card));border:1.5px solid color-mix(in srgb,var(--sun) 55%,var(--line));border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.5;text-align:left;margin:6px 0 12px}
+.noscore b{display:block;margin-bottom:2px}
 .steps{background:rgba(255,255,255,.12);border-radius:18px;padding:14px 16px;text-align:left;margin-top:18px;font-size:16px;max-width:340px}
 .steps ol{margin:0;padding-left:20px}.steps li{margin:4px 0}
 /* page marker = a little staircase; the climber stands on this screen's step and hops up on "next" */
@@ -619,6 +621,7 @@ body.on-home .hd{padding-bottom:18px}
           <button class="btn btn-soft" id="spPlay"><svg><use href="#i-speaker"/></svg>ฟังเสียง</button>
           <button class="btn btn-soft" id="spSlow">🐢 ฟังช้าๆ</button>
         </div>
+        <div class="noscore" id="spNoScore" hidden role="note"><b>เครื่องนี้ให้คะแนนอัตโนมัติไม่ได้</b> เพราะ iPhone และ Safari ยังไม่รองรับการตรวจเสียงพูด (Chrome บน Android และคอมพิวเตอร์ได้คะแนนดาว) ที่นี่ให้ฟังตัวอย่าง พูดตาม แล้วกด "เทียบกับต้นแบบ" ฟังเสียงตัวเองเทียบกัน</div>
         <button class="mic" id="spMic" aria-label="กดแล้วพูด"><svg><use href="#i-mic"/></svg></button>
         <div class="heard" id="spMicLabel">กดแล้วพูดคำนี้</div>
         <div class="heard" id="spHeard"></div>

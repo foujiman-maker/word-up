@@ -287,3 +287,22 @@ test("no mic at all: the button says it only listens again, and why the mic is o
   await expect(page.locator("#spAgain")).toHaveText(/ฟังอีกครั้ง/);
   await expect(page.locator("#spFb")).toContainText("ไมค์");
 });
+
+test("no speech check: a visible notice says why there are no stars and what to do instead", async ({ page }) => {
+  await fakeMic(page, { noSR: true });
+  await openWelcomed(page);
+  await toSpeak(page);
+  const note = page.locator("#spNoScore");
+  await expect(note).toBeVisible();
+  await expect(note).toContainText("ให้คะแนนอัตโนมัติไม่ได้");
+  await expect(note).toContainText("iPhone");
+  await expect(note).toContainText("Chrome");
+  await expect(page.locator("#spSelf")).toBeVisible();   // self-check stays available
+});
+
+test("with a speech check there is no such notice", async ({ page }) => {
+  await fakeMic(page);
+  await openWelcomed(page);
+  await toSpeak(page);
+  await expect(page.locator("#spNoScore")).toBeHidden();
+});

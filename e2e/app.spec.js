@@ -207,3 +207,51 @@ test("theme setting switches dark/light/system and survives a reload", async ({ 
   await page.locator('#setTheme button[data-v="system"]').click();
   await expect(html).not.toHaveAttribute("data-theme", /.*/);
 });
+
+test.describe("practice climb countdown", () => {
+  async function startPractice(page) {
+    await page.clock.install();
+    await openWelcomed(page);
+    await page.getByRole("tab", { name: "แบบทดสอบ" }).click();
+    await page.locator("#climbGo").click();
+  }
+
+  test("each question has a 10 s bar that drains and flags the last 3 s", async ({ page }) => {
+    await startPractice(page);
+    const bar = page.locator("#quiz #qtBar");
+    await expect(bar).toBeVisible();
+    await expect.poll(() => bar.evaluate(e => parseFloat(e.style.width))).toBeGreaterThan(95);
+    await page.clock.runFor(5200);
+    const half = await bar.evaluate(e => parseFloat(e.style.width));
+    expect(half).toBeGreaterThan(40); expect(half).toBeLessThan(60);
+    await page.clock.runFor(2500);
+    await expect(bar).toHaveClass(/low/);
+  });
+
+  test("running out of time counts as a miss and shows the answer; the bar stops when answered", async ({ page }) => {
+    await startPractice(page);
+    const quiz = page.locator("#quiz");
+    await page.clock.runFor(10500);
+    await expect(quiz.locator(".fb .bad")).toHaveText("หมดเวลา");
+    await expect(quiz.locator(".opts button.r")).toHaveCount(1);
+    await quiz.locator(".qnext button").click();
+    await expect(quiz.locator(".climb-bar span").first()).toHaveText("❤️❤️🤍");
+    // a new question starts with a full bar; answering stops it
+    await answerCorrectly(page, quiz);
+    const w = await quiz.locator("#qtBar").evaluate(e => e.style.width);
+    await page.clock.runFor(6000);
+    expect(await quiz.locator("#qtBar").evaluate(e => e.style.width)).toBe(w);
+    await expect(quiz.locator(".fb .good")).toBeVisible();
+  });
+
+  test("the clock waits while the learner is on another tab", async ({ page }) => {
+    await startPractice(page);
+    await page.clock.runFor(4000);
+    await page.getByRole("tab", { name: "หน้าหลัก" }).click();
+    await page.clock.runFor(20000);
+    await page.getByRole("tab", { name: "แบบทดสอบ" }).click();
+    await expect(page.locator("#quiz .fb .bad")).toHaveCount(0);
+    const w = await page.locator("#quiz #qtBar").evaluate(e => parseFloat(e.style.width));
+    expect(w).toBeGreaterThan(45);
+  });
+});

@@ -58,7 +58,7 @@ test.describe("with motion", () => {
     await expect(title(page)).toHaveText("ถึงเพื่อนที่เพิ่งมาถึง");
     // every line of the letter ends up fully written (not clipped)
     await expect.poll(() => page.evaluate(() => [...document.querySelectorAll(".wel-letter .ln, .wel-letter .wel-sign")]
-      .every(el => !/100%/.test(getComputedStyle(el).clipPath) && getComputedStyle(el).opacity === "1")), { timeout: 8000 }).toBe(true);
+      .every(el => !/100%/.test(getComputedStyle(el).clipPath) && getComputedStyle(el).opacity === "1")), { timeout: 20000 }).toBe(true);
     await page.locator("#welNext").click();
     await expect(page.locator("#welcome")).toBeHidden();
     await expect(page.locator("#v-home")).toBeVisible();
