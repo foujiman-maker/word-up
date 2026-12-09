@@ -7,11 +7,11 @@ const lesson = n => D.lessons.find(L => L.lesson === n);
 test("first visit shows the welcome screens; skipping lands on home and is remembered", async ({ page }) => {
   await openFresh(page);
   await expect(page.locator("#welcome")).toBeVisible();
-  await expect(page.locator("#welBody h2")).toHaveText("ยินดีต้อนรับสู่ Word Up");
-  await expect(page.locator("#welBody")).toContainText(`${D.W.length} คำ`);
+  await expect(page.locator("#welBody h2")).toHaveText("สวัสดี ยินดีที่ได้รู้จักนะ");
+  await expect(page.locator("#welBody")).toContainText("นักศึกษาสามคน");
 
   await page.locator("#welNext").click();
-  await expect(page.locator("#welBody h2")).toHaveText("เรียนทีละบท บทละ 10 คำ");
+  await expect(page.locator("#welBody h2")).toHaveText("วันละนิด ทีละ 10 คำ");
   await page.locator("#welSkip").click();
 
   await expect(page.locator("#welcome")).toBeHidden();
@@ -21,6 +21,29 @@ test("first visit shows the welcome screens; skipping lands on home and is remem
   await page.reload();
   await expect(page.locator("#boot")).toBeHidden();
   await expect(page.locator("#welcome")).toBeHidden();
+});
+
+test("welcome tells the makers' story, climbs a step per screen and ends with their letter", async ({ page }) => {
+  await openFresh(page);
+  const titles = [];
+  for (let i = 0; i < 8; i++) {
+    const h = await page.locator("#welBody h2").textContent();
+    titles.push(h);
+    // the climber stands on the step for this screen
+    await expect(page.locator("#welcome .dots i").nth(i)).toHaveClass(/on/);
+    await expect(page.locator("#welcome .dots i.on img")).toHaveCount(1);
+    if (await page.locator("#welNext").textContent() === "เริ่มปีนกันเลย") break;
+    await page.locator("#welNext").click();
+  }
+  expect(titles.slice(0, 3)).toEqual(["สวัสดี ยินดีที่ได้รู้จักนะ", "วันละนิด ทีละ 10 คำ", "นี่คือเพื่อนร่วมปีนของคุณ"]);
+  expect(titles[titles.length - 1]).toBe("ถึงเพื่อนที่เพิ่งมาถึง");
+  await expect(page.locator("#welBody .wel-letter")).toContainText("จากเราสามคน");
+  await expect(page.locator("#welSkip")).toHaveCount(0);
+  // no fixed word count anywhere: the list keeps growing
+  for (const t of titles) expect(t).not.toMatch(/\d{3} คำ/);
+  await page.locator("#welNext").click();
+  await expect(page.locator("#welcome")).toBeHidden();
+  await expect(page.locator("#v-home")).toBeVisible();
 });
 
 test("lesson 1 flashcards: flip to see the meaning, rate all 10 words", async ({ page }) => {

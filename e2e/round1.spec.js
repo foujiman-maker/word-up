@@ -125,7 +125,7 @@ test("confirm sheets: skip-level and reset work by keyboard", async ({ page }) =
 test("welcome is a named dialog; Escape keeps it, skip closes it", async ({ page }) => {
   const { openFresh } = require("./helpers");
   await openFresh(page);
-  await expect(page.getByRole("dialog", { name: "ยินดีต้อนรับสู่ Word Up" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "สวัสดี ยินดีที่ได้รู้จักนะ" })).toBeVisible();
   await expect(page.locator("main")).toHaveAttribute("inert", "");
   await expect(page.locator("#welNext")).toBeFocused();   // panel 1 has an svg logo before the button
   await page.keyboard.press("Tab");

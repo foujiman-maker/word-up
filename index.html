@@ -358,18 +358,104 @@ body.on-home .hd{padding-bottom:18px}
 .field{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;min-height:48px}
 .preview{width:100%;border-radius:16px;box-shadow:var(--shadow2);margin-top:12px;display:block;aspect-ratio:1080/1350;background:var(--bg)}
 
-#welcome{align-items:stretch;background:var(--band)}
-.wel{width:100%;max-width:520px;display:flex;flex-direction:column;color:#fff;padding:calc(30px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom))}
+#welcome{align-items:stretch;background:var(--band);overflow:hidden}
+/* soft colour blobs behind the welcome screens; they drift a little with each screen (--s = screen index) */
+.wel-bg{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.wel-bg i{position:absolute;border-radius:50%;filter:blur(46px)}
+.wel-bg i:nth-child(1){width:320px;height:320px;left:-120px;top:-90px;background:#5b7bff;opacity:.6;transform:translate(calc(var(--s,0)*55px),calc(var(--s,0)*80px))}
+.wel-bg i:nth-child(2){width:240px;height:240px;right:-110px;top:28%;background:#ffd23f;opacity:.25;transform:translate(calc(var(--s,0)*-28px),calc(var(--s,0)*-46px))}
+.wel-bg i:nth-child(3){width:300px;height:300px;left:8%;bottom:-170px;background:#9b7bff;opacity:.45;transform:translate(calc(var(--s,0)*36px),calc(var(--s,0)*-18px)) scale(calc(1 + var(--s,0)*.08))}
+.wel{position:relative;z-index:1;touch-action:pan-y;-webkit-user-select:none;user-select:none;width:100%;max-width:520px;display:flex;flex-direction:column;color:#fff;padding:calc(30px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom))}
+.wel-panel img{-webkit-user-drag:none;pointer-events:none}
 .wel-panel{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
-.wel-art{width:150px;height:150px;border-radius:40px;background:rgba(255,255,255,.14);display:grid;place-items:center;font-size:72px;margin-bottom:26px}
+.wel-art{width:150px;height:150px;border-radius:40px;background:rgba(255,255,255,.14);display:grid;place-items:center;font-size:72px}
+.wel-art-wrap{display:flex;justify-content:center;width:100%;margin-bottom:22px}
+.wel-stage{position:relative;width:100%;max-width:340px;min-height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.wel-chip{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);color:#fff;font-size:13px;font-weight:600;letter-spacing:.2px;padding:5px 11px;border-radius:999px}
+.wel-art.shine{position:relative;overflow:hidden;box-shadow:0 14px 30px rgba(0,0,30,.28)}
+.wel-art.plain{background:none;overflow:visible}
+.wel-art.plain>*{grid-area:1/1}
+.wel-deck,.wel-flip{width:110px;height:140px;border-radius:16px}
+.wel-deck{background:rgba(255,255,255,.3);transform:rotate(8deg) translate(12px,4px)}
+.wel-flip{position:relative;perspective:700px}
+.wel-flip-in{position:absolute;inset:0;transform-style:preserve-3d;transform:rotate(-6deg)}
+.wel-face{position:absolute;inset:0;border-radius:16px;background:#fff;color:#1b2340;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 8px 0 rgba(0,0,0,.15)}
+.wel-face.back{transform:rotateY(180deg);background:var(--sun)}
+.wel-face b{font-size:26px}.wel-face small{font-size:14px;color:#5a6488}.wel-face.back small{color:#6b5410}
+.wel-grow{width:160px;height:160px}
+.wel-grow img{width:150px;height:150px;object-fit:contain}
+.wel-grow img:not(:first-child){opacity:0}
+.wel-grow-labels{display:flex;gap:6px;margin-top:8px}
+.wel-grow-labels span{font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.14);color:#fff}
+.wel-grow-labels span:first-child{background:var(--sun);color:#1b2340}
+.wel-phone{display:inline-block}
 .wel-art svg{width:110px;height:110px}
 .wel-art .wel-logo{width:150px;height:150px;border-radius:40px;display:block}
 .wel h2{font-size:28px;line-height:1.25}
 .wel p{color:#d8e0ff;font-size:17px;max-width:340px;margin:12px auto 0}
+.wel .nw{display:inline-block}
 .steps{background:rgba(255,255,255,.12);border-radius:18px;padding:14px 16px;text-align:left;margin-top:18px;font-size:16px;max-width:340px}
 .steps ol{margin:0;padding-left:20px}.steps li{margin:4px 0}
-.dots{display:flex;justify-content:center;gap:8px;margin:18px 0}
-.dots i{width:8px;height:8px;border-radius:999px;background:rgba(255,255,255,.35);transition:all .25s}.dots i.on{width:24px;background:var(--sun)}
+/* page marker = a little staircase; the climber stands on this screen's step and hops up on "next" */
+.dots{display:flex;justify-content:center;align-items:flex-end;gap:4px;margin:10px 0 16px;padding-top:32px}
+.dots i{position:relative;width:30px;height:var(--h,8px);border-radius:6px 6px 3px 3px;background:rgba(255,255,255,.28);transition:background .25s}
+.dots i.on{background:var(--sun)}
+.dots i img{position:absolute;left:0;bottom:100%;width:30px;height:30px;object-fit:contain;margin-bottom:-2px}
+@media (prefers-reduced-motion:no-preference){.dots i.up img{animation:climbUp .62s cubic-bezier(.3,.7,.4,1) both}}
+.wel-letter{position:relative;background:#fff8e7;color:#3a2f1c;border-radius:22px;padding:34px 24px 26px;max-width:380px;text-align:left;box-shadow:0 10px 0 rgba(0,0,0,.18);transform:rotate(-1deg)}
+.wel .wel-letter h2{font-size:24px;color:#3a2f1c}
+.wel .wel-letter p{color:#5b4a2c;font-size:17px;line-height:1.7;max-width:none;margin:12px 0 0}
+.wel .wel-letter .wel-sign{text-align:right;font-weight:700;color:#3a2f1c;margin-top:18px}
+.wel-heart{position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-size:40px}
+.wel-letter .ln{display:block}
+.wel-sign svg{display:block;width:140px;height:12px;margin:2px 0 0 auto}
+.wel-sign path{fill:none;stroke:#f0b400;stroke-width:3;stroke-linecap:round;stroke-dasharray:160}
+
+/* welcome motion — only when the user hasn't asked for less; every end state equals the still layout above */
+@media (prefers-reduced-motion:no-preference){
+  .wel-bg i{transition:transform 1.4s cubic-bezier(.3,.7,.3,1)}
+  .wel-panel>*{animation:welIn .6s var(--spring) calc(var(--d,0)*75ms) both}
+  .wel-panel.fwd>*{animation-name:welInF}
+  .wel-panel.back>*{animation-name:welInB}
+  .wel-panel.out-fwd{animation:welOutF .16s ease-in both}
+  .wel-panel.out-back{animation:welOutB .16s ease-in both}
+  /* screen 1: words float around the logo; the logo bobs and a light sweeps across it */
+  .wel-chip{animation:chipIn .5s var(--spring) calc(.25s + var(--i)*90ms) both,chipFloat 5s ease-in-out calc(var(--i)*-.9s) infinite}
+  .wel-art.shine{animation:logoFloat 4.5s ease-in-out .8s infinite}
+  .wel-art.shine::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);transform:translateX(-130%);animation:logoShine 5s ease-in-out .7s infinite}
+  /* screen 2: the card flips by itself, word then meaning */
+  .wel-flip-in{animation:flipLoop 4.2s cubic-bezier(.5,0,.3,1) .9s infinite}
+  .wel-deck{animation:deckIn .6s var(--spring) .2s both}
+  /* screen 3: paper -> notebook -> book -> golden, 2s each */
+  .wel-grow img,.wel-grow img:not(:first-child){opacity:0;animation:growCycle 8s calc(var(--i)*2s - 7.6s) infinite}
+  .wel-grow-labels span,.wel-grow-labels span:first-child{background:rgba(255,255,255,.14);color:#fff;animation:labelCycle 8s calc(var(--i)*2s - 7.6s) infinite}
+  .wel-phone{animation:bob 2.4s ease-in-out infinite}
+  /* the letter: lands, then writes itself line by line and gets signed */
+  .wel .wel-panel>.wel-letter{animation:letterIn .75s var(--spring) both}
+  .wel-heart{animation:heartBeat 1.6s ease-in-out .9s infinite}
+  .wel-letter .ln{animation:write .9s ease-out calc(.6s + var(--i)*.75s) both}
+  .wel-letter .wel-sign{animation:signIn .5s ease-out calc(.6s + var(--i)*.75s) both}
+  .wel-sign path{animation:draw .9s ease-out calc(.85s + var(--i)*.75s) both}
+}
+@keyframes welIn{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes welInF{from{opacity:0;transform:translateX(56px)}to{opacity:1;transform:none}}
+@keyframes welInB{from{opacity:0;transform:translateX(-56px)}to{opacity:1;transform:none}}
+@keyframes welOutF{to{opacity:0;transform:translateX(-36px)}}
+@keyframes welOutB{to{opacity:0;transform:translateX(36px)}}
+@keyframes chipIn{from{opacity:0;scale:.3}to{opacity:1;scale:1}}
+@keyframes chipFloat{0%,100%{translate:0 0}50%{translate:0 -9px}}
+@keyframes logoFloat{0%,100%{translate:0 0}50%{translate:0 -7px}}
+@keyframes logoShine{0%{transform:translateX(-130%)}28%,100%{transform:translateX(130%)}}
+@keyframes flipLoop{0%,30%{transform:rotate(-6deg) rotateY(0)}45%,80%{transform:rotate(-6deg) rotateY(180deg)}95%,100%{transform:rotate(-6deg) rotateY(360deg)}}
+@keyframes deckIn{from{transform:rotate(0) translate(0,0);opacity:0}to{transform:rotate(8deg) translate(12px,4px);opacity:1}}
+@keyframes growCycle{0%{opacity:0;transform:scale(.55) translateY(14px)}5%{opacity:1;transform:scale(1.1)}8%,22%{opacity:1;transform:none}25%,100%{opacity:0;transform:scale(.9)}}
+@keyframes labelCycle{0%,24%{background:var(--sun);color:#1b2340}25%,100%{background:rgba(255,255,255,.14);color:#fff}}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-8px) rotate(4deg)}}
+@keyframes letterIn{from{opacity:0;transform:translateY(60px) rotate(-6deg) scale(.88)}to{opacity:1;transform:rotate(-1deg)}}
+@keyframes heartBeat{0%,40%,100%{transform:translateX(-50%) scale(1)}10%,30%{transform:translateX(-50%) scale(1.22)}20%{transform:translateX(-50%) scale(1.05)}}
+@keyframes write{from{clip-path:inset(0 100% 0 0);opacity:.4}to{clip-path:inset(0 0 0 0);opacity:1}}
+@keyframes signIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes draw{from{stroke-dashoffset:160}to{stroke-dashoffset:0}}
 .wel .btn-main{flex:none;background:var(--sun);color:#1b2340;box-shadow:0 4px 0 #c9a21c;width:100%}
 .wel .skip{flex:none;color:#d8e0ff;margin-top:6px;width:100%}
 .inst{display:inline-flex;align-items:center;gap:6px;margin-top:16px;background:#fff;color:var(--blue);font-weight:600;border-radius:14px;padding:10px 18px}
@@ -603,7 +689,7 @@ body.on-home .hd{padding-bottom:18px}
   </div></nav>
 </div>
 
-<div class="overlay" id="welcome" hidden><div class="wel" id="welBody" role="dialog" aria-modal="true" aria-labelledby="welTitle"></div></div>
+<div class="overlay" id="welcome" hidden><div class="wel-bg" aria-hidden="true"><i></i><i></i><i></i></div><div class="wel" id="welBody" role="dialog" aria-modal="true" aria-labelledby="welTitle"></div></div>
 
 <div class="overlay" id="shareSheet" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
   <h3 id="shareTitle">แชร์ความคืบหน้า</h3>

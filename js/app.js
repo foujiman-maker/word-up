@@ -1390,29 +1390,81 @@ function showInstallSheet() {
 }
 
 /* ---------- welcome ---------- */
-let wi = 0;
+let wi = 0, welPrev = 0;
+// The makers' story: who we are, what the app does, the climbing buddy, (install), then a letter from us.
+// No fixed word count here: the word list keeps growing.
+// Thai has no spaces between words, so the browser may break mid-word.
+// "|" marks a break point between phrases (no space); each phrase stays whole.
+const thWrap = s => s.split("<br>").map(l => l.split(" ").map(w => w.split("|").map(x => `<span class="nw">${x}</span>`).join("")).join(" ")).join("<br>");
+// Panel art. Each is still and complete on its own; the motion (index.html, "welcome motion") only plays on top.
+const WEL_WORDS = [["hello", 8, 18], ["friend", 74, 8], ["climb", 84, 62], ["dream", 4, 70], ["together", 80, 94], ["word", 30, 2]];
+const WEL_ART_HELLO = `<div class="wel-stage">${WEL_WORDS.map(([w, x, y], i) => `<span class="wel-chip" style="--x:${x}%;--y:${y}%;--i:${i}">${w}</span>`).join("")}
+  <div class="wel-art shine"><img class="wel-logo" src="./icons/icon-512.png" alt=""></div></div>`;
+const WEL_ART_CARD = `<div class="wel-stage"><div class="wel-art plain"><span class="wel-deck"></span><span class="wel-flip"><span class="wel-flip-in">
+  <span class="wel-face"><b>climb</b><small>/klaɪm/</small></span><span class="wel-face back"><b>ปีน</b><small>คำกริยา</small></span></span></span></div></div>`;
+const WEL_STAGES = [["climber", "กระดาษ"], ["stage-notebook", "สมุด"], ["stage-book", "หนังสือ"], ["stage-golden", "ทองคำ"]];
+const WEL_ART_GROW = `<div class="wel-stage"><div class="wel-art plain wel-grow">${WEL_STAGES.map(([f], i) => `<img src="./icons/${f}.webp" alt="" style="--i:${i}">`).join("")}</div>
+  <div class="wel-grow-labels">${WEL_STAGES.map(([, n], i) => `<span style="--i:${i}">${n}</span>`).join("")}</div></div>`;
 function welcomePanels() {
   const h = installHint();
-  const third = h === "installed"
-    ? { art: "🚀", t: "พร้อมแล้ว!", p: "เรียนวันละบท ทำครบเป้าทุกวัน แล้วดูความคืบหน้าในหน้าสถิติ" }
-    : { art: "📲", t: "ติดตั้งไว้บนมือถือ", p: "เปิดได้เหมือนแอป เต็มจอ และใช้ได้แม้ไม่มีเน็ต",
-        extra: h === "android" ? `<button class="inst" id="welInstall">ติดตั้งแอป</button>` : h === "ios" ? IOS_STEPS : h === "inapp" ? INAPP_STEPS : OTHER_STEPS };
-  return [
-    { art: `<img class="wel-logo" src="./icons/icon-512.png" alt="">`, t: "ยินดีต้อนรับสู่ Word Up", p: `ฝึกคำศัพท์ภาษาอังกฤษ ${W.length} คำ ทีละบท สนุก ง่าย ทำได้ทุกที่` },
-    { art: "🃏", t: "เรียนทีละบท บทละ 10 คำ", p: "พลิกบัตรคำ ฝึกพูด แล้วสอบท้ายบทให้ผ่านเพื่อเปิดบทต่อไป รู้แล้วก็สอบข้ามระดับได้เลย" },
-    third
+  const ps = [
+    { art: WEL_ART_HELLO, raw: true, t: "สวัสดี ยินดีที่ได้รู้จักนะ",
+      p: "Word Up เริ่มจาก|นักศึกษาสามคน ที่ไม่ได้|เก่งภาษาอังกฤษ|มาตั้งแต่แรก<br>เราแค่|อยากเก่งขึ้น และคิดว่า|ถ้ามีเพื่อน|ฝึกไปด้วยกัน คงไม่เหนื่อย|เท่าทำคนเดียว" },
+    { art: WEL_ART_CARD, raw: true, t: "วันละนิด ทีละ 10 คำ",
+      p: "พลิกบัตร ฟังเสียง พูดตาม แล้ว|สอบให้ผ่าน|เพื่อไปบทต่อไป<br>ไม่ต้องรีบ ค่อยๆ|ปีนทีละขั้น แล้ว|คำศัพท์ใหม่|จะตามมา|ให้ปีนต่อเรื่อยๆ" },
+    { art: WEL_ART_GROW, raw: true, t: "นี่คือเพื่อนร่วมปีนของคุณ",
+      p: "เขาโตขึ้น|ทุกครั้ง|ที่คุณเก่งขึ้น จาก|กระดาษแผ่นเดียว เป็นสมุด เป็นหนังสือ จนเป็น|หนังสือทองคำ<br>เก็บ EXP ปลด|ของแต่งตัว แล้ว|ไปให้สุดบันได|ด้วยกัน" }
   ];
+  if (h !== "installed") ps.push({ art: `<span class="wel-phone">📲</span>`, t: "ติดตั้งไว้บนมือถือ", p: "เปิดได้เหมือนแอป เต็มจอ และใช้ได้แม้ไม่มีเน็ต",
+    extra: h === "android" ? `<button class="inst" id="welInstall">ติดตั้งแอป</button>` : h === "ios" ? IOS_STEPS : h === "inapp" ? INAPP_STEPS : OTHER_STEPS });
+  ps.push({ letter: true, t: "ถึงเพื่อนที่เพิ่งมาถึง",
+    p: "เราทำแอปนี้|ไม่ได้ตั้งใจจะขาย ใช้ฟรีทุกคำ&nbsp;ทุกบท<br>เพราะสิ่งที่|เราอยากได้จริงๆ คือเพื่อน|ที่จะเก่งขึ้น|ไปพร้อมกัน<br>ขอบคุณ|ที่มาปีนบันได|ด้วยกันนะ" });
+  return ps;
 }
-function showWelcome() {
-  const ps = welcomePanels(), p = ps[wi], last = wi === ps.length - 1;
-  $("#welBody").innerHTML = `<div class="wel-panel"><div class="wel-art" aria-hidden="true">${p.art}</div><h2 id="welTitle">${p.t}</h2><p>${p.p}</p>${p.extra || ""}</div>
-    <div class="dots" aria-hidden="true">${ps.map((_, i) => `<i class="${i === wi ? "on" : ""}"></i>`).join("")}</div>
-    <button class="btn btn-main" id="welNext">${last ? "เริ่มเลย" : "ถัดไป"}</button>
+let welBusy = false;
+// Move to screen n. With motion, the old screen slides out first (160ms), then the new one comes in.
+function welGo(n) {
+  const ps = welcomePanels();
+  if (welBusy || n < 0 || n >= ps.length || n === wi) return;
+  const dir = n > wi ? "fwd" : "back", old = $("#welBody .wel-panel");
+  wi = n; buzz(8);
+  if (reduced() || !old) { showWelcome(dir); return; }
+  welBusy = true;
+  old.classList.add("out-" + dir);
+  setTimeout(() => { welBusy = false; showWelcome(dir); }, 160);
+}
+function showWelcome(dir = "") {
+  const ps = welcomePanels(), p = ps[wi], last = wi === ps.length - 1, up = wi > welPrev;
+  welPrev = wi;
+  const d = (k, cls = "") => `class="${cls}" style="--d:${k}"`;
+  let panel;
+  if (p.letter) {
+    const lines = p.p.split("<br>");
+    panel = `<div class="wel-panel ${dir}"><div ${d(0, "wel-letter")}><span class="wel-heart" aria-hidden="true">💛</span><h2 id="welTitle">${p.t}</h2>
+      <p>${lines.map((l, i) => `<span class="ln" style="--i:${i}">${thWrap(l)}</span>`).join("")}</p>
+      <p class="wel-sign" style="--i:${lines.length}">— จากเราสามคน<svg viewBox="0 0 140 12" aria-hidden="true"><path d="M3 8 C 30 2, 55 11, 80 6 S 125 3, 137 7"/></svg></p></div></div>`;
+  } else {
+    const art = p.raw ? p.art : `<div class="wel-art">${p.art}</div>`;
+    panel = `<div class="wel-panel ${dir}"><div ${d(0, "wel-art-wrap")} aria-hidden="true">${art}</div><h2 id="welTitle" ${d(1)}>${p.t}</h2><p ${d(2)}>${thWrap(p.p)}</p>${p.extra ? `<div ${d(3)}>${p.extra}</div>` : ""}</div>`;
+  }
+  $("#welcome").style.setProperty("--s", wi);
+  $("#welBody").innerHTML = `${panel}
+    <div class="dots" aria-hidden="true">${ps.map((_, i) => `<i style="--h:${8 + 7 * i}px" class="${i === wi ? "on" + (up ? " up" : "") : ""}">${i === wi ? `<img src="./icons/climber.webp" alt="">` : ""}</i>`).join("")}</div>
+    <button class="btn btn-main" id="welNext">${last ? "เริ่มปีนกันเลย" : "ถัดไป"}</button>
     ${last ? "" : `<button class="skip" id="welSkip">ข้าม</button>`}`;
   openDialog($("#welcome"), { cancellable: false });
-  $("#welNext").onclick = () => { if (last) finishWelcome(); else { wi++; showWelcome(); } };
+  $("#welNext").onclick = () => { if (last) { celebrate(); finishWelcome(); } else welGo(wi + 1); };
   if (!last) $("#welSkip").onclick = finishWelcome;
   const ib = $("#welInstall"); if (ib) ib.onclick = async () => { await promptInstall(); showWelcome(); };
+  // swipe between screens: left = next, right = back (a short drag doesn't count)
+  const body = $("#welBody");
+  body.onpointerdown = e => { if (e.target.closest("button, a")) { body._sx = null; return; } body._sx = e.clientX; body._sy = e.clientY; };
+  body.onpointercancel = () => { body._sx = null; };
+  body.onpointerup = e => {
+    if (body._sx == null) return;
+    const dx = e.clientX - body._sx, dy = e.clientY - body._sy; body._sx = null;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) welGo(wi + (dx < 0 ? 1 : -1));
+  };
 }
 function finishWelcome() { state.welcomed = true; save(); closeDialog($("#welcome")); if (D) { go("home"); openLinked(); } }
 
