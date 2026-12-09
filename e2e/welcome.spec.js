@@ -53,7 +53,9 @@ test.describe("with motion", () => {
       await expect.poll(() => page.evaluate(() => [...document.querySelectorAll("#welBody .wel-panel > *")]
         .every(el => getComputedStyle(el).opacity === "1")), { timeout: 3000 }).toBe(true);
       if (await page.locator("#welNext").textContent() === "เริ่มปีนกันเลย") break;
+      const was = await title(page).textContent();
       await page.locator("#welNext").click();
+      await expect(title(page)).not.toHaveText(was);   // wait for the screen to change: a click during the swap is ignored
     }
     await expect(title(page)).toHaveText("ถึงเพื่อนที่เพิ่งมาถึง");
     // every line of the letter ends up fully written (not clipped)

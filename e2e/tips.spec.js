@@ -35,7 +35,7 @@ test("the first lesson chain: start -> 3 steps -> flip the card", async ({ page 
   await expect(tip(page)).toContainText("เริ่มจากตรงนี้");
   await page.locator("#homeGo").click();                       // tapping what the tip points at also dismisses it
   await expect(tip(page)).toContainText("3 ขั้น");
-  await expect(page.locator("#stCards")).toHaveClass(/gt-on/);
+  await expect(page.locator(".steps3")).toHaveClass(/gt-on/);
   await page.locator("#stCards").click();
   await expect(tip(page)).toContainText("แตะบัตร");
   await page.locator("#card").click();

@@ -1447,7 +1447,7 @@ $("#setReset").onclick = () => {
 const tipsOn = () => !(navigator.webdriver && !read("wordup-tips-test"));
 const TIP_UI = {
   start:  { sel: "#homeGo", text: () => "เริ่มจากตรงนี้เลย 👋 บทแรกใช้เวลาแค่ไม่กี่นาที" },
-  steps:  { sel: "#stCards", text: () => "บทหนึ่งมี 3 ขั้น: บัตรคำ → ฝึกพูด → สอบท้ายบท ผ่านสอบแล้วจะเปิดบทต่อไป เริ่มที่บัตรคำก่อนนะ" },
+  steps:  { sel: ".steps3", text: () => "บทหนึ่งมี 3 ขั้น: บัตรคำ → ฝึกพูด → สอบท้ายบท ผ่านสอบแล้วจะเปิดบทต่อไป เริ่มที่บัตรคำก่อนนะ" },
   card:   { sel: "#card", inside: true,   // the card fills the screen: sit on its upper part so the rating buttons below stay free
     text: () => "แตะบัตรเพื่อดูคำแปลและฟังเสียง แล้วบอกแอปว่าจำได้หรือยัง" },
   xp:     { sel: "#homeMascot", text: () => "ได้ XP แล้ว! XP ทำให้เลเวลขึ้น ตัวการ์ตูนโตขึ้นและได้ของแต่งตัว แตะดูตัวการ์ตูนได้เลย" },
