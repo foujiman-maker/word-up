@@ -181,7 +181,7 @@
   }
 
   const freshToday = () => ({ date: null, cards: {}, quiz: {}, practiced: {}, reviewed: {} });
-  const fresh = () => ({ box: {}, due: {}, days: {}, xp: 0, spoken: {}, phrases: {}, welcomed: false, lastCelebrated: null, done: {}, skipped: {}, today: freshToday(), bonus: { lessons: {}, levels: {} }, climb: { best: 0, ranked: 0, v: 2 }, lvSeen: 1, freezes: 0, freezeLv: 0, frozen: {}, gear: null });
+  const fresh = () => ({ box: {}, due: {}, days: {}, xp: 0, spoken: {}, phrases: {}, welcomed: false, lastCelebrated: null, done: {}, skipped: {}, today: freshToday(), bonus: { lessons: {}, levels: {} }, climb: { best: 0, ranked: 0, v: 2 }, lvSeen: 1, freezes: 0, freezeLv: 0, frozen: {}, gear: null, tips: {} });
   const obj = v => v && typeof v === "object" && !Array.isArray(v) ? v : {};
 
   function migrate(raw) {
@@ -195,7 +195,9 @@
       freezes: Math.min(FREEZE_MAX, int(s.freezes, 0)),
       freezeLv: int(s.freezeLv, Math.floor(lv / 5) * 5),
       frozen: obj(s.frozen),
-      gear: typeof s.gear === "string" && gearOk(s.gear, lv) ? s.gear : null
+      gear: typeof s.gear === "string" && gearOk(s.gear, lv) ? s.gear : null,
+      // saves from before the guide: what they already did counts as seen
+      tips: s.tips === undefined ? seedTips(s) : cleanTips(s.tips)
     });
   }
   function base(s) {
@@ -463,6 +465,42 @@
     return { newRecord };
   }
 
+  /* ---- guided tips: one hint per feature, shown the first time the learner reaches it ---- */
+  // order matters: the first eligible tip of a screen wins
+  const TIP_IDS = ["start", "steps", "card", "xp", "streak", "speak", "climb", "backup"];
+  const TIP_FLAGS = TIP_IDS.concat("off");
+  function cleanTips(t) { const o = {}; for (const k of TIP_FLAGS) if (obj(t)[k] === true) o[k] = true; return o; }
+  function seedTips(s) {
+    s = obj(s);
+    const has = v => Object.keys(obj(v)).length > 0, played = s.xp > 0 || has(s.box), o = {};
+    if (played) { o.start = true; o.xp = true; }
+    if (has(s.box) || has(s.done)) o.steps = true;
+    if (has(s.box)) o.card = true;
+    if (has(s.days)) o.streak = true;
+    if (has(s.spoken)) o.speak = true;
+    if (obj(s.climb).best > 0 || obj(s.climb).ranked > 0) o.climb = true;
+    return o;
+  }
+  function seeTip(state, id) { if (TIP_FLAGS.includes(id)) state.tips[id] = true; }
+  function resetTips(state) { state.tips = {}; }
+  // the tip to show on this screen now, or null
+  function nextTip(state, view) {
+    const t = state.tips;
+    if (t.off) return null;
+    const days = Object.keys(state.days).length, played = state.xp > 0 || Object.keys(state.box).length > 0;
+    const ok = {
+      start: view === "home" && !played,
+      steps: view === "lesson",
+      card: view === "cards",
+      xp: view === "home" && state.xp > 0,
+      streak: view === "home" && days >= 1 && t.xp === true,
+      speak: view === "speak",
+      climb: view === "quiz",
+      backup: view === "home" && days >= 3 && t.streak === true
+    };
+    return TIP_IDS.find(id => ok[id] && !t[id]) || null;
+  }
+
   /* ---- backup file: progress + settings as one JSON file (never includes the leaderboard device id) ---- */
   const BACKUP_MAX = 2 * 1024 * 1024;
   const backupName = (d = new Date()) => "word-up-" + dkey(d) + ".json";
@@ -484,5 +522,5 @@
     } };
   }
 
-  return { BACKUP_MAX, backupName, exportBackup, parseBackup, REVIEW_CAP, REVIEW_DAYS, rateWord, markReviewed, reviewQueue, lessonFromLink, CLIMB_HEARTS, climbTypeEndless, climbBand, climbPool, questionView, climbStart, climbAnswer, climbPick, climbFinish, XP, practise, lessonBonus, levelBonus, xpForLevel, levelOf, STAGES, stageOf, GEAR, gearOk, TITLES, titleOf, FREEZE_MAX, claimLevels, useFreezes, optionsFor, passMark, isDone, lessonStatus, unlockedWords, currentLesson, skipLevel, pickDistractors, seenCount, quizTypes, platformHint, dkey, shuffle, streak, rateBox, sim, phonesOf, phoneDiff, firstDiff, soundTip, gradeSpeech, numberWords, spokenText, audioKey, migrate, RATES, defaultSettings, loadSettings, mastered, goalProgress, shouldCelebrate };
+  return { TIP_IDS, seedTips, seeTip, resetTips, nextTip, BACKUP_MAX, backupName, exportBackup, parseBackup, REVIEW_CAP, REVIEW_DAYS, rateWord, markReviewed, reviewQueue, lessonFromLink, CLIMB_HEARTS, climbTypeEndless, climbBand, climbPool, questionView, climbStart, climbAnswer, climbPick, climbFinish, XP, practise, lessonBonus, levelBonus, xpForLevel, levelOf, STAGES, stageOf, GEAR, gearOk, TITLES, titleOf, FREEZE_MAX, claimLevels, useFreezes, optionsFor, passMark, isDone, lessonStatus, unlockedWords, currentLesson, skipLevel, pickDistractors, seenCount, quizTypes, platformHint, dkey, shuffle, streak, rateBox, sim, phonesOf, phoneDiff, firstDiff, soundTip, gradeSpeech, numberWords, spokenText, audioKey, migrate, RATES, defaultSettings, loadSettings, mastered, goalProgress, shouldCelebrate };
 });

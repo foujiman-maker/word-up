@@ -291,6 +291,8 @@ function show(view) {
   if (view === "mascot") renderMascot();
   window.scrollTo({ top: 0 });
   flushLevelUp();
+  tipHide(true);    // leaving a screen counts as having seen its tip
+  tipSoon(view);
 }
 $$(".tabs button").forEach(b => b.onclick = () => {
   if (!D) return;
@@ -1256,6 +1258,7 @@ function openDialog(el, { cancellable = true } = {}) {
   // re-opening (new content in the same sheet) keeps the first opener for the focus return
   if (!dialogs.some(d => d.el === el)) dialogs.push({ el, opener: document.activeElement, cancellable });
   el.hidden = false;
+  tipHide(false);
   pageParts().forEach(p => { p.inert = true; p.setAttribute("aria-hidden", "true"); });
   const f = el.querySelector(FOCUSABLE);
   if (f) f.focus();
@@ -1438,6 +1441,60 @@ $("#setReset").onclick = () => {
     toast("ล้างความคืบหน้าแล้ว เริ่มใหม่ได้เลย");
   };
 };
+
+/* ---------- guided tips: one hint per feature, the first time the learner reaches it ---------- */
+// (Automated browsers skip the tips so other tests are not covered by bubbles; the tips tests turn them on.)
+const tipsOn = () => !(navigator.webdriver && !read("wordup-tips-test"));
+const TIP_UI = {
+  start:  { sel: "#homeGo", text: () => "เริ่มจากตรงนี้เลย 👋 บทแรกใช้เวลาแค่ไม่กี่นาที" },
+  steps:  { sel: "#stCards", text: () => "บทหนึ่งมี 3 ขั้น: บัตรคำ → ฝึกพูด → สอบท้ายบท ผ่านสอบแล้วจะเปิดบทต่อไป เริ่มที่บัตรคำก่อนนะ" },
+  card:   { sel: "#card", inside: true,   // the card fills the screen: sit on its upper part so the rating buttons below stay free
+    text: () => "แตะบัตรเพื่อดูคำแปลและฟังเสียง แล้วบอกแอปว่าจำได้หรือยัง" },
+  xp:     { sel: "#homeMascot", text: () => "ได้ XP แล้ว! XP ทำให้เลเวลขึ้น ตัวการ์ตูนโตขึ้นและได้ของแต่งตัว แตะดูตัวการ์ตูนได้เลย" },
+  streak: { sel: ".home-stats > div", text: () => "🔥 เรียนทุกวันเพื่อสะสมวันติดกัน พลาดไปวันเดียวมีกันสตรีคหายช่วยไว้ (ได้ทุก 5 เลเวล)" },
+  speak:  { sel: "#spMic", text: () => SR && !srBroken ? "กดไมค์แล้วพูดคำนี้ แอปจะฟังและให้ดาวตามความชัด" : "เครื่องนี้ให้ดาวอัตโนมัติไม่ได้ ฟังเสียงตัวอย่าง พูดตาม แล้วให้คะแนนตัวเองได้เลย" },
+  climb:  { sel: "#v-quiz .stairs", text: () => "ปีนบันไดทีละขั้น ตอบถูกขึ้นขั้น ตอบผิดหรือหมดเวลาเสียหัวใจ ลองโหมดฝึกก่อนได้ ไม่นับอันดับ" },
+  backup: { sel: "#openSettings", text: () => "เรียนมาหลายวันแล้ว 🎉 อย่าลืมสำรองความคืบหน้าไว้ในตั้งค่า เผื่อเปลี่ยนเครื่อง" }
+};
+let tipT = 0, tipNow = null;   // tipNow: { id, el }
+function tipPlace() {
+  if (!tipNow) return;
+  const b = $("#gtip"), r = tipNow.el.getBoundingClientRect(), vh = innerHeight, bh = b.offsetHeight, bw = b.offsetWidth, tabH = 84;
+  const left = Math.max(12, Math.min(innerWidth - bw - 12, r.left + r.width / 2 - bw / 2));
+  b.style.left = left + "px";
+  b.classList.remove("below", "above", "dock");
+  if (TIP_UI[tipNow.id].inside) { b.classList.add("dock"); b.style.top = r.top + 16 + "px"; b.style.bottom = "auto"; }
+  else if (r.bottom + 14 + bh <= vh - tabH) { b.classList.add("below"); b.style.top = r.bottom + 14 + "px"; b.style.bottom = "auto"; }
+  else if (r.top - 14 - bh >= 8) { b.classList.add("above"); b.style.top = r.top - 14 - bh + "px"; b.style.bottom = "auto"; }
+  else { b.classList.add("dock"); b.style.top = "auto"; b.style.bottom = tabH + 8 + "px"; }   // anchor fills the screen: float above the tab bar
+  b.style.setProperty("--ax", Math.max(22, Math.min(bw - 22, r.left + r.width / 2 - left)) + "px");
+}
+function tipHide(seen) {
+  clearTimeout(tipT);
+  if (!tipNow) return;
+  const { id, el } = tipNow; tipNow = null;
+  el.classList.remove("gt-on"); el.removeEventListener("click", tipHit, true);
+  $("#gtip").hidden = true;
+  if (seen) { C.seeTip(state, id); save(); }
+}
+function tipHit() { tipHide(true); }
+function tipShow(view) {
+  if (current !== view || !D || dialogs.length || !$("#sheet").hidden || tipNow || !tipsOn()) return;
+  const id = C.nextTip(state, view), ui = id && TIP_UI[id], el = ui && $(ui.sel);
+  if (!el || !el.offsetParent) return;
+  tipNow = { id, el };
+  if (el.getBoundingClientRect().top < 60 || el.getBoundingClientRect().bottom > innerHeight - 90) el.scrollIntoView({ block: "center" });
+  el.classList.add("gt-on"); el.addEventListener("click", tipHit, true);
+  $("#gtText").textContent = ui.text();
+  $("#gtip").hidden = false;
+  tipPlace();
+}
+const tipSoon = view => { clearTimeout(tipT); tipT = setTimeout(() => tipShow(view), 700); };
+$("#gtOk").onclick = () => tipHide(true);
+$("#gtSkip").onclick = () => { C.seeTip(state, "off"); tipHide(true); toast("ปิดไกด์แล้ว เปิดใหม่ได้ในตั้งค่า"); };
+addEventListener("resize", tipPlace);
+addEventListener("scroll", () => tipNow && requestAnimationFrame(tipPlace), { passive: true });
+$("#setTips").onclick = () => { C.resetTips(state); save(); tipHide(false); toast("เปิดไกด์ใหม่แล้ว จะขึ้นตอนไปถึงแต่ละส่วน"); };
 
 /* ---------- install hint ---------- */
 let deferredPrompt = null;
