@@ -346,6 +346,15 @@ body.on-home .hd{padding-bottom:18px}
 .wlist>span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:14px}
 .deck-head{display:flex;align-items:center;gap:4px;margin:0 0 6px}
 .deck-head h2{font-size:18px}
+.se-cta{display:flex;align-items:center;gap:10px;width:100%;text-align:left;min-height:52px;margin-bottom:12px;padding:10px 14px;font-weight:600}
+.se-cta small{margin-left:auto;color:var(--mute);font-weight:400;font-size:12px}
+.se-input{width:100%;min-height:52px;padding:0 16px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:17px}
+#seRes h3{margin:16px 0 8px;font-size:16px}
+.se-item{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:14px;box-shadow:var(--shadow2);padding:10px 12px;margin-bottom:8px}
+.se-item .tx{flex:1;min-width:0;display:grid;overflow-wrap:anywhere}.se-item small{color:var(--mute)}
+#seGoogle{display:flex;justify-content:center;align-items:center;width:100%;margin-top:16px;text-decoration:none}
+.se-note{font-size:12px;margin-top:6px}
+#seRes>.qsub:first-child{margin-top:12px}
 .flow{margin-top:12px}
 .flow .btn{width:100%}
 
@@ -663,6 +672,12 @@ body.on-home .hd{padding-bottom:18px}
       <div class="phr-list" id="phList"></div>
     </section>
 
+    <section class="view" id="v-search" aria-label="ค้นหาคำและประโยค">
+      <div class="deck-head"><button class="back" id="seBack" aria-label="กลับ"><svg><use href="#i-back"/></svg></button><h2>อยากพูดว่า…</h2></div>
+      <input type="search" id="seQ" class="se-input" placeholder="พิมพ์ภาษาไทยหรืออังกฤษ" aria-label="คำหรือประโยคที่อยากพูด" autocomplete="off" maxlength="200" enterkeyhint="search">
+      <div id="seRes" aria-live="polite"></div>
+    </section>
+
     <section class="view" id="v-mascot" aria-label="ตัวการ์ตูนของฉัน"><div class="deck-head"><button class="back" id="mascotBack" aria-label="กลับ"><svg><use href="#i-back"/></svg></button><h2>ตัวการ์ตูนของฉัน</h2></div><div id="mascotBody"></div></section>
     <section class="view" id="v-stats" aria-label="สถิติ">
       <div class="kpis" id="kpis"></div>
@@ -738,6 +753,7 @@ body.on-home .hd{padding-bottom:18px}
 
 <script src="./js/csv.js"></script>
 <script src="./js/core.js"></script>
+<script src="./js/search.js"></script>
 <script src="./js/sfx.js"></script>
 <script src="./js/share.js"></script>
 <script src="./js/pwa.js"></script>

@@ -257,7 +257,7 @@ function celebrate(msg) {
 }
 
 /* ---------- navigation ---------- */
-const TAB_OF = { mascot: "home", phrases: "home", home: "home", path: "path", lesson: "path", cards: "path", test: "path", quiz: "quiz", speak: "speak", stats: "stats", settings: "" };
+const TAB_OF = { mascot: "home", phrases: "home", search: "home", home: "home", path: "path", lesson: "path", cards: "path", test: "path", quiz: "quiz", speak: "speak", stats: "stats", settings: "" };
 let current = "home";
 let lessonCtx = null;   // the lesson being studied (guided flow), or null
 const TAB_ORDER = ["home", "path", "quiz", "speak", "stats"];
@@ -282,6 +282,7 @@ function show(view) {
   if (view === "quiz" && D) showClimb();
   if (view === "stats" && D) stats();
   if (view === "phrases" && D) renderPhrases();
+  if (view === "search" && D) renderSearch();
   if (view === "settings") renderSettings();
   if (view === "mascot") renderMascot();
   window.scrollTo({ top: 0 });
@@ -352,6 +353,7 @@ function renderHome() {
         <div><span aria-hidden="true">⭐</span><b>${state.xp}</b><small>XP สะสม</small></div>
       </div>
     </div>
+    <button class="panel se-cta" id="homeSearch"><span aria-hidden="true">🔍</span>อยากพูดว่า… <small>ค้นด้วยภาษาไทยได้</small></button>
     ${cur ? `<button class="hero" id="homeGo"><span class="hemo" aria-hidden="true">${cur.emo}</span>
       <span><small>${C.seenCount(state, cur) ? "เรียนต่อ" : "บทต่อไป"} · ระดับ ${cur.level}</small><b>บทที่ ${cur.lesson} ${esc(cur.title)}</b><small>เห็นแล้ว ${C.seenCount(state, cur)}/${cur.words.length} คำ</small></span>
       <span class="go">เรียน →</span></button>`
@@ -370,6 +372,7 @@ function renderHome() {
     ${SUPPORT_UI ? `<button class="support-cta" id="homeSupport">${perks.supporter ? "💛 ของตกแต่งของคุณ" : "💛 ช่วยให้ Word Up ฟรีต่อไป"}</button>` : ""}`;
   $("#homeGo").onclick = () => cur ? openLesson(cur) : go("path");
   $("#homeMascot").onclick = openMascot;
+  $("#homeSearch").onclick = () => { go("search"); setTimeout(() => $("#seQ").focus(), 60); };
   $("#qkReview").onclick = () => {
     if (!due.length) { toast(seen ? "ไม่มีคำที่ต้องทบทวนตอนนี้ กลับมาพรุ่งนี้นะ" : "เริ่มเรียนบทที่ 1 ก่อนนะ"); return; }
     lessonCtx = null; buildDeck(due, "ทบทวนวันนี้", "home", true); go("cards");
@@ -1078,6 +1081,36 @@ function phBuild(gi, i) {
   $("#spFlow").hidden = true;
   spDraw(); go("speak");
 }
+/* ---------- "อยากพูดว่า…": search the words and sentences already in the app ---------- */
+function renderSearch() {
+  const q = $("#seQ").value.trim(), box = $("#seRes");
+  if (!PHR) loadPhrases().then(() => { if (current === "search") renderSearch(); }).catch(() => {});   // words still search without them
+  if (!q) { box.innerHTML = `<p class="qsub">พิมพ์ภาษาไทยหรืออังกฤษ เช่น ห้องน้ำ, ราคาเท่าไหร่</p>`; return; }
+  const all = PHR ? PHR.groups.flatMap((g, gi) => g.items.map((p, i) => ({ ...p, gi, i }))) : [];
+  const res = Search.find(q, W, all), thai = Search.isThai(q);
+  const item = (kind, k, x) => `<div class="se-item"><span class="tx"><b lang="en">${esc(x.en)}</b><small>${esc(x.th)}</small></span>
+    <button class="btn-round" data-say="${kind}${k}" aria-label="ฟังเสียง ${esc(x.en)}"><svg><use href="#i-speaker"/></svg></button>
+    <button class="btn-round" data-try="${kind}${k}" aria-label="ฝึกพูด ${esc(x.en)}"><svg><use href="#i-mic"/></svg></button></div>`;
+  const section = (title, kind, list) => list.length ? `<h3>${title}</h3>` + list.map((x, k) => item(kind, k, x)).join("") : "";
+  const url = `https://translate.google.com/?sl=${thai ? "th&tl=en" : "en&tl=th"}&op=translate&text=${encodeURIComponent(q)}`;
+  box.innerHTML = section("ประโยค", "p", res.phrases.slice(0, 8)) + section("คำศัพท์", "w", res.words) +
+    (res.phrases.length || res.words.length ? "" : `<p class="qsub">ไม่เจอในแอป ลองพิมพ์ให้สั้นลง เช่น คำสำคัญคำเดียว</p>`) +
+    `<a class="btn btn-soft" id="seGoogle" href="${esc(url)}" target="_blank" rel="noopener noreferrer">แปลด้วย Google ↗</a>
+     <p class="qsub se-note">กดแล้วข้อความที่พิมพ์จะถูกส่งไปที่ Google (ต้องต่อเน็ต)</p>`;
+  const pick = key => (key[0] === "p" ? res.phrases : res.words)[Number(key.slice(1))];
+  box.querySelectorAll("[data-say]").forEach(b => b.onclick = () => speak(pick(b.dataset.say).en));
+  box.querySelectorAll("[data-try]").forEach(b => b.onclick = () => practiseFound(b.dataset.try[0], pick(b.dataset.try)));
+}
+// the speaking card for one search result, with a way back to the results
+function practiseFound(kind, x) {
+  if (kind === "p") phBuild(x.gi, x.i);
+  else { lessonCtx = null; spBuild("all"); spList = [x]; si = 0; spDraw(); go("speak"); }
+  $("#spFlow").hidden = true;
+  $("#spBar").innerHTML = `<button class="chip" id="spBack">← ผลค้นหา</button>`;
+  $("#spBack").onclick = () => go("search");
+}
+$("#seQ").oninput = () => { if (D) renderSearch(); };
+$("#seBack").onclick = () => go("home");
 const starsHtml = n => `<span class="stars" role="img" aria-label="${n} ดาว"><b>${"★".repeat(n)}</b>${"☆".repeat(3 - n)}</span>`;
 $("#spPlay").onclick = () => speak(spList[si].en);
 $("#spSlow").onclick = () => speak(spList[si].en, .55);
