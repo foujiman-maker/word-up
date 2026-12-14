@@ -38,7 +38,7 @@ test("the mascot screen wears an unlocked item; it shows on the stairs; locked i
   await page.locator("#mascotBack").click();
   await expect(page.locator("#v-home")).toBeVisible();
   await page.getByRole("tab", { name: "แบบทดสอบ" }).click();
-  await expect(page.locator('#quiz .stairs .mc img[src*="gear-headband"]')).toHaveCount(1);
+  await expect(page.locator('#quiz .stairs .mc img[src*="-headband.webp"]')).toHaveCount(1);
   await expect(page.locator('#quiz .stairs .mc[data-stage="notebook"]')).toHaveCount(1);
 });
 

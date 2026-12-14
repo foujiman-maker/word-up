@@ -29,25 +29,16 @@ const PKEY = "wordup-perks-v1";
 let perks = S.loadPerks(read(PKEY));
 const savePerks = () => write(PKEY, JSON.stringify(perks));
 const climber = () => perks.climber;
-/* ---- the Word Up mascot: grows with the level, wears one item ---- */
-const STAGE_IMG = { paper: "climber", notebook: "stage-notebook", book: "stage-book", golden: "stage-golden" };
-// where each item sits on each body: [x %, y %, width %, rotate °] of the mascot box (tuned by eye on the art)
-const ANCHOR = {
-  paper:    { head: [53, 17, 55, -12], ear: [70, 9, 22, 20], face: [60, 30, 33, 12], neck: [57, 66, 34, 4], top: [48, 5, 45, -12], chest: [62, 63, 19, -8] },
-  notebook: { head: [56, 13, 52, -8], ear: [73, 6, 22, 25], face: [49, 29, 34, -11], neck: [50, 66, 34, -6], top: [52, 2, 46, -8], chest: [64, 59, 19, -6] },
-  book:     { head: [58, 16, 55, -6], ear: [78, 8, 22, 25], face: [46, 31, 34, -8], neck: [47, 67, 34, -4], top: [55, 3, 48, -6], chest: [50, 66, 19, -4] },
-  golden:   { head: [58, 22, 50, -10], ear: [78, 14, 20, 20], face: [54, 32, 32, -9], neck: [55, 67, 32, -6], top: [56, 9, 44, -10], chest: [55, 67, 19, -8] }
-};
-// gear with its own full-body picture (icons/dressed/<stage>-<id>.png) instead of an overlay
-const DRESSED = ["glasses", "scarf", "cape"];   // "cape" is the backpack: the id stays so saved outfits keep working
-// the backpack has no separate item art: its picker icon is the first-stage mascot wearing it
-const gearIcon = id => id === "cape" ? "./icons/dressed/paper-cape.png" : `./icons/gear-${id}.webp`;
+/* ---- the Word Up mascot: a cat that grows with the level and wears one item ---- */
 const myLv = () => C.levelOf(state.xp).lv;
+// one picture per stage and item (icons/cat/<stage>-<item>.webp); "cape" is the backpack, the id stays so saved outfits keep working
+const catImg = (stage, item) => `./icons/cat/${stage}-${item || "plain"}.webp`;
+// picker icons: the scarf and backpack have no separate item art, so show the cat wearing them
+const gearIcon = id => id === "scarf" || id === "cape" ? catImg("paper", id) : `./icons/gear-${id}.webp`;
 // lv/gear default to the learner's own; plain: the first-stage mascot with nothing on (other players on the board)
 function mascotHTML({ lv = myLv(), gear = state.gear, plain = false } = {}) {
-  const st = plain ? "paper" : C.stageOf(lv), g = !plain && gear && C.GEAR.find(x => x.id === gear), full = g && DRESSED.includes(g.id), a = g && !full && ANCHOR[st][g.slot];
-  const item = a ? `<img class="gear" src="./icons/gear-${g.id}.webp" alt="" draggable="false" style="--x:${a[0]};--y:${a[1]};--w:${a[2]};--r:${a[3]}">` : "";
-  return `<span class="mc mascot" data-stage="${st}">${item}<img class="body" src="./icons/${full ? `dressed/${st}-${g.id}.png` : `${STAGE_IMG[st]}.webp`}" alt="" draggable="false"></span>`;
+  const st = plain ? "paper" : C.stageOf(lv), g = !plain && gear && C.GEAR.find(x => x.id === gear);
+  return `<span class="mc mascot" data-stage="${st}"><img class="body" src="${catImg(st, g && g.id)}" alt="" draggable="false"></span>`;
 }
 // the default climber (🧗) is drawn as the mascot; other picks stay emoji
 const climberHTML = (c = climber(), other = false) => c === "🧗" ? mascotHTML({ plain: other }) : esc(c);
@@ -1549,8 +1540,8 @@ const WEL_ART_HELLO = `<div class="wel-stage">${WEL_WORDS.map(([w, x, y], i) => 
   <div class="wel-art shine"><img class="wel-logo" src="./icons/icon-512.png" alt=""></div></div>`;
 const WEL_ART_CARD = `<div class="wel-stage"><div class="wel-art plain"><span class="wel-deck"></span><span class="wel-flip"><span class="wel-flip-in">
   <span class="wel-face"><b>climb</b><small>/klaɪm/</small></span><span class="wel-face back"><b>ปีน</b><small>คำกริยา</small></span></span></span></div></div>`;
-const WEL_STAGES = [["climber", "กระดาษ"], ["stage-notebook", "สมุด"], ["stage-book", "หนังสือ"], ["stage-golden", "ทองคำ"]];
-const WEL_ART_GROW = `<div class="wel-stage"><div class="wel-art plain wel-grow">${WEL_STAGES.map(([f], i) => `<img src="./icons/${f}.webp" alt="" style="--i:${i}">`).join("")}</div>
+const WEL_STAGES = [["paper", "กระดาษ"], ["notebook", "สมุด"], ["book", "หนังสือ"], ["golden", "ทองคำ"]];
+const WEL_ART_GROW = `<div class="wel-stage"><div class="wel-art plain wel-grow">${WEL_STAGES.map(([f], i) => `<img src="${catImg(f)}" alt="" style="--i:${i}">`).join("")}</div>
   <div class="wel-grow-labels">${WEL_STAGES.map(([, n], i) => `<span style="--i:${i}">${n}</span>`).join("")}</div></div>`;
 function welcomePanels() {
   const h = installHint();
@@ -1596,7 +1587,7 @@ function showWelcome(dir = "") {
   }
   $("#welcome").style.setProperty("--s", wi);
   $("#welBody").innerHTML = `${panel}
-    <div class="dots" aria-hidden="true">${ps.map((_, i) => `<i style="--h:${8 + 7 * i}px" class="${i === wi ? "on" + (up ? " up" : "") : ""}">${i === wi ? `<img src="./icons/climber.webp" alt="">` : ""}</i>`).join("")}</div>
+    <div class="dots" aria-hidden="true">${ps.map((_, i) => `<i style="--h:${8 + 7 * i}px" class="${i === wi ? "on" + (up ? " up" : "") : ""}">${i === wi ? `<img src="${catImg("paper")}" alt="">` : ""}</i>`).join("")}</div>
     <button class="btn btn-main" id="welNext">${last ? "เริ่มปีนกันเลย" : "ถัดไป"}</button>
     ${last ? "" : `<button class="skip" id="welSkip">ข้าม</button>`}`;
   openDialog($("#welcome"), { cancellable: false });

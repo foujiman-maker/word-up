@@ -81,7 +81,7 @@ test.describe("with motion", () => {
     await page.locator("#welNext").click();
     await expect(title(page)).toHaveText("นี่คือเพื่อนร่วมปีนของคุณ");
     const srcs = await page.locator(".wel-grow img").evaluateAll(els => els.map(e => e.getAttribute("src")));
-    expect(srcs).toEqual(["./icons/climber.webp", "./icons/stage-notebook.webp", "./icons/stage-book.webp", "./icons/stage-golden.webp"]);
+    expect(srcs).toEqual(["paper", "notebook", "book", "golden"].map(s => `./icons/cat/${s}-plain.webp`));
     await expect(page.locator(".wel-grow-labels span")).toHaveText(["กระดาษ", "สมุด", "หนังสือ", "ทองคำ"]);
   });
 });
