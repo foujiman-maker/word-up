@@ -7,7 +7,7 @@ const C = window.Core;
 const S = window.Support || {
   SUPPORT: { qrReady: false, qr: "" }, PERKS: { themes: [], climbers: [] },
   loadPerks: () => ({ supporter: false, since: null, theme: "default", climber: "🧗", frame: false }),
-  unlock: p => p, choose: () => false, themeOf: () => ({ id: "default", color: "#2747d6" })
+  unlock: p => p, choose: () => false, themeOf: () => ({ id: "default", color: "#0a4fd0" })
 };
 const KEY = "eng-vocab-v1", SKEY = "eng-vocab-settings-v1";
 const LEVEL_NAMES = { 1: "คำรอบตัว", 2: "ชีวิตประจำวัน", 3: "สื่อสารได้", 4: "ใช้งานจริง", 5: "ภาษาข่าวและสังคม" };
@@ -241,7 +241,7 @@ function celebrate(msg) {
   if (reduced()) return;
   const cv = $("#fx"), ctx = cv.getContext("2d"), dpr = devicePixelRatio || 1;
   cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const cols = ["#2747d6", "#ffd23f", "#ff7a59", "#5ad18b", "#9b7bff"];
+  const cols = ["#0a4fd0", "#ffc81a", "#ff7a59", "#5ad18b", "#9b7bff"];
   const ps = [...Array(110)].map(() => ({
     x: innerWidth / 2 + (Math.random() - .5) * 80, y: innerHeight * .35,
     vx: (Math.random() - .5) * 11, vy: -Math.random() * 11 - 4,
@@ -1274,10 +1274,10 @@ function stats() {
   const vals = [...Array(7)].map((_, i) => { const d = new Date(t); d.setDate(t.getDate() - 6 + i); return [d, state.days[C.dkey(d)] || 0]; });
   const mx = Math.max(g, ...vals.map(v => v[1]));
   $("#week").innerHTML = vals.map(([d, n], i) => `<div><span class="n">${n || ""}</span><span class="bar ${n >= g ? "goal" : n ? "on" : ""}" style="height:${Math.max(4, n / mx * 100)}%"></span>${i === 6 ? "วันนี้" : dn[d.getDay()]}</div>`).join("");
-  const lab = ["ยังไม่เรียน", "เริ่มรู้จัก", "คุ้นเคย", "พอจำได้", "จำได้ดี", "แม่นยำ"], col = ["var(--line)", "#ff8a7a", "#ffb547", "#ffd23f", "#6bcf9e", "var(--ok)"];
+  const lab = ["ยังไม่เรียน", "เริ่มรู้จัก", "คุ้นเคย", "พอจำได้", "จำได้ดี", "แม่นยำ"], col = ["var(--line)", "#ff8a7a", "#ffb547", "#ffc81a", "#6bcf9e", "var(--ok)"];
   const cnt = lab.map((_, b) => W.filter(w => (state.box[w.id] || 0) === b).length), cm = Math.max(...cnt, 1);
   $("#boxDist").innerHTML = lab.map((l, b) => `<div class="hrow"><span>${l}</span><div class="track"><i style="width:${cnt[b] / cm * 100}%;background:${col[b]}"></i></div><span class="v">${cnt[b]}</span></div>`).join("");
-  const st = C.lessonStatus(state, D), colors = ["#2747d6", "#e8812a", "#13965f", "#8a4be0", "#d63f6e"];
+  const st = C.lessonStatus(state, D), colors = ["#0a4fd0", "#e8812a", "#13965f", "#8a4be0", "#d63f6e"];
   $("#levelProg").innerHTML = D.levels.map((lv, i) => {
     const done = st.filter(s => s.level === lv.level && s.status === "done").length, p = Math.round(done / lv.lessons.length * 100);
     return `<div class="hrow"><span>ระดับ ${lv.level}</span><div class="track"><i style="width:${p}%;background:${colors[i % colors.length]}"></i></div><span class="v">${done}/${lv.lessons.length}</span></div>`;

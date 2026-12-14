@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Word Up · ฝึกคำศัพท์อังกฤษ</title>
 <meta name="description" content="Word Up ฝึกคำศัพท์ภาษาอังกฤษวันละนิด ด้วยบัตรคำ แบบทดสอบ และฝึกพูด">
-<meta name="theme-color" content="#2747d6">
+<meta name="theme-color" content="#0a4fd0">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icons/favicon-64.png" type="image/png">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
@@ -19,19 +19,19 @@
 <style>
 /* Word Up — style A "bright and friendly": cobalt band, white raised cards, sunny yellow progress. */
 :root{
-  --blue:var(--th,#2747d6);--blue2:#3a5af0;--blue2:color-mix(in srgb,var(--blue) 85%,#fff);--deep:var(--thd,#1b34a8);--sun:#ffd23f;--bad:#d6455d;--ok:#13965f;
+  --blue:var(--th,#0a4fd0);--blue2:#1a68e8;--blue2:color-mix(in srgb,var(--blue) 85%,#fff);--deep:var(--thd,#063aa0);--sun:#ffc81a;--bad:#d6455d;--ok:#13965f;
   --bg:#f4f6fb;--card:#fff;--ink:#1b2340;--mute:#6b7394;--line:#e3e7f3;--soft:#e8edff;--soft:color-mix(in srgb,var(--blue) 11%,#fff);--softink:var(--blue);--softink:color-mix(in srgb,var(--blue) 82%,#000);
-  --band:var(--blue);--accent:var(--blue);--shadow:0 6px 18px rgba(39,71,214,.12);--shadow2:0 2px 6px rgba(27,35,64,.08);
+  --band:var(--blue);--accent:var(--blue);--shadow:0 6px 18px rgba(10,79,208,.13);--shadow2:0 2px 6px rgba(27,35,64,.08);
   --r:18px;--font:"IBM Plex Sans Thai",system-ui,sans-serif;--disp:Mitr,"IBM Plex Sans Thai",sans-serif;
   color-scheme:light;
 }
 :root[data-theme=dark]{
-  --bg:#0d1430;--card:#18214a;--ink:#eef1ff;--mute:#a3abd3;--line:#2b3566;--soft:#232d63;--soft:color-mix(in srgb,var(--blue) 30%,#0d1430);--softink:var(--tha,#a9bbff);
-  --band:#1f37b0;--band:color-mix(in srgb,var(--blue) 82%,#000);--accent:var(--tha,#a9bbff);--ok:#3fd394;--bad:#ff7a8c;--shadow:0 6px 18px rgba(0,0,0,.35);--shadow2:0 2px 6px rgba(0,0,0,.3);color-scheme:dark;
+  --bg:#0d1430;--card:#18214a;--ink:#eef1ff;--mute:#a3abd3;--line:#2b3566;--soft:#232d63;--soft:color-mix(in srgb,var(--blue) 30%,#0d1430);--softink:var(--tha,#93bdff);
+  --band:#083f99;--band:color-mix(in srgb,var(--blue) 82%,#000);--accent:var(--tha,#93bdff);--ok:#3fd394;--bad:#ff7a8c;--shadow:0 6px 18px rgba(0,0,0,.35);--shadow2:0 2px 6px rgba(0,0,0,.3);color-scheme:dark;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){
-  --bg:#0d1430;--card:#18214a;--ink:#eef1ff;--mute:#a3abd3;--line:#2b3566;--soft:#232d63;--soft:color-mix(in srgb,var(--blue) 30%,#0d1430);--softink:var(--tha,#a9bbff);
-  --band:#1f37b0;--band:color-mix(in srgb,var(--blue) 82%,#000);--accent:var(--tha,#a9bbff);--ok:#3fd394;--bad:#ff7a8c;--shadow:0 6px 18px rgba(0,0,0,.35);--shadow2:0 2px 6px rgba(0,0,0,.3);color-scheme:dark;
+  --bg:#0d1430;--card:#18214a;--ink:#eef1ff;--mute:#a3abd3;--line:#2b3566;--soft:#232d63;--soft:color-mix(in srgb,var(--blue) 30%,#0d1430);--softink:var(--tha,#93bdff);
+  --band:#083f99;--band:color-mix(in srgb,var(--blue) 82%,#000);--accent:var(--tha,#93bdff);--ok:#3fd394;--bad:#ff7a8c;--shadow:0 6px 18px rgba(0,0,0,.35);--shadow2:0 2px 6px rgba(0,0,0,.3);color-scheme:dark;
 }}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%}
@@ -387,8 +387,13 @@ body.on-home .hd{padding-bottom:18px}
 .wel-bg{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .wel-bg i{position:absolute;border-radius:50%;filter:blur(46px)}
 .wel-bg i:nth-child(1){width:320px;height:320px;left:-120px;top:-90px;background:#5b7bff;opacity:.6;transform:translate(calc(var(--s,0)*55px),calc(var(--s,0)*80px))}
-.wel-bg i:nth-child(2){width:240px;height:240px;right:-110px;top:28%;background:#ffd23f;opacity:.25;transform:translate(calc(var(--s,0)*-28px),calc(var(--s,0)*-46px))}
+.wel-bg i:nth-child(2){width:240px;height:240px;right:-110px;top:28%;background:#ffc81a;opacity:.25;transform:translate(calc(var(--s,0)*-28px),calc(var(--s,0)*-46px))}
 .wel-bg i:nth-child(3){width:300px;height:300px;left:8%;bottom:-170px;background:#9b7bff;opacity:.45;transform:translate(calc(var(--s,0)*36px),calc(var(--s,0)*-18px)) scale(calc(1 + var(--s,0)*.08))}
+/* sky from the app logo: blue gradient, sparkles, clouds */
+:root{--star:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='%23ffd83d' d='M10 0C11 6 14 9 20 10C14 11 11 14 10 20C9 14 6 11 0 10C6 9 9 6 10 0Z'/%3E%3C/svg%3E");--cloud:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 30' preserveAspectRatio='none'%3E%3Cg fill='%23fff' fill-opacity='.14'%3E%3Ccircle cx='18' cy='34' r='20'/%3E%3Ccircle cx='52' cy='32' r='26'/%3E%3Ccircle cx='90' cy='38' r='22'/%3E%3Ccircle cx='128' cy='30' r='24'/%3E%3Ccircle cx='162' cy='36' r='22'/%3E%3C/g%3E%3C/svg%3E")}
+.hd,#welcome{background:var(--star) 45% 16px/11px no-repeat,var(--star) 49% 40px/7px no-repeat,var(--star) 98% 72%/8px no-repeat,var(--cloud) left bottom/230px 18px repeat-x,linear-gradient(165deg,var(--band) 35%,#1878f8 140%),var(--band)}
+#welcome{background:var(--star) 12% 9%/14px no-repeat,var(--star) 88% 16%/10px no-repeat,var(--star) 82% 62%/12px no-repeat,var(--star) 8% 70%/9px no-repeat,var(--cloud) left bottom/360px 60px repeat-x,linear-gradient(165deg,var(--band) 35%,#1878f8 130%),var(--band)}
+.brand b{color:var(--sun);font-weight:600}
 .wel{position:relative;z-index:1;touch-action:pan-y;-webkit-user-select:none;user-select:none;width:100%;max-width:520px;display:flex;flex-direction:column;color:#fff;padding:calc(30px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom))}
 .wel-panel img{-webkit-user-drag:none;pointer-events:none}
 .wel-panel{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
@@ -596,7 +601,7 @@ body.on-home .hd{padding-bottom:18px}
 <div id="app">
   <header class="hd">
     <div class="hd-row">
-      <h1 class="brand"><img class="brand-mark" src="./icons/mark.png" alt="" width="36" height="36">Word Up</h1>
+      <h1 class="brand"><img class="brand-mark" src="./icons/mark.png" alt="" width="36" height="36"><span>Word <b>Up</b></span></h1>
       <div class="hd-stats">
         <span class="pill" title="วันติดกัน">🔥 <b id="sStreak">0</b></span>
         <button class="pill lvpill" id="lvPill" aria-label="เลเวล"><span class="lvring" id="lvRing" aria-hidden="true"></span>Lv.<b id="sLv">1</b><b class="vh" id="sXp">0</b></button>

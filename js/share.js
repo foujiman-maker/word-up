@@ -1,13 +1,13 @@
 /* Word Up — shareable progress card (1080×1350 PNG in style A). */
 (function () {
   const W = 1080, H = 1350;
-  let BLUE = "#2747d6"; const SUN = "#ffd23f", INK = "#1b2340", MUTE = "#6b7394", BG = "#f4f6fb";
+  let BLUE = "#0a4fd0"; const SUN = "#ffc81a", INK = "#1b2340", MUTE = "#6b7394", BG = "#f4f6fb";
 
   function rr(c, x, y, w, h, r) { c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, r) : c.rect(x, y, w, h); }
 
   async function draw(canvas, d) {
     try { await document.fonts.load('600 60px Mitr'); await document.fonts.load('500 40px "IBM Plex Sans Thai"'); await document.fonts.ready; } catch (e) {}
-    BLUE = /^#[0-9a-f]{6}$/i.test(d.color || "") ? d.color : "#2747d6";   // supporter colour theme
+    BLUE = /^#[0-9a-f]{6}$/i.test(d.color || "") ? d.color : "#0a4fd0";   // supporter colour theme
     canvas.width = W; canvas.height = H;
     const c = canvas.getContext("2d");
     const disp = (w, s) => `${w} ${s}px Mitr, "IBM Plex Sans Thai", sans-serif`;

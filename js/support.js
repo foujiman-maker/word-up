@@ -9,7 +9,7 @@
   const PERKS = {
     // color: buttons and header · deep: button shadow · dark: text accent in dark mode
     themes: [
-      { id: "default", name: "น้ำเงิน", color: "#2747d6", deep: "#1b34a8", dark: "#a9bbff" },
+      { id: "default", name: "น้ำเงิน", color: "#0a4fd0", deep: "#063aa0", dark: "#93bdff" },
       { id: "sakura", name: "ชมพูซากุระ", color: "#c2336d", deep: "#8f1f4d", dark: "#ffa3c7" },
       { id: "mint", name: "เขียวมิ้นต์", color: "#08745c", deep: "#05523f", dark: "#7fe3c6" },
       { id: "grape", name: "ม่วงองุ่น", color: "#6d3fcf", deep: "#4c2696", dark: "#c7b1ff" },
