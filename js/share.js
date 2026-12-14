@@ -20,11 +20,10 @@
     c.beginPath(); c.arc(960, 90, 220, 0, 7); c.fill();
     c.beginPath(); c.arc(80, 470, 140, 0, 7); c.fill();
 
-    // logo card
-    c.fillStyle = "#fff"; rr(c, 80, 90, 120, 108, 28); c.fill();
-    c.fillStyle = BLUE; c.font = disp(600, 54); c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("Aa", 140, 147);
-    c.fillStyle = SUN; c.beginPath(); c.arc(186, 104, 13, 0, 7); c.fill();
-    c.textAlign = "left"; c.fillStyle = "#fff"; c.font = disp(600, 64); c.fillText("Word Up", 228, 146);
+    // app logo (the card is still usable if it cannot load)
+    const logo = new Image(); logo.src = "./icons/icon-192.png";
+    try { await logo.decode(); c.drawImage(logo, 80, 82, 128, 128); } catch (e) {}
+    c.textBaseline = "middle"; c.textAlign = "left"; c.fillStyle = "#fff"; c.font = disp(600, 64); c.fillText("Word Up", 228, 146);
 
     const name = d.nickname ? `ความคืบหน้าของ ${d.nickname}` : "ความคืบหน้าของฉัน";
     c.fillStyle = "rgba(255,255,255,.82)"; c.font = text(500, 40); c.fillText(name, 80, 300);

@@ -1,7 +1,7 @@
 /* Word Up service worker — caches the app so it opens offline.
    To ship an update: change CACHE (e.g. "wordup-v2") and upload the files again.
    Installed apps then show "มีเวอร์ชันใหม่ · แตะเพื่ออัปเดต" and switch only when tapped. */
-const CACHE = "wordup-v45";
+const CACHE = "wordup-v46";
 const ASSETS = [
   "./",
   "./index.html",
@@ -20,6 +20,18 @@ const ASSETS = [
   "./js/app.js",
   "./icons/favicon-64.png",
   "./icons/mark.png",
+  "./icons/dressed/paper-glasses.png",
+  "./icons/dressed/paper-scarf.png",
+  "./icons/dressed/notebook-glasses.png",
+  "./icons/dressed/notebook-scarf.png",
+  "./icons/dressed/book-glasses.png",
+  "./icons/dressed/book-scarf.png",
+  "./icons/dressed/golden-glasses.png",
+  "./icons/dressed/golden-scarf.png",
+  "./icons/dressed/paper-cape.png",
+  "./icons/dressed/notebook-cape.png",
+  "./icons/dressed/book-cape.png",
+  "./icons/dressed/golden-cape.png",
   "./icons/climber.webp",
   "./icons/stage-notebook.webp",
   "./icons/stage-book.webp",
@@ -30,7 +42,6 @@ const ASSETS = [
   "./icons/gear-scarf.webp",
   "./icons/gear-cap.webp",
   "./icons/gear-medal.webp",
-  "./icons/gear-cape.webp",
   "./icons/gear-crown.webp",
   "./icons/icon-192.png",
   "./icons/icon-512.png",

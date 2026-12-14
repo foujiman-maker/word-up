@@ -374,7 +374,7 @@
     { id: "headband", lv: 3, slot: "head", name: "ผ้าคาดหัว" }, { id: "pencil", lv: 6, slot: "ear", name: "ดินสอ" },
     { id: "glasses", lv: 8, slot: "face", name: "แว่นกลม" }, { id: "scarf", lv: 12, slot: "neck", name: "ผ้าพันคอ" },
     { id: "cap", lv: 15, slot: "top", name: "หมวกบัณฑิต" }, { id: "medal", lv: 20, slot: "chest", name: "เหรียญทอง" },
-    { id: "cape", lv: 30, slot: "back", name: "ผ้าคลุมฮีโร่" }, { id: "crown", lv: 40, slot: "top", name: "มงกุฎ" }];
+    { id: "cape", lv: 30, slot: "back", name: "กระเป๋าเป้" }, { id: "crown", lv: 40, slot: "top", name: "มงกุฎ" }];
   const gearOk = (id, lv) => GEAR.some(g => g.id === id && lv >= g.lv);
   const TITLES = [[1, "มือใหม่หัดปีน"], [5, "นักเก็บคำ"], [10, "นักล่าคำศัพท์"], [15, "หนอนหนังสือ"], [20, "นักพูดตัวยง"], [25, "ปรมาจารย์คำศัพท์"], [35, "ตำนานบันได"], [50, "เซียนภาษา"]];
   const titleOf = lv => TITLES.filter(t => lv >= t[0]).pop()[1];

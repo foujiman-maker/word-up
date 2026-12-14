@@ -33,17 +33,21 @@ const climber = () => perks.climber;
 const STAGE_IMG = { paper: "climber", notebook: "stage-notebook", book: "stage-book", golden: "stage-golden" };
 // where each item sits on each body: [x %, y %, width %, rotate °] of the mascot box (tuned by eye on the art)
 const ANCHOR = {
-  paper:    { head: [53, 17, 55, -12], ear: [70, 9, 22, 20], face: [56, 31, 40, -10], neck: [55, 60, 40, -8], top: [48, 5, 45, -12], chest: [62, 63, 19, -8], back: [27, 52, 78, -10] },
-  notebook: { head: [56, 13, 52, -8], ear: [73, 6, 22, 25], face: [62, 28, 42, -8], neck: [58, 56, 42, -6], top: [52, 2, 46, -8], chest: [64, 59, 19, -6], back: [28, 50, 78, -8] },
-  book:     { head: [58, 16, 55, -6], ear: [78, 8, 22, 25], face: [65, 33, 44, -6], neck: [60, 59, 46, -4], top: [55, 3, 48, -6], chest: [50, 66, 19, -4], back: [30, 50, 80, -6] },
-  golden:   { head: [58, 22, 50, -10], ear: [78, 14, 20, 20], face: [66, 35, 40, -10], neck: [62, 63, 42, -8], top: [56, 9, 44, -10], chest: [55, 67, 19, -8], back: [36, 54, 80, -10] }
+  paper:    { head: [53, 17, 55, -12], ear: [70, 9, 22, 20], face: [60, 30, 33, 12], neck: [57, 66, 34, 4], top: [48, 5, 45, -12], chest: [62, 63, 19, -8] },
+  notebook: { head: [56, 13, 52, -8], ear: [73, 6, 22, 25], face: [49, 29, 34, -11], neck: [50, 66, 34, -6], top: [52, 2, 46, -8], chest: [64, 59, 19, -6] },
+  book:     { head: [58, 16, 55, -6], ear: [78, 8, 22, 25], face: [46, 31, 34, -8], neck: [47, 67, 34, -4], top: [55, 3, 48, -6], chest: [50, 66, 19, -4] },
+  golden:   { head: [58, 22, 50, -10], ear: [78, 14, 20, 20], face: [54, 32, 32, -9], neck: [55, 67, 32, -6], top: [56, 9, 44, -10], chest: [55, 67, 19, -8] }
 };
+// gear with its own full-body picture (icons/dressed/<stage>-<id>.png) instead of an overlay
+const DRESSED = ["glasses", "scarf", "cape"];   // "cape" is the backpack: the id stays so saved outfits keep working
+// the backpack has no separate item art: its picker icon is the first-stage mascot wearing it
+const gearIcon = id => id === "cape" ? "./icons/dressed/paper-cape.png" : `./icons/gear-${id}.webp`;
 const myLv = () => C.levelOf(state.xp).lv;
 // lv/gear default to the learner's own; plain: the first-stage mascot with nothing on (other players on the board)
 function mascotHTML({ lv = myLv(), gear = state.gear, plain = false } = {}) {
-  const st = plain ? "paper" : C.stageOf(lv), g = !plain && gear && C.GEAR.find(x => x.id === gear), a = g && ANCHOR[st][g.slot];
-  const item = a ? `<img class="gear${g.slot === "back" ? " back" : ""}" src="./icons/gear-${g.id}.webp" alt="" draggable="false" style="--x:${a[0]};--y:${a[1]};--w:${a[2]};--r:${a[3]}">` : "";
-  return `<span class="mc mascot" data-stage="${st}">${item}<img class="body" src="./icons/${STAGE_IMG[st]}.webp" alt="" draggable="false"></span>`;
+  const st = plain ? "paper" : C.stageOf(lv), g = !plain && gear && C.GEAR.find(x => x.id === gear), full = g && DRESSED.includes(g.id), a = g && !full && ANCHOR[st][g.slot];
+  const item = a ? `<img class="gear" src="./icons/gear-${g.id}.webp" alt="" draggable="false" style="--x:${a[0]};--y:${a[1]};--w:${a[2]};--r:${a[3]}">` : "";
+  return `<span class="mc mascot" data-stage="${st}">${item}<img class="body" src="./icons/${full ? `dressed/${st}-${g.id}.png` : `${STAGE_IMG[st]}.webp`}" alt="" draggable="false"></span>`;
 }
 // the default climber (🧗) is drawn as the mascot; other picks stay emoji
 const climberHTML = (c = climber(), other = false) => c === "🧗" ? mascotHTML({ plain: other }) : esc(c);
@@ -108,7 +112,7 @@ function showLevelUp(r) {
     <p class="lvup-k">เลเวลอัป!</p><h2>Lv.${r.to}</h2>
     <p class="lvup-t">${r.title ? `ฉายาใหม่: <b>${esc(r.title)}</b>` : esc(C.titleOf(r.to))}</p>
     ${stg ? `<p class="lvup-new">✨ ร่างใหม่: <b>${esc(stg.name)}</b></p>` : ""}
-    ${r.gear.length ? `<p class="lvup-new">ของตกแต่งใหม่</p><div class="lvup-gear">${r.gear.map(g => `<button data-g="${g.id}"><img src="./icons/gear-${g.id}.webp" alt=""><small>${esc(g.name)}</small><span>สวมเลย</span></button>`).join("")}</div>` : ""}
+    ${r.gear.length ? `<p class="lvup-new">ของตกแต่งใหม่</p><div class="lvup-gear">${r.gear.map(g => `<button data-g="${g.id}"><img src="${gearIcon(g.id)}" alt=""><small>${esc(g.name)}</small><span>สวมเลย</span></button>`).join("")}</div>` : ""}
     ${r.freezes ? `<p class="lvup-new">🧊 ได้กันสตรีคหาย +${r.freezes}</p>` : ""}
     <div class="actions"><button class="btn btn-main" id="lvupOk">เยี่ยม!</button></div></div>`);
   $$("#sheetBody .lvup-gear button").forEach(b => b.onclick = () => {
@@ -319,7 +323,7 @@ function renderMascot() {
     <div class="panel"><h3>ร่างของตัวการ์ตูน</h3><div class="stages">${C.STAGES.map(s => `<div class="stg${L.lv >= s.from ? "" : " locked"}${s.id === st ? " on" : ""}">${mascotHTML({ lv: s.from, gear: null })}<small>${esc(s.name)}<br>Lv.${s.from}+</small></div>`).join("")}</div></div>
     <div class="panel"><h3>ของตกแต่ง <small>สวมได้ทีละชิ้น</small></h3><div class="gear-grid">${C.GEAR.map(g => {
       const ok = L.lv >= g.lv;
-      return `<button data-g="${g.id}" ${ok ? `aria-pressed="${state.gear === g.id}"` : "disabled"} aria-label="${esc(g.name)}${ok ? "" : ` ปลดล็อกที่ Lv.${g.lv}`}"><img src="./icons/gear-${g.id}.webp" alt=""><small>${ok ? esc(g.name) : `🔒 Lv.${g.lv}`}</small></button>`;
+      return `<button data-g="${g.id}" ${ok ? `aria-pressed="${state.gear === g.id}"` : "disabled"} aria-label="${esc(g.name)}${ok ? "" : ` ปลดล็อกที่ Lv.${g.lv}`}"><img src="${gearIcon(g.id)}" alt=""><small>${ok ? esc(g.name) : `🔒 Lv.${g.lv}`}</small></button>`;
     }).join("")}</div></div>
     <div class="panel"><h3>ฉายา</h3><ul class="titles">${C.TITLES.map(([lv, t]) => `<li class="${L.lv >= lv ? "got" : ""}"><span>Lv.${lv}</span>${esc(t)}</li>`).join("")}</ul></div>`;
   $$("#mascotBody .gear-grid button:not(:disabled)").forEach(b => b.onclick = () => { wear(b.dataset.g); renderMascot(); });
@@ -596,6 +600,7 @@ function askQuestion(el, headerHTML, it, onAnswered, nextLabel, onNext) {
       <div class="fb" role="status"></div>
       <div class="actions qnext" hidden><button class="btn btn-main">${nextLabel}</button></div>
     </div>`;
+  showTop(el);
   warmClips([w.en]);
   if (it.t === "listen") { el.querySelector("#qPlay").onclick = () => speak(w.en); setTimeout(() => speak(w.en), 300); }
   // k = -1: time ran out (no option picked)
@@ -611,13 +616,17 @@ function askQuestion(el, headerHTML, it, onAnswered, nextLabel, onNext) {
     onAnswered(ok, xp, w);
     if (ok) xpFly(b, xp);
     el.querySelector(".fb").innerHTML = ok ? `<span class="good">ถูกต้อง!</span> ${esc(w.en)} = ${esc(w.th)}` : `<span class="bad">${b ? "ยังไม่ถูก" : "หมดเวลา"}</span> คำตอบคือ ${esc(w.en)} = ${esc(w.th)}`;
-    const nx = el.querySelector(".qnext"); nx.hidden = false;
+    const nx = el.querySelector(".qnext"); nx.hidden = false; showNext(nx);
     const nb = nx.querySelector("button"); nb.focus({ preventScroll: true });
     nb.onclick = () => { onNext(); flushLevelUp(true); };
   };
   el.querySelectorAll(".opts button").forEach(b => b.onclick = () => pick(Number(b.dataset.k)));
   return pick;
 }
+// scrolls only if the button is off screen; .qnext's scroll margin keeps it clear of the bottom menu
+const showNext = nx => nx.scrollIntoView({ block: "nearest" });
+// a new question starts at its top, even if the last answer left the page scrolled down
+const showTop = el => { const t = el.firstElementChild; if (t.getBoundingClientRect().top < 0) t.scrollIntoView(); };
 let testBack = null;
 $("#testBack").onclick = () => testBack && testBack();
 function startLessonTest(L) {
@@ -710,7 +719,7 @@ function climbStartScreen() {
       ${on ? `<button class="btn btn-main" id="rankGo">🏆 ปีนแข่ง (ขึ้นตารางอันดับ)</button>` : ""}
       <button class="btn ${on ? "btn-soft" : "btn-main"}" id="climbGo">ฝึกปีน${on ? " (ไม่นับอันดับ)" : ""}</button>
     </div>
-    ${on ? `<p class="qsub" style="margin-top:8px">ข้อละ 10 วินาที · ต้องต่อเน็ต</p>` : `<p class="qsub" style="margin-top:8px">ต่อเน็ตเพื่อปีนแข่งในตารางอันดับ</p>`}
+    ${on ? `<p class="qsub" style="margin-top:8px">ข้อละ 10 วินาที · ต้องต่อเน็ต</p>` : `<p class="qsub" style="margin-top:8px">ตารางอันดับออนไลน์ยังไม่เปิดให้เล่น ตอนนี้ฝึกปีนได้</p>`}
   </div>
   ${on ? `<div class="panel board" id="board"><h3>ตารางอันดับสัปดาห์นี้</h3><p class="qsub">กำลังโหลด…</p></div>` : ""}`;
   $("#climbGo").onclick = () => { climb = C.climbStart(); drawClimb(); };
@@ -821,6 +830,7 @@ function drawRanked() {
       <div class="fb" role="status"></div>
       <div class="actions qnext" hidden><button class="btn btn-main">ต่อไป →</button></div>
     </div>`;
+  showTop($("#quiz"));
   warmClips(q.t === "en2th" ? [q.prompt.en] : q.t === "listen" ? [q.prompt.say, ...q.labels] : q.labels);
   if (q.t === "listen") { $("#qPlay").onclick = () => speak(q.prompt.say); setTimeout(() => speak(q.prompt.say), 300); }
   if (R.pending) { $("#qtBar").style.width = "0%"; return showRankedAnswer(R.pending); }   // already answered
@@ -871,7 +881,7 @@ function showRankedAnswer({ choice, a, w, xp }) {
   const fb = $("#quiz .fb"), ans = w ? `${esc(w.en)} = ${esc(w.th)}` : "";
   fb.innerHTML = a.ok ? `<span class="good">ถูกต้อง!</span> ${ans}` : `<span class="bad">${a.late || choice < 0 ? "หมดเวลา" : "ยังไม่ถูก"}</span> ${ans ? "คำตอบคือ " + ans : ""}`;
   $("#quiz .climb-bar").innerHTML = `<span>${heartsHTML(R.hearts)}</span><b>ขั้น ${R.step + (R.over ? 0 : 1)}</b><span>${R.combo >= 2 ? `🔥 x${R.combo}` : ""}</span>`;
-  const nx = $("#quiz .qnext"); nx.hidden = false;
+  const nx = $("#quiz .qnext"); nx.hidden = false; showNext(nx);
   const nb = nx.querySelector("button"); nb.textContent = R.over ? "ดูผล" : "ต่อไป →"; nb.focus({ preventScroll: true });
   nb.onclick = async () => {
     if (R.over) { R.pending = null; rankedResult(); flushLevelUp(); return; }   // never over a timed question
