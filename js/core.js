@@ -522,5 +522,21 @@
     } };
   }
 
-  return { TIP_IDS, seedTips, seeTip, resetTips, nextTip, BACKUP_MAX, backupName, exportBackup, parseBackup, REVIEW_CAP, REVIEW_DAYS, rateWord, markReviewed, reviewQueue, lessonFromLink, CLIMB_HEARTS, climbTypeEndless, climbBand, climbPool, questionView, climbStart, climbAnswer, climbPick, climbFinish, XP, practise, lessonBonus, levelBonus, xpForLevel, levelOf, STAGES, stageOf, GEAR, gearOk, TITLES, titleOf, FREEZE_MAX, claimLevels, useFreezes, optionsFor, passMark, isDone, lessonStatus, unlockedWords, currentLesson, skipLevel, pickDistractors, seenCount, quizTypes, platformHint, dkey, shuffle, streak, rateBox, sim, phonesOf, phoneDiff, firstDiff, soundTip, gradeSpeech, numberWords, spokenText, audioKey, migrate, RATES, defaultSettings, loadSettings, mastered, goalProgress, shouldCelebrate };
+
+  /* ---- gentle reminders: back up (phone lost) or install (iPhone may clear a browser tab's data) ---- */
+  const NUDGE_BACKUP_DAYS = 14, NUDGE_SNOOZE_DAYS = 7;
+  const snoozeUntil = (now = new Date()) => dkey(new Date(now.getFullYear(), now.getMonth(), now.getDate() + NUDGE_SNOOZE_DAYS));
+  // "install" | "backup" | null. platform comes from platformHint().
+  function backupNudge({ state, lastBackup, snoozeUntil: snz, platform, now = new Date() }) {
+    const days = Object.keys(obj(state.days)).length;
+    if (days < 2) return null;
+    if (typeof snz === "string" && /^\d{4}-\d{2}-\d{2}$/.test(snz) && snz >= dkey(now)) return null;
+    if (platform === "ios" || platform === "inapp") return "install";
+    const tips = obj(state.tips);
+    if (days < 3 || !(tips.backup || tips.off)) return null;
+    const t = new Date(lastBackup).getTime();
+    return Number.isFinite(t) && now.getTime() - t < NUDGE_BACKUP_DAYS * 864e5 ? null : "backup";
+  }
+
+  return { backupNudge, snoozeUntil, TIP_IDS, seedTips, seeTip, resetTips, nextTip, BACKUP_MAX, backupName, exportBackup, parseBackup, REVIEW_CAP, REVIEW_DAYS, rateWord, markReviewed, reviewQueue, lessonFromLink, CLIMB_HEARTS, climbTypeEndless, climbBand, climbPool, questionView, climbStart, climbAnswer, climbPick, climbFinish, XP, practise, lessonBonus, levelBonus, xpForLevel, levelOf, STAGES, stageOf, GEAR, gearOk, TITLES, titleOf, FREEZE_MAX, claimLevels, useFreezes, optionsFor, passMark, isDone, lessonStatus, unlockedWords, currentLesson, skipLevel, pickDistractors, seenCount, quizTypes, platformHint, dkey, shuffle, streak, rateBox, sim, phonesOf, phoneDiff, firstDiff, soundTip, gradeSpeech, numberWords, spokenText, audioKey, migrate, RATES, defaultSettings, loadSettings, mastered, goalProgress, shouldCelebrate };
 });

@@ -332,7 +332,32 @@ $("#closeSettings").onclick = () => {
 };
 
 /* ---------- home ---------- */
+// Gentle reminder on the home screen: install (iPhone may clear a tab's data) or back up. "later" snoozes it 7 days.
+// (Automated browsers skip it so other tests are not covered; the nudge tests turn it on.)
+const NUDGE_SNOOZE = "wordup-nudge-snooze";
+const nudgeKind = () => navigator.webdriver && !read("wordup-nudge-test") ? null
+  : C.backupNudge({ state, lastBackup: read(LKEY), snoozeUntil: read(NUDGE_SNOOZE), platform: installHint(), now: new Date() });
+function nudgeHTML(kind) {
+  if (!kind) return "";
+  const last = read(LKEY), age = last ? Math.floor((Date.now() - new Date(last)) / 864e5) : null;
+  const [emo, text, yes] = kind === "install"
+    ? installHint() === "inapp"
+      ? ["📲", "ตอนนี้เปิดอยู่ในแอปอื่น ความคืบหน้าอาจหายเมื่อปิด เปิดในเบราว์เซอร์แล้วติดตั้งลงหน้าจอโฮมจะปลอดภัยกว่า", "ดูวิธี"]
+      : ["📲", "iPhone อาจล้างข้อมูลของเว็บที่ไม่ได้เปิดนาน ติดตั้ง Word Up ลงหน้าจอโฮมไว้ ความคืบหน้าจะปลอดภัยกว่า", "ดูวิธี"]
+    : ["💾", age === null || isNaN(age) ? "ยังไม่เคยสำรองความคืบหน้า เผื่อเปลี่ยนมือถือหรือข้อมูลหาย ใช้เวลาไม่ถึงนาที" : "ไม่ได้สำรองมา " + age + " วันแล้ว สำรองไว้อีกครั้งเผื่อเปลี่ยนมือถือหรือข้อมูลหาย", "สำรองเลย"];
+  return `<div class="panel nudge" id="homeNudge" role="note"><span class="ne" aria-hidden="true">${emo}</span><p>${text}</p>
+    <div class="na"><button class="btn btn-soft" id="nudgeLater">ไว้ก่อน</button><button class="btn btn-main" id="nudgeYes">${yes}</button></div></div>`;
+}
+function bindNudge(kind) {
+  if (!kind) return;
+  $("#nudgeLater").onclick = () => { write(NUDGE_SNOOZE, C.snoozeUntil(new Date())); renderHome(); };
+  $("#nudgeYes").onclick = () => {
+    if (kind === "install") { showInstallSheet(); return; }
+    exportBackupFile(); toast("ดาวน์โหลดไฟล์สำรองแล้ว เก็บไว้ในที่ปลอดภัยนะ"); renderHome();
+  };
+}
 function renderHome() {
+  const nudge = nudgeKind();
   const n = todayCount(), g = settings.goal, p = C.goalProgress(n, g), cur = C.currentLesson(state, D);
   const name = settings.nickname ? " " + esc(settings.nickname) : "";
   const done = doneCount(), total = D.lessons.length, m = C.mastered(state, W);
@@ -354,6 +379,7 @@ function renderHome() {
       </div>
     </div>
     <button class="panel se-cta" id="homeSearch"><span aria-hidden="true">🔍</span>อยากพูดว่า… <small>ค้นด้วยภาษาไทยได้</small></button>
+    ${nudgeHTML(nudge)}
     ${cur ? `<button class="hero" id="homeGo"><span class="hemo" aria-hidden="true">${cur.emo}</span>
       <span><small>${C.seenCount(state, cur) ? "เรียนต่อ" : "บทต่อไป"} · ระดับ ${cur.level}</small><b>บทที่ ${cur.lesson} ${esc(cur.title)}</b><small>เห็นแล้ว ${C.seenCount(state, cur)}/${cur.words.length} คำ</small></span>
       <span class="go">เรียน →</span></button>`
@@ -371,6 +397,7 @@ function renderHome() {
       <small class="more">ดูสถิติทั้งหมด →</small></button>
     ${SUPPORT_UI ? `<button class="support-cta" id="homeSupport">${perks.supporter ? "💛 ของตกแต่งของคุณ" : "💛 ช่วยให้ Word Up ฟรีต่อไป"}</button>` : ""}`;
   $("#homeGo").onclick = () => cur ? openLesson(cur) : go("path");
+  bindNudge(nudge);
   $("#homeMascot").onclick = openMascot;
   $("#homeSearch").onclick = () => { go("search"); setTimeout(() => $("#seQ").focus(), 60); };
   $("#qkReview").onclick = () => {
@@ -1440,12 +1467,13 @@ const BACKUP_ERR = {
   no_state: "ไฟล์สำรองนี้ไม่มีความคืบหน้าอยู่ข้างใน", too_big: "ไฟล์ใหญ่เกินไป ไม่น่าใช่ไฟล์สำรองของ Word Up",
   too_new: "ไฟล์นี้มาจากเวอร์ชันใหม่กว่า กรุณาอัปเดตแอปก่อน"
 };
-$("#setExport").onclick = () => {
+function exportBackupFile() {
   const now = new Date(), blob = new Blob([JSON.stringify(C.exportBackup(state, settings, now), null, 1)], { type: "application/json" });
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = C.backupName(now);
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   write(LKEY, now.toISOString()); backupNote("สำรองล่าสุด " + thDate(now) + " · เก็บไฟล์ไว้ในที่ปลอดภัยนะ");
-};
+}
+$("#setExport").onclick = exportBackupFile;
 $("#setImport").onclick = () => $("#setImportFile").click();
 $("#setImportFile").onchange = async e => {
   const f = e.target.files[0]; e.target.value = "";
