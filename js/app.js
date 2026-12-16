@@ -1362,7 +1362,10 @@ function seg(id, val, onPick) {
     b.onclick = () => { onPick(b.dataset.v); saveSettings(); renderSettings(); };
   });
 }
+// Beta: put the feedback form (Google Form, group chat...) here as an https link. Empty = the button stays hidden.
+const FEEDBACK_URL = "";
 function renderSettings() {
+  const fb = C.feedbackLink(FEEDBACK_URL); $("#setFeedback").hidden = !fb; if (fb) $("#setFeedback").href = fb;
   seg("setRate", settings.rate, v => { settings.rate = v; speak("Hello"); });
   seg("setGoal", settings.goal, v => { settings.goal = Number(v); head(); });
   seg("setTheme", settings.theme, v => { settings.theme = v; applyTheme(); });

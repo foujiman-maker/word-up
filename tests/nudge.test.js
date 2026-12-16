@@ -44,3 +44,9 @@ test("'later' snoozes it for 7 days, then it returns", () => {
   assert.equal(ask({ snoozeUntil: "2026-12-19" }), "backup");
   assert.equal(ask({ snoozeUntil: "garbage" }), "backup");
 });
+
+test("feedbackLink accepts only a plain https address", () => {
+  assert.equal(C.feedbackLink("https://forms.gle/abc123"), "https://forms.gle/abc123");
+  assert.equal(C.feedbackLink("  https://forms.gle/abc123 "), "https://forms.gle/abc123");
+  for (const bad of ["", null, undefined, 5, "http://x.com", "javascript:alert(1)", "data:text/html,hi", "//evil.com", "forms.gle/abc", "https://", "https://a b.com"]) assert.equal(C.feedbackLink(bad), null, String(bad));
+});
