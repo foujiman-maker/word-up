@@ -1363,7 +1363,7 @@ function seg(id, val, onPick) {
   });
 }
 // Beta: put the feedback form (Google Form, group chat...) here as an https link. Empty = the button stays hidden.
-const FEEDBACK_URL = "";
+const FEEDBACK_URL = "https://docs.google.com/forms/d/e/1FAIpQLSd6-h1pXlI3orUdRZAYDHxqr62ZqsEv1qFSqFeSa9xNP5qWHg/viewform";
 function renderSettings() {
   const fb = C.feedbackLink(FEEDBACK_URL); $("#setFeedback").hidden = !fb; if (fb) $("#setFeedback").href = fb;
   seg("setRate", settings.rate, v => { settings.rate = v; speak("Hello"); });
